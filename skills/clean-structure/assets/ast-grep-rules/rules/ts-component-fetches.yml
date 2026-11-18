@@ -1,0 +1,15 @@
+# A presentation component calling fetch or an HTTP client directly.
+# Transport belongs in a hook or service module the component calls.
+id: ts-component-fetches
+language: tsx
+severity: error
+message: Presentation component performs transport. Move the call into a hook or service and consume its result here.
+files:
+  - "**/components/**/*.tsx"
+  - "**/views/**/*.tsx"
+  - "**/pages/**/*.tsx"
+rule:
+  any:
+    - pattern: fetch($$$ARGS)
+    - pattern: axios.$METHOD($$$ARGS)
+    - pattern: axios($$$ARGS)

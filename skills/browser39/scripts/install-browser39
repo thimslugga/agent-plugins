@@ -1,0 +1,318 @@
+#!/usr/bin/env bash
+set -euo pipefail
+set -o errtrace
+
+# Bash < 4.4 has no inherit_errexit; substitutions check failures explicitly.
+shopt -s inherit_errexit 2>/dev/null || true
+
+# Install the browser39 single-binary MCP server from GitHub releases.
+# Defaults < environment < CLI; existing executables are kept unless --force.
+# Supports Bash 3.2+ on macOS, Linux, and Windows Bash environments.
+
+readonly SCRIPT_NAME="${0##*/}"
+
+readonly DEFAULT_INSTALL_DIR="${HOME}/.local/bin"
+readonly DEFAULT_REPO='alejandroqh/browser39'
+readonly DEFAULT_VERSION='latest'
+
+repo="${BROWSER39_REPO:-${DEFAULT_REPO}}"
+version="${BROWSER39_VERSION:-${DEFAULT_VERSION}}"
+install_dir="${BROWSER39_INSTALL_DIR:-${DEFAULT_INSTALL_DIR}}"
+
+verbose="${VERBOSE:-0}"
+quiet="${QUIET:-0}"
+force=0
+dry_run=0
+tmp_dir=''
+color_enabled=0
+
+# Log events to stderr; keep stdout for help, plans, and binary versions.
+log() {
+  local level="$1" color='' reset='' timestamp
+  shift
+  [[ ${level} == INFO && ${quiet} == 1 ]] && return 0
+  [[ ${level} == DEBUG && ${verbose} != 1 ]] && return 0
+
+  if ((BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 402)); then
+    printf -v timestamp '%(%Y-%m-%dT%H:%M:%S%z)T' -1
+  else
+    timestamp="$(date +'%Y-%m-%dT%H:%M:%S%z')" || {
+      printf 'ERROR: could not read the current time\n' >&2
+      exit 1
+    }
+  fi
+
+  if [[ ${color_enabled} == 1 ]]; then
+    case "${level}" in
+      INFO) color=$'\033[32m' ;;
+      WARN) color=$'\033[33m' ;;
+      ERROR) color=$'\033[31m' ;;
+      DEBUG) color=$'\033[36m' ;;
+      *) color='' ;;
+    esac
+    reset=$'\033[0m'
+  fi
+
+  printf '[%s] %s%s%s %s\n' \
+    "${timestamp}" "${color}" "${level}" "${reset}" "$*" >&2
+
+  return 0
+}
+
+die() {
+  local status=1
+  if [[ ${1:-} == --status=* ]]; then
+    status="${1#--status=}"
+    shift
+  fi
+  log ERROR "$*"
+  exit "${status}"
+}
+
+# Let the parent report substitution failures once, preserving their status.
+on_error() {
+  local status="$1" line="$2"
+  trap - ERR
+  if ((BASH_SUBSHELL > 0)); then
+    exit "${status}"
+  fi
+  die --status="${status}" "unexpected failure at line ${line} (exit ${status})"
+}
+
+# Clean up on success, errors, and handled signals; preserve failure status.
+cleanup() {
+  local status="$?"
+  trap - ERR
+  if [[ -n ${tmp_dir} ]]; then
+    if ! rm -rf -- "${tmp_dir:?}"; then
+      log ERROR "could not remove temporary directory: ${tmp_dir}"
+      if ((status == 0)); then
+        status=1
+      fi
+    fi
+  fi
+
+  exit "${status}"
+}
+
+usage() {
+  cat <<EOF
+Usage: ${SCRIPT_NAME} [OPTIONS]
+
+Install the browser39 single-binary MCP server from GitHub releases.
+
+Options:
+  --version vX.Y.Z   version tag to install (default: latest; BROWSER39_VERSION)
+  --dir DIR          install directory (default: ~/.local/bin)
+  --force            re-download and overwrite an existing install
+  --dry-run          print what would be done, change nothing
+  -h, --help         show this help and exit
+
+Environment:
+  BROWSER39_REPO         GitHub repo (default: alejandroqh/browser39)
+  BROWSER39_VERSION      version tag or "latest"
+  BROWSER39_INSTALL_DIR  install directory
+  VERBOSE=1              debug logging
+  QUIET=1                suppress info logging
+  NO_COLOR              disable colored logging when set
+EOF
+  return 0
+}
+
+# getopts handles -h and dispatches --long options through its '-' option.
+# Globals: version, install_dir, force, dry_run (updated from CLI arguments).
+parse_args() {
+  local option
+  local value
+  local OPTIND=1
+  local OPTARG=''
+
+  while getopts ':h-:' option; do
+    case "${option}" in
+      h)
+        usage
+        exit 0
+        ;;
+      -)
+        case "${OPTARG}" in
+          version | dir)
+            ((OPTIND <= $#)) || die --status=2 "--${OPTARG} needs a value"
+            value="${!OPTIND}"
+            [[ -n ${value} && ${value} != -* ]] \
+              || die --status=2 "--${OPTARG} needs a value"
+            if [[ ${OPTARG} == version ]]; then
+              version="${value}"
+            else
+              install_dir="${value}"
+            fi
+            OPTIND=$((OPTIND + 1))
+            ;;
+          force) force=1 ;;
+          dry-run) dry_run=1 ;;
+          help)
+            usage
+            exit 0
+            ;;
+          *) die --status=2 "unknown option: --${OPTARG} (see --help)" ;;
+        esac
+        ;;
+      *) die --status=2 "unknown option: -${OPTARG} (see --help)" ;;
+    esac
+  done
+
+  shift "$((OPTIND - 1))"
+  (($# == 0)) || die --status=2 "unexpected argument: $1 (see --help)"
+
+  return 0
+}
+
+require_cmd() {
+  local command
+  for command in "$@"; do
+    command -v "${command}" >/dev/null 2>&1 \
+      || die "${command} is required but not found in PATH"
+  done
+
+  return 0
+}
+
+# Print the release asset name for the host OS and architecture.
+detect_asset() {
+  local os
+  local arch
+  os="$(uname -s)" || die 'unable to detect OS'
+  arch="$(uname -m)" || die 'unable to detect host architecture'
+
+  log DEBUG "uname: ${os} ${arch}"
+  case "${os}" in
+    Linux) os='linux' ;;
+    Darwin) os='macos' ;;
+    MINGW* | MSYS* | CYGWIN*) os='windows' ;;
+    *) die "unsupported OS: ${os} (hint: Linux, macOS and Windows)" ;;
+  esac
+
+  case "${arch}" in
+    x86_64 | amd64) arch='x64' ;;
+    aarch64 | arm64) arch='arm64' ;;
+    *) die "unsupported arch: ${arch}" ;;
+  esac
+
+  if [[ ${os} == windows ]]; then
+    [[ ${arch} == x64 ]] || die 'no windows arm64 release published'
+    printf 'browser39-%s-%s.exe\n' "${os}" "${arch}"
+  else
+    printf 'browser39-%s-%s\n' "${os}" "${arch}"
+  fi
+
+  return 0
+}
+
+# Resolve GitHub's latest-release redirect without parsing JSON or adding jq.
+# Arguments: requested version. Outputs: release tag on stdout.
+resolve_tag() {
+  local requested_version="$1"
+  local url
+  local tag
+  local base_url="https://github.com/${repo}/releases"
+
+  if [[ ${requested_version} == latest ]]; then
+    log INFO 'resolving latest release tag from GitHub'
+    url="$(curl -fsSLI --retry 3 --connect-timeout 10 --max-time 60 \
+      -o /dev/null -w '%{url_effective}' "${base_url}/latest")" \
+      || die 'could not resolve latest release tag'
+    [[ ${url} == "${base_url}/tag/"* ]] \
+      || die "unexpected latest release URL: ${url}"
+    tag="${url#"${base_url}/tag/"}"
+    [[ -n ${tag} ]] || die 'could not resolve latest release tag'
+    printf '%s\n' "${tag}"
+  elif [[ ${requested_version} == v* ]]; then
+    printf '%s\n' "${requested_version}"
+  else
+    printf 'v%s\n' "${requested_version}"
+  fi
+
+  return 0
+}
+
+# Download a release asset to the supplied staging path.
+download_asset() {
+  local tag="$1"
+  local asset="$2"
+  local destination="$3"
+  local url="https://github.com/${repo}/releases/download/${tag}/${asset}"
+
+  log DEBUG "downloading: ${url}"
+  curl -fsSL --retry 3 --connect-timeout 10 --max-time 300 \
+    -o "${destination}" "${url}" || die "download failed: ${url}"
+
+  return 0
+}
+
+# Verify a staged executable before replacing the target on the same filesystem.
+install_binary() {
+  local source="$1"
+  local target="$2"
+
+  chmod +x "${source}" || die "could not make executable: ${source}"
+  "${source}" --version || die 'downloaded binary failed to run'
+  [[ ! -d ${target} ]] || die "install target is a directory: ${target}"
+  mv -f -- "${source}" "${target}" || die "could not install binary: ${target}"
+
+  return 0
+}
+
+main() {
+  if [[ -t 2 && -z ${NO_COLOR+x} && ${TERM:-} != dumb ]]; then
+    color_enabled=1
+  fi
+
+  trap 'on_error "$?" "${LINENO}"' ERR
+  trap cleanup EXIT
+  trap 'die --status=130 "interrupted"' INT
+  trap 'die --status=143 "terminated"' TERM
+
+  parse_args "$@"
+
+  require_cmd uname mkdir mktemp chmod mv rm curl
+
+  local asset tag target
+  asset="$(detect_asset)"
+  target="${install_dir}/browser39"
+  [[ ${asset} == *.exe ]] && target="${target}.exe"
+
+  if [[ -x ${target} && ! -d ${target} &&
+    ${force} == 0 && ${dry_run} == 0 ]]; then
+    log INFO "browser39 already installed at ${target}" \
+      '(use --force to reinstall)'
+    "${target}" --version || die 'installed binary failed to run'
+  else
+    tag="$(resolve_tag "${version}")"
+    if [[ ${dry_run} == 1 ]]; then
+      printf 'would install: %s\n' "${repo}@${tag} (${asset})"
+      printf 'to:            %s\n' "${target}"
+      return 0
+    fi
+
+    [[ ! -d ${target} ]] || die "install target is a directory: ${target}"
+
+    log INFO "installing ${repo} ${tag} (${asset}) to ${target}"
+    mkdir -p -- "${install_dir}" \
+      || die "unable to create install directory: ${install_dir}"
+    tmp_dir="$(mktemp -d "${install_dir}/.browser39.XXXXXXXX")" \
+      || die "unable to create temp directory: ${tmp_dir}"
+
+    download_asset "${tag}" "${asset}" "${tmp_dir}/${asset}"
+    install_binary "${tmp_dir}/${asset}" "${target}"
+  fi
+
+  case ":${PATH}:" in
+    *":${install_dir}:"*) ;;
+    *) log WARN "${install_dir} is not on PATH; add it to run browser39" ;;
+  esac
+
+  log INFO 'done'
+
+  return 0
+}
+
+main "$@"

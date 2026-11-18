@@ -1,0 +1,46 @@
+# Structure gates for detekt (Kotlin). Merge into detekt.yml.
+# detekt reports when a value reaches `threshold`, so threshold = limit + 1.
+# Layer direction has no detekt rule; assert it in tests with Konsist or
+# ArchUnit, or enforce it with Gradle module boundaries.
+complexity:
+  active: true
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 9          # reports at >= 9, so max 8
+    ignoreSingleWhenExpression: true
+  CognitiveComplexMethod:
+    active: true
+    threshold: 16
+  LongMethod:
+    active: true
+    threshold: 41         # lines, max 40
+  LongParameterList:
+    active: true
+    functionThreshold: 6
+    constructorThreshold: 8
+    ignoreDefaultParameters: true
+    ignoreAnnotatedParameter: ["Inject"]
+  NestedBlockDepth:
+    active: true
+    threshold: 4          # max 3
+  ComplexCondition:
+    active: true
+    threshold: 4
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 16
+    thresholdInClasses: 16
+    thresholdInInterfaces: 16
+    thresholdInObjects: 16
+    ignoreDeprecated: true
+    ignorePrivate: false
+    ignoreOverridden: true
+  LargeClass:
+    active: true
+    threshold: 401        # lines, max 400
+  ReturnCount:
+    active: true
+    max: 4
+    excludeGuardClauses: true
+  LabeledExpression:
+    active: true

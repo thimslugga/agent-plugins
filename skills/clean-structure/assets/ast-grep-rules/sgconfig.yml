@@ -1,0 +1,4 @@
+# Copy this file to the repo root and the rules/ directory alongside it.
+# Run: ast-grep scan
+ruleDirs:
+  - rules

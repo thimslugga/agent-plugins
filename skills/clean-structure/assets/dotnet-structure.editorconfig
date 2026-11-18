@@ -1,0 +1,13 @@
+# Structure gates for .NET code-quality analyzers. Merge into .editorconfig.
+# These CA15xx rules are off by default; the severity lines turn them on.
+# Thresholds live in CodeMetricsConfig.txt (see dotnet-CodeMetricsConfig.txt),
+# which the project must reference:
+#   <ItemGroup><AdditionalFiles Include="CodeMetricsConfig.txt" /></ItemGroup>
+# Layer direction is enforced by project references: the Domain project
+# references no Infrastructure or Web project.
+[*.cs]
+dotnet_diagnostic.CA1501.severity = warning   # excessive inheritance depth
+dotnet_diagnostic.CA1502.severity = warning   # excessive cyclomatic complexity
+dotnet_diagnostic.CA1505.severity = warning   # unmaintainable code (maintainability index)
+dotnet_diagnostic.CA1506.severity = warning   # excessive class coupling
+dotnet_diagnostic.CA1507.severity = suggestion

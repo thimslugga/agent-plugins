@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "selector-max-specificity": "0,3,0",
+    "selector-max-compound-selectors": 3,
+    "selector-max-id": 0,
+    "selector-max-class": 3,
+    "selector-max-type": 2,
+    "selector-max-universal": 1,
+    "selector-no-qualifying-type": [true, { "ignore": ["attribute"] }],
+    "max-nesting-depth": [2, { "ignore": ["pseudo-classes"] }],
+    "declaration-no-important": true,
+    "no-descending-specificity": true,
+    "no-duplicate-selectors": true
+  },
+  "overrides": [
+    {
+      "files": ["**/reset.css", "**/normalize.css", "**/vendor/**"],
+      "rules": { "selector-max-type": null, "no-descending-specificity": null }
+    }
+  ]
+}

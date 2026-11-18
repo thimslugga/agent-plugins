@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!DOCTYPE import-control PUBLIC
+  "-//Checkstyle//DTD ImportControl Configuration 1.4//EN"
+  "https://checkstyle.org/dtds/import_control_1_4.dtd">
+<!--
+  Layer direction for Checkstyle ImportControl. Replace com.example.app with
+  the project's base package and the subpackage names with the real ones.
+  Rules are evaluated innermost-first; a subpackage without an explicit allow
+  inherits the parent's rules.
+-->
+<import-control pkg="com.example.app" strategyOnMismatch="allowed">
+
+  <!-- Domain imports nothing from the other families and no I/O libraries. -->
+  <subpackage name="domain" strategyOnMismatch="disallowed">
+    <allow pkg="java"/>
+    <allow pkg="javax.validation"/>
+    <allow pkg="jakarta.validation"/>
+    <allow pkg="com.example.app.domain"/>
+    <disallow pkg="com.example.app.api"/>
+    <disallow pkg="com.example.app.web"/>
+    <disallow pkg="com.example.app.application"/>
+    <disallow pkg="com.example.app.infrastructure"/>
+    <disallow pkg="org.springframework"/>
+    <disallow pkg="jakarta.persistence"/>
+    <disallow pkg="javax.persistence"/>
+    <disallow pkg="java.sql"/>
+    <disallow pkg="java.net.http"/>
+  </subpackage>
+
+  <!-- Application may use domain, and infrastructure only through interfaces it owns. -->
+  <subpackage name="application">
+    <disallow pkg="com.example.app.api"/>
+    <disallow pkg="com.example.app.web"/>
+    <disallow pkg="com.example.app.infrastructure"/>
+    <disallow pkg="jakarta.servlet"/>
+    <disallow pkg="org.springframework.web"/>
+  </subpackage>
+
+  <!-- Infrastructure adapts domain types; it must not call back into transport or use cases. -->
+  <subpackage name="infrastructure">
+    <disallow pkg="com.example.app.api"/>
+    <disallow pkg="com.example.app.web"/>
+    <disallow pkg="com.example.app.application"/>
+  </subpackage>
+
+  <!-- Transport is a seam: it may import application and presentation, not infrastructure directly. -->
+  <subpackage name="api">
+    <disallow pkg="com.example.app.infrastructure"/>
+    <disallow pkg="java.sql"/>
+    <disallow pkg="jakarta.persistence"/>
+  </subpackage>
+
+</import-control>

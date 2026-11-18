@@ -1,0 +1,20 @@
+# Structure gates for clang-tidy. Copy to .clang-tidy or merge the checks and
+# options into the existing file. Needs a compile_commands.json.
+# Layer direction in C and C++ is enforced by build-system visibility: in
+# CMake, link domain targets with PRIVATE dependencies only and give the
+# domain library no dependency on infrastructure targets.
+Checks: >
+  readability-function-size,
+  readability-function-cognitive-complexity
+WarningsAsErrors: >
+  readability-function-size,
+  readability-function-cognitive-complexity
+CheckOptions:
+  readability-function-size.LineThreshold: 60
+  readability-function-size.StatementThreshold: 30
+  readability-function-size.BranchThreshold: 8
+  readability-function-size.ParameterThreshold: 5
+  readability-function-size.NestingThreshold: 3
+  readability-function-size.VariableThreshold: 10
+  readability-function-cognitive-complexity.Threshold: 15
+  readability-function-cognitive-complexity.IgnoreMacros: true

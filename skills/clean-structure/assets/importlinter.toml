@@ -1,0 +1,57 @@
+# import-linter configuration. Copy to `.importlinter` at the repo root, or
+# merge into pyproject.toml with the headers renamed to [tool.importlinter]
+# and [[tool.importlinter.contracts]].
+#
+# Replace `myproject` with the top-level package. Rename layers to the
+# project's actual modules. Delete layers the project does not have.
+# Install: pip install import-linter      Run: lint-imports
+
+[importlinter]
+root_package = myproject
+
+# Higher layers may import lower ones. Lower layers may never import higher.
+# A seam module (api, cli) is the only place that may import across families.
+[importlinter:contract:layers]
+name = Concern families flow inward
+type = layers
+layers =
+    myproject.api | myproject.cli
+    myproject.presentation
+    myproject.application
+    myproject.domain
+# Infrastructure sits beside application, not below domain: domain must not
+# import it, and application should reach it through interfaces defined in
+# domain. Listing it here as a layer would wrongly let domain import it, so
+# it is constrained by the forbidden contract below instead.
+
+[importlinter:contract:domain-is-pure]
+name = Domain imports no infrastructure
+type = forbidden
+source_modules =
+    myproject.domain
+forbidden_modules =
+    myproject.infrastructure
+    myproject.api
+    myproject.cli
+    myproject.presentation
+    sqlalchemy
+    psycopg
+    asyncpg
+    redis
+    requests
+    httpx
+    aiohttp
+    boto3
+    fastapi
+    flask
+    django
+
+# Feature packages should not reach into one another's internals. Enable when
+# the project is organised by feature rather than by layer.
+# [importlinter:contract:features-independent]
+# name = Feature packages are independent
+# type = independence
+# modules =
+#     myproject.orders
+#     myproject.billing
+#     myproject.inventory

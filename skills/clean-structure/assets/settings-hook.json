@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash /var/home/kaminskia/.local/agents/skills/clean-structure/assets/structure-gate.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

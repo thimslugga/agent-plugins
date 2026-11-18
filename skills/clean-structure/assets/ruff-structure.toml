@@ -1,0 +1,30 @@
+# Structure gates for Ruff. Merge the [lint] section into pyproject.toml under
+# [tool.ruff.lint] (rename the headers to [tool.ruff.lint.*]) or into ruff.toml.
+# Keep the project's existing `select`; add these codes to it.
+
+[lint]
+extend-select = [
+  "C901",    # mccabe: function is too complex
+  "PLR0911", # too many return statements
+  "PLR0912", # too many branches
+  "PLR0913", # too many arguments
+  "PLR0915", # too many statements
+  "PLR0917", # too many positional arguments
+]
+# PLR1702 (too many nested blocks) is preview-only. Add it to extend-select
+# together with `preview = true` under [lint] if the project runs preview rules.
+
+[lint.mccabe]
+max-complexity = 8
+
+[lint.pylint]
+max-args = 5
+max-positional-args = 4
+max-branches = 8
+max-returns = 4
+max-statements = 30
+max-nested-blocks = 3   # used by PLR1702 only, see note above
+
+# Tests may be long and flat; they are not where mixed abstraction hides.
+[lint.per-file-ignores]
+"tests/**" = ["PLR0913", "PLR0915"]

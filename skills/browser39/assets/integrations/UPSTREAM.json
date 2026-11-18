@@ -1,0 +1,41 @@
+{
+  "repository": "https://github.com/alejandroqh/browser39",
+  "commit": "a0182503031a1bee83c99af8ff531cdabc670bb5",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE",
+  "modifications": "none; exact upstream copies",
+  "files": [
+    {
+      "path": "LICENSE",
+      "upstream_path": "LICENSE",
+      "source_url": "https://github.com/alejandroqh/browser39/blob/a0182503031a1bee83c99af8ff531cdabc670bb5/LICENSE",
+      "bytes": 11357,
+      "git_blob_sha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "browser39_tools.py",
+      "upstream_path": "examples/browser39_tools.py",
+      "source_url": "https://github.com/alejandroqh/browser39/blob/a0182503031a1bee83c99af8ff531cdabc670bb5/examples/browser39_tools.py",
+      "bytes": 7238,
+      "git_blob_sha1": "89aad94a3599bdcdaa16280dc84b8a9d598d1967",
+      "sha256": "2ec977b99d1734c4db6fb5e9057eef05e91d23d119b381d9e3b24f39e14a0b71"
+    },
+    {
+      "path": "browser39_tools.rs",
+      "upstream_path": "examples/browser39_tools.rs",
+      "source_url": "https://github.com/alejandroqh/browser39/blob/a0182503031a1bee83c99af8ff531cdabc670bb5/examples/browser39_tools.rs",
+      "bytes": 12363,
+      "git_blob_sha1": "8854a96181dbb2d5b6e1ec52873ef1d0c23e22ad",
+      "sha256": "ed50c815cc84bbc5776b88c908f78f4e3e1b5e5ddf929831ec5063441c053b26"
+    },
+    {
+      "path": "browser39_tools.ts",
+      "upstream_path": "examples/browser39_tools.ts",
+      "source_url": "https://github.com/alejandroqh/browser39/blob/a0182503031a1bee83c99af8ff531cdabc670bb5/examples/browser39_tools.ts",
+      "bytes": 7605,
+      "git_blob_sha1": "3cda20c4aec316a29ce759003278a7caf054799e",
+      "sha256": "b8137e590e65083c7ccde9134a618332a6af23c3f028b3571c92cd7ee6b64b8e"
+    }
+  ]
+}

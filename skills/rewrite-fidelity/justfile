@@ -1,0 +1,104 @@
+# Task runner for this project. Run `just` to list recipes.
+# https://just.systems/man/en/
+#
+# `just` itself is installed separately. Every other tool (ruff, pyrefly, pytest, rumdl) comes
+# from the uv dev group, with versions locked in uv.lock. Bootstrap a fresh clone with:
+#
+#   just setup
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# GitHub Actions annotation output under CI (GITHUB_ACTIONS=true), plain output otherwise.
+gh_format := if env("GITHUB_ACTIONS", "") == "true" { "--output-format github" } else { "" }
+
+# List recipes
+default:
+    @just --list --unsorted
+
+# ---- Setup ------------------------------------------------------------------
+
+# Create .venv and install all dependency groups
+[group('setup')]
+setup:
+    uv sync --all-groups
+
+# Upgrade every locked Python dependency
+[group('setup')]
+upgrade:
+    uv lock --upgrade
+    uv sync --all-groups
+
+# ---- Format and fix ---------------------------------------------------------
+
+# Format all files in place (sorts imports, no other code changes)
+[group('format')]
+fmt:
+    uv run ruff check --select I --fix .
+    uv run ruff format .
+    uv run rumdl fmt .
+
+# Format, then apply every safe lint autofix
+[group('format')]
+fix: fmt
+    uv run ruff check --fix .
+    uv run rumdl check --fix .
+
+# ---- Lint -------------------------------------------------------------------
+
+# Run every linter and format check (no files are changed)
+[group('lint')]
+lint: lint-py lint-md
+
+# ruff lint and format check
+[group('lint')]
+lint-py:
+    uv run ruff check {{ gh_format }} .
+    uv run ruff format --check .
+
+# pyrefly type check
+[group('lint')]
+typecheck:
+    uv run pyrefly check {{ gh_format }}
+
+# rumdl Markdown lint
+[group('lint')]
+lint-md:
+    uv run rumdl check {{ gh_format }} .
+
+# ---- Test -------------------------------------------------------------------
+
+# Run pytest; extra args pass through, e.g. `just test -k greet -x`
+[group('test')]
+test *args:
+    uv run pytest {{ args }}
+
+# Test with an HTML coverage report in htmlcov/
+[group('test')]
+cov:
+    uv run pytest --cov --cov-report=html
+    @echo "Coverage report: htmlcov/index.html"
+
+# ---- Gates ------------------------------------------------------------------
+
+# Local gate: lint, type check, test
+[group('gate')]
+check: lint typecheck test
+
+# CI gate: install from the lockfile, then run the local gate
+[group('gate')]
+ci:
+    uv sync --locked --all-groups
+    just check
+
+# ---- Run and clean ----------------------------------------------------------
+
+# Run the fidelity CLI; args pass through, e.g. `just run original.txt rewrite.txt`
+[group('run')]
+run *args:
+    uv run python scripts/rewrite-fidelity.py {{ args }}
+
+# Delete tool caches and coverage output (keeps .venv)
+[group('run')]
+clean:
+    rm -rf htmlcov .ruff_cache
+    find . -type d -name __pycache__ -not -path './.venv/*' -prune -exec rm -rf {} +

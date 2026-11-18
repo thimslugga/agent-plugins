@@ -1,0 +1,3 @@
+Before deployment, you should check the configuration of `DB_URL`. If `DB_URL` is incorrect, the service might crash within about 30 seconds of startup.
+
+Using `--skip-migrate` in production is not recommended unless all migrations have already been completed manually.

@@ -1,0 +1,306 @@
+# .rumdl.toml configuration file
+# Run `rumdl check .` (or `rumdl check --fix .`). Reference: `rumdl rule` lists every rule and
+# `rumdl config --defaults` shows every default. Rules not listed here keep their defaults.
+
+# =============================================================================
+# Global
+# =============================================================================
+[global]
+# Lint everything that is Markdown; skip tool and environment directories.
+include = ["**/*.md"]
+exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "node_modules",
+    "build",
+    "dist",
+    "bin",
+    "logs",
+    "htmlcov",
+    "vendor",
+    "third-party",
+    "**/__pycache__",
+    "**/.*_cache",
+]
+# Hidden-directory excludes above must still apply when a path is passed explicitly.
+force-exclude = true
+respect-gitignore = true
+cache = false
+# Plain CommonMark/GFM; switch to "mkdocs", "mdx", "quarto" etc. only if the docs need it.
+flavor = "standard"
+# Default line length for rules that read it; MD013 below overrides and is disabled.
+line-length = 100
+# `--fix` may rewrite anything fixable except the rules listed here, which need a human.
+unfixable = [
+    "MD033",    # inline HTML: removing it can change meaning
+]
+# Off: this file is the single source of truth for Markdown style, not .editorconfig.
+editorconfig = false
+
+# Expected per-file overrides (none needed today).
+# [per-file-ignores]
+# "references/*.md" = ["MD013"]
+#
+# [per-file-flavor]
+# "docs/**/*.md" = "mkdocs"
+
+# =============================================================================
+# Headings
+# =============================================================================
+[MD001]
+front-matter-title = true           # SKILL.md frontmatter `title` counts as the H1
+
+[MD003]
+style = "atx"                       # `# Heading`, never setext underlines
+
+[MD022]
+lines-above = 1
+lines-below = 1
+allowed-at-start = true
+
+[MD024]
+siblings-only = true                # repeated headings are fine under different parents
+
+[MD025]
+level = 1                           # exactly one H1 per file
+front-matter-title = "title"
+
+[MD026]
+punctuation = ".,;:!"               # `?` is allowed in headings
+
+[MD036]
+punctuation = ".,;:!?"
+heading-level = 2                   # bold-only lines are not a substitute for headings
+heading-style = "atx"
+
+[MD041]
+level = 1                           # first content line must be an H1
+front-matter-title = "title"
+allow-preamble = false
+
+[MD043]
+headings = []                       # no required heading structure
+
+[MD063]
+enabled = false                     # heading capitalization is a style choice, not enforced
+
+[MD080]
+anchor-style = "github"
+
+[MD082]
+level = 1
+allow-parent-headings = false
+
+# =============================================================================
+# Lists
+# =============================================================================
+[MD004]
+style = "dash"                      # `-` for every unordered list
+
+[MD005]
+
+[MD007]
+start-indented = false
+style = "text-aligned"            # nested items align with the parent text
+
+[MD029]
+style = "one-or-ordered"            # `1. 1. 1.` or `1. 2. 3.`, but not a mix
+
+[MD030]
+ul-single = 1
+ul-multi = 1
+ol-single = 1
+ol-multi = 1
+
+[MD032]
+allow-lazy-continuation = true
+
+[MD076]
+style = "consistent"                # all items tight or all loose within a list
+
+[MD077]
+style = "any"
+
+# =============================================================================
+# Whitespace and line length
+# =============================================================================
+[MD009]
+br-spaces = 2                       # two trailing spaces are a deliberate line break
+strict = false
+
+[MD010]
+code-blocks = false                 # tabs inside code blocks are left alone
+spaces-per-tab = 4
+
+[MD012]
+maximum = 1
+
+[MD013]
+# The docs are written as one line per paragraph, so line length is not enforced.
+# To enforce it instead: enabled = true, then pick line-length / reflow below.
+enabled = false
+line-length = 100
+code-blocks = false
+tables = false
+headings = false
+ignore-link-urls = true
+reflow = false
+
+[MD047]
+# Files must end with exactly one newline (no options).
+
+[MD064]
+allow-sentence-double-space = false
+
+# =============================================================================
+# Code
+# =============================================================================
+[MD014]
+show-output = true                  # `$ cmd` blocks should show output, or drop the `$`
+
+[MD031]
+list-items = true                   # fences get blank lines, including inside lists
+
+[MD040]
+style = "disabled"                  # a language tag is not mandatory on every fence
+unknown-language-action = "ignore"
+
+[MD046]
+style = "fenced"                    # no indented code blocks
+
+[MD048]
+style = "backtick"                  # ``` fences, not ~~~
+
+[MD070]
+# Nested fence collisions are always reported (no options).
+
+# =============================================================================
+# Emphasis, inline HTML, links
+# =============================================================================
+[MD033]
+allowed-elements = []               # inline HTML is not used in these docs
+fix = false
+
+[MD037]
+[MD038]
+[MD039]
+
+[MD049]
+style = "asterisk"                  # *emphasis*
+
+[MD050]
+style = "asterisk"                  # **strong**
+
+[MD034]
+# Bare URLs must be wrapped in <...> or a link (no options).
+
+[MD042]
+[MD045]
+# Images need alt text (no options).
+
+[MD051]
+anchor-style = "github"
+ignore-case = true
+
+[MD052]
+shortcut-syntax = false
+
+[MD053]
+ignored-definitions = []
+
+[MD054]
+autolink = true
+inline = true
+full = true
+collapsed = true
+shortcut = true
+url-inline = true
+
+[MD057]
+absolute-links = "ignore"           # relative links must resolve to real files
+self-referential-links = false
+
+[MD059]
+prohibited-texts = ["click here", "here", "link", "more"]
+
+# =============================================================================
+# Tables
+# =============================================================================
+[MD055]
+style = "consistent"
+
+[MD056]
+# Every row must have the same column count (no options).
+
+[MD058]
+minimum-before = 1
+minimum-after = 1
+
+[MD060]
+enabled = false                     # column alignment would churn hand-written tables
+
+# =============================================================================
+# Content
+# =============================================================================
+[MD044]
+# Proper-name capitalization. Add names here to enforce them in prose.
+names = ["Markdown", "Python", "GitHub", "pytest", "ruff", "pyrefly", "rumdl"]
+code-blocks = false
+html-comments = true
+html-elements = true
+
+[MD083]
+ignore-code-blocks = true
+
+[MD084]
+strict = false
+
+# =============================================================================
+# Code-block tools: lint/format fenced code with external tools (they must be installed).
+# `rumdl check` runs the `lint` tools; `rumdl check --fix` / `rumdl fmt` also run `format`.
+# Skip with `--no-code-block-tools`, or run only these with `--only-code-block-tools`.
+# =============================================================================
+[code-block-tools]
+enabled = true
+normalize-language = "linguist"     # resolve tags such as `py` or `sh` to canonical languages
+on-error = "warn"                   # a failing snippet is reported but does not fail the run
+timeout = 30000                     # milliseconds per tool invocation
+
+# Fences with no language tag, or a language with no entry below, are left alone.
+on-missing-language-tag = "ignore"
+on-missing-language-definition = "ignore"
+on-missing-mode-definition = "ignore"
+on-no-tools-run = "ignore"
+# A missing tool binary warns instead of failing, so a machine without shellcheck still lints.
+on-missing-tool-binary = "warn"
+
+[code-block-tools.language-aliases]
+py = "python"
+sh = "shell"
+bash = "shell"
+zsh = "shell"
+
+[code-block-tools.binary-preferences]
+ruff = "project"                    # use the locked ruff from .venv, falling back to PATH
+
+# Doc snippets are fragments, so the strict project rule set (docstrings, annotations, undefined
+# names from earlier context, ...) does not apply. These tools check only for real errors.
+[code-block-tools.tools.snippet-ruff]
+command = ["ruff", "check", "--isolated", "--select", "E,F,W", "--ignore", "F821,E402,E501", "--stdin-filename", "snippet.py", "-"]
+stdin = true
+stdout = false
+
+[code-block-tools.tools.snippet-shellcheck]
+command = ["shellcheck", "--shell=bash", "--exclude=SC2164", "-"]   # SC2164: `cd` without `|| exit` is fine in docs
+stdin = true
+stdout = false
+
+[code-block-tools.languages]
+python = { lint = ["snippet-ruff"], format = ["ruff:format"] }
+shell = { lint = ["snippet-shellcheck"] }
+# Prose-like fences are illustrative output, not code.
+text = { enabled = false }
+plaintext = { enabled = false }
+markdown = { enabled = false }
+yaml = { enabled = false }

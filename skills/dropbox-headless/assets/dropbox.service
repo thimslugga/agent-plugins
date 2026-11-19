@@ -1,0 +1,28 @@
+# Dropbox sync daemon as a systemd user service.
+# Install: ~/.config/systemd/user/dropbox.service
+# Enable:  systemctl --user daemon-reload && systemctl --user enable --now dropbox.service
+# Boot without login: sudo loginctl enable-linger "$USER"
+
+[Unit]
+Description=Dropbox sync daemon
+Documentation=https://www.dropbox.com/install-linux
+# No network-online.target here: a user manager cannot order against system
+# targets. The daemon retries until the network is up.
+ConditionPathExists=%h/.dropbox-dist/dropboxd
+
+[Service]
+Type=simple
+ExecStart=%h/.dropbox-dist/dropboxd
+ExecReload=/bin/kill -HUP $MAINPID
+WorkingDirectory=%h
+# No display on a server: keep the daemon from trying to open GUI windows.
+Environment=DISPLAY=
+# The daemon updates itself and restarts; bring it back if it exits.
+Restart=always
+RestartSec=10
+# Give the daemon time to flush its database on stop.
+TimeoutStopSec=60
+KillMode=control-group
+
+[Install]
+WantedBy=default.target

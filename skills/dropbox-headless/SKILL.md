@@ -50,7 +50,8 @@ ls -ld ~/Dropbox ~/dropbox 2>/dev/null
 Run every step as the user who owns the Dropbox folder. Do not run `dropboxd` with `sudo` or as root: it creates root-owned files in `~/.dropbox` and `~/Dropbox`.
 
 The bundled script `scripts/install-dropbox-headless.sh` does steps 1 to 3 and is safe to run again. Run it with `--help` first, then with `--dry-run`. It stops before it changes anything if a Dropbox
-daemon already runs outside the service, or if the systemd user manager cannot be reached. Do the steps by hand when the user wants to see each one.
+daemon already runs outside the service, or if the systemd user manager cannot be reached. `--reinstall` downloads a fresh daemon, stops the service, replaces `~/.dropbox-dist` and starts the
+service again. Do the steps by hand when the user wants to see each one.
 
 ### 1. Install the daemon
 

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Wally Reflector"
+  short_description: "Protect focus and return ownership with useful replies"
+  default_prompt: "Use $wally-reflector to draft a reply that protects my focus and gives the requester a useful next step."
+policy:
+  allow_implicit_invocation: false

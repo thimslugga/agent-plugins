@@ -1,0 +1,7 @@
+# ~/.config/distrobox/distrobox.conf
+# 1.x sources this as shell. 2.x reads it as literal key=value, so use
+# absolute paths and no $HOME to work on both.
+container_manager="podman"
+container_image_default="registry.fedoraproject.org/fedora-toolbox:44"
+container_generate_entry=0
+non_interactive="0"

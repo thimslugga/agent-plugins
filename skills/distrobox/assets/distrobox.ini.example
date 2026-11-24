@@ -1,0 +1,28 @@
+# Use: distrobox assemble create [--file distrobox.ini]
+# Keys verified against the 1.x distrobox-assemble docs. Keys map to
+# `distrobox create` flags. string_list keys may repeat; values add up.
+[dev]
+image=registry.fedoraproject.org/fedora-toolbox:44
+pull=true
+replace=false
+additional_packages="git ripgrep tmux"
+additional_packages="jq shellcheck"
+init_hooks="ln -sf /usr/bin/distrobox-host-exec /usr/local/bin/podman"
+exported_bins="/usr/bin/rg"
+exported_bins_path="/var/home/USER/.local/bin"
+# home=/var/home/USER/distrobox/dev
+# volume="/data:/data:ro"
+
+[arch]
+image=quay.io/toolbx/arch-toolbox:latest
+pull=true
+
+[systemd-box]
+image=docker.io/almalinux/9-init
+init=true
+pre_init_hooks="dnf -y install dnf-plugins-core && dnf config-manager --enable crb && dnf -y install epel-release"
+
+# Inherit another entry's attributes:
+[dev-nvidia]
+include=dev
+nvidia=true

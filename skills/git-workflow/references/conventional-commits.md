@@ -1,12 +1,12 @@
 # Conventional Commits
 
 Summary of the Conventional Commits 1.0.0 spec
-(https://www.conventionalcommits.org/en/v1.0.0/), the commit format this
+(<https://www.conventionalcommits.org/en/v1.0.0/>), the commit format this
 skill enforces. Validate messages with `scripts/check-commit-msg`.
 
 ## Format
 
-```
+```text
 <type>[optional scope][!]: <description>
 
 [optional body]
@@ -24,7 +24,7 @@ Rules:
 - The body, if present, MUST begin one blank line after the description. It is
   free-form; explain what changed and why.
 - Footers come one blank line after the body. Each footer is a word token
-  followed by `:` + space or ` #`, e.g. `Reviewed-by: Z`, `Refs: #123`.
+  followed by `:` + space or `#`, e.g. `Reviewed-by: Z`, `Refs: #123`.
 - Types are case-insensitive; the `BREAKING CHANGE` footer token MUST be
   uppercase.
 
@@ -71,7 +71,7 @@ A BREAKING CHANGE can ride on any type and maps to a MAJOR SemVer bump.
 The spec does not define revert semantics; the recommended pattern is the
 `revert` type with a footer referencing the reverted SHAs:
 
-```
+```text
 revert: let us never again speak of the noodle incident
 
 Refs: 676104e, a215868
@@ -79,13 +79,13 @@ Refs: 676104e, a215868
 
 ## Examples
 
-```
+```text
 feat: allow provided config object to extend other configs
 
 BREAKING CHANGE: `extends` key in config file is now used for extending other config files
 ```
 
-```
+```text
 fix: prevent racing of requests
 
 Introduce a request id and a reference to latest request. Dismiss
@@ -98,7 +98,7 @@ Reviewed-by: Z
 Refs: #123
 ```
 
-```
+```text
 docs: correct spelling of CHANGELOG
 ```
 

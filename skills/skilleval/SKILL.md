@@ -46,7 +46,7 @@ skilleval scan "$SKILL"                 # injection, exfiltration, secrets, risk
 skilleval license "$SKILL"              # licence evidence
 ```
 
-Fix every `lint` error and every `scan` finding at `high` or above before measuring anything; a skill that fails here is not worth a paid run. Fix a finding by changing the skill. Add a `skilleval-allow:` waiver only when the user approves that specific finding.
+Fix every `lint` error and every `scan` finding at `high` or above before measuring anything; a skill that fails here is not worth a paid run. Fix a finding by changing the skill. Add a `skilleval-allow:` waiver only when the user approves that specific finding. `lint` findings marked `info` are advice: report them, but do not block on them.
 
 ## 2. Evals you can trust
 
@@ -94,6 +94,10 @@ jq -r '.assertions[] | select(.pattern != "skill_adds_value") | "\(.pattern)\t\(
 | `flaky` | Passes on some trials | Make the instruction more exact; if still flaky, raise trials |
 | `non_discriminating` | Passes with and without | The skill adds nothing here. Leave it |
 | `neutral`, `skill_adds_value` | Working | Leave it |
+
+Then read the notes: `jq -r '.notes[]' "$IT/benchmark.json"`. A "does not beat" note means the evals test what the agent already does; write evals from tasks the baseline fails. A `navigation:` note names skill files that no run opened, or only skimmed: say in `SKILL.md` when to read them, or add a table of contents.
+
+When the skill must work on several models, run `skilleval run "$SKILL" --models <a>,<b>` once and read `"$WS/models/comparison.md"`. An eval that passes on one model and fails on another needs more explicit instructions for the weaker model.
 
 ## 4. The loop
 

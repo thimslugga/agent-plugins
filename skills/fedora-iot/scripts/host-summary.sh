@@ -1,6 +1,7 @@
-#!/usr/bin/env bash
-# Best-effort inspection only: no sudo, downloads, configuration changes, or logs.
+#!/bin/bash
 set -uo pipefail
+
+# Best-effort inspection only: no sudo, downloads, configuration changes, or logs.
 
 case "${1:-}" in
   --help|-h)
@@ -18,7 +19,7 @@ export LC_ALL=C SYSTEMD_PAGER=cat SYSTEMD_COLORS=0
 probe() {
   local label=$1 rc
   shift
-  printf '\n## %s\n' "$label"
+  printf '\n## %s\n' "${label}"
   if ! command -v "$1" >/dev/null 2>&1; then
     printf 'Unavailable command: %s\n' "$1"
     return 0
@@ -30,8 +31,8 @@ probe() {
   fi
   timeout --kill-after=2s 8s "$@"
   rc=$?
-  if [[ $rc -ne 0 ]]; then
-    printf '[Probe exit %s; state may be unavailable or negative. Read the output.]\n' "$rc"
+  if [[ ${rc} -ne 0 ]]; then
+    printf '[Probe exit %s; state may be unavailable or negative. Read the output.]\n' "${rc}"
   fi
   return 0
 }

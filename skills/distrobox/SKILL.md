@@ -1,7 +1,7 @@
 ---
 name: distrobox
 description: >-
-  Create, enter, run commands in, assemble, export apps from, upgrade, and troubleshoot Distrobox containers (`distrobox create/enter/list/rm/stop/assemble/ephemeral/upgrade`, `distrobox-export`, `distrobox-host-exec`) on Fedora Silverblue/Kinoite/IoT and other hosts with Podman or Docker. Use when the user mentions distrobox, `distrobox-host-exec`, `distrobox.ini` manifests, or needs any distro's userland, systemd inside a container, a separate HOME, GPU/NVIDIA passthrough, or exported apps on an immutable host. For plain Toolbx use the `toolbox` skill instead.
+  Create, enter, run commands in, assemble, export apps from, upgrade, and troubleshoot Distrobox containers (`distrobox create/enter/list/rm/stop/assemble/ephemeral/upgrade`, `distrobox-export`, `distrobox-host-exec`) on Fedora (Desktop/Server/Silverblue/Kinoite/IoT) and other hosts with Podman or Docker. Use when the user mentions distrobox, `distrobox-host-exec`, `distrobox.ini` manifests, or needs any distro's userland, systemd inside a container, a separate HOME, GPU/NVIDIA passthrough, or exported apps on an immutable host. For plain Toolbx use the `fedora-toolbox` skill instead.
 ---
 
 # Distrobox
@@ -21,7 +21,7 @@ For isolation, use plain Podman, Quadlet, or a tool built for sandboxing.
 
 ## When to use it
 
-- Immutable host (Silverblue, Kinoite, IoT, CoreOS, Steam Deck) that needs a mutable package environment.
+- Fedora (Desktop, Server, Silverblue, Kinoite, IoT, CoreOS), Steam Deck, Ubuntu, etc. that needs a mutable package environment.
 - Another distro, release, or architecture (`--platform linux/arm64` with qemu).
 - Systemd or an init system inside the container (`--init`).
 - A separate `$HOME` per container (`--home`).

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Validate the structure of an Agent SOP (.sop.md) file.
-# Exit status: 0 = no errors (warnings allowed), 1 = errors, 2 = usage.
 set -euo pipefail
+
+# Validate the structure of an Agent SOP (.sop.md) file.
+# Modified from the Strands Agents validator. See ../LICENSE and ../NOTICE.
+#
+# Exit status: 0 = no errors (warnings allowed), 1 = errors, 2 = usage.
 
 usage() {
   echo "Usage: ${0##*/} <path-to-sop.sop.md>"
@@ -11,6 +14,7 @@ if [[ $# -ne 1 ]]; then
   usage >&2
   exit 2
 fi
+
 if [[ "$1" == "-h" || "$1" == "--help" ]]; then
   usage
   exit 0
@@ -24,10 +28,12 @@ err() {
   echo "❌ $*"
   errors=$((errors + 1))
 }
+
 warn() {
   echo "⚠️  $*"
   warnings=$((warnings + 1))
 }
+
 ok() {
   echo "✅ $*"
 }

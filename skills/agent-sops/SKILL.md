@@ -1,8 +1,8 @@
 ---
-name: agent-sop
+name: agent-sops
 description: Create, update and validate Agent SOPs (Standard Operating Procedures), markdown `.sop.md` workflows that guide AI agents through multi-step tasks with parameters and RFC 2119 constraints (MUST, SHOULD, MAY). Use when the user asks to write, convert, restructure, review or validate an agent SOP or `.sop.md` file, or to turn a prompt or runbook into a reusable agent workflow in the strands-agents/agent-sop format.
 ---
-# Agent SOP
+# Agent SOPs
 
 ## Overview
 
@@ -17,7 +17,7 @@ When working with Agent SOPs and need to:
 - Apply RFC 2119 constraints (MUST, SHOULD, MAY)
 - Validate SOP format and structure
 - Convert workflows into reusable templates
-- Ensure SOPs work across AI systems (Claude, Kiro, Cursor, etc.)
+- Ensure SOPs work across AI systems (Claude, Codex, Kiro, Strands, etc.)
 
 ## Core Concepts
 
@@ -55,12 +55,12 @@ You **MUST** follow these naming conventions:
 
 ### Validation
 
-**You MUST run validate-sop.sh after EVERY change:**
+**You MUST run `<skill-directory>/scripts/validate-sops.sh` after EVERY change:**
 
-The validation script is `scripts/validate-sop.sh`, relative to the directory that holds this SKILL.md file.
+The validation script is `<skill-directory>/scripts/validate-sops.sh`, relative to the directory that holds this `SKILL.md` file.
 
 ```bash
-<skill-directory>/scripts/validate-sop.sh path/to/your-sop.sop.md
+<skill-directory>/scripts/validate-sops.sh path/to/your-sop.sop.md
 ```
 
 You **MUST** fix all errors (❌) before proceeding. You **SHOULD** address warnings (⚠️) when possible.
@@ -403,4 +403,4 @@ When creating SOPs, focus on clear structure, specific constraints with context,
 
 ## Source
 
-Adapted from [`skills/agent-sop-author`](https://github.com/strands-agents/agent-sop/tree/main/skills/agent-sop-author) in strands-agents/agent-sop (commit `0b9014f`), Apache-2.0. See `LICENSE` and `NOTICE`. The format is defined in the upstream [specification](https://github.com/strands-agents/agent-sop/blob/main/spec/agent-sops-specification.md). Local changes: skill name, description, and a fixed `scripts/validate-sop.sh` that reports every problem instead of stopping at the first one.
+Adapted from the Strands Agents SOP authoring skill at commit `0b9014f` under Apache-2.0. This copy renames the skill and validator and updates the validator to report all problems in a single run. See [LICENSE](LICENSE), [NOTICE](NOTICE), and the [upstream skill](https://github.com/strands-agents/agent-sop/tree/0b9014f/skills/agent-sop-author).

@@ -1,18 +1,28 @@
 #!/usr/bin/env bash
 
-# Install the Cedar policy CLI (cedar) from GitHub release binaries.
+# Install the Cedar policy CLI (cedar) from GitHub release binaries, and the
+# Dogwood policy CLI (dogwood) from crates.io with cargo.
 # Source: https://github.com/cedar-policy/cedar/tree/main/cedar-policy-cli
+#         https://github.com/dogwood-policy/dogwood/tree/main/dogwood-cli
+# Docs:   https://dogwood-policy.github.io/dogwood/
 #
-# Usage: install-cedar-cli.sh [-f] [-d DIR] [-v VERSION]
-# Env:   CEDAR_VERSION (e.g. 4.15.0), CEDAR_INSTALL_DIR
+# Usage: install-cedar-cli.sh [-f] [-D] [-d DIR] [-v VERSION] [-w VERSION]
+#                             [-F FEATURES]
+# Env:   CEDAR_VERSION (e.g. 4.15.0), CEDAR_INSTALL_DIR,
+#        DOGWOOD_VERSION (e.g. 1.2.0), DOGWOOD_FEATURES (e.g. mcp-schema)
 #
-# Default install dir: the directory of an existing `cedar` on PATH (upgrade
-# in place), else ~/.local/bin. Alternative: cargo install cedar-policy-cli
+# cedar default install dir: the directory of an existing `cedar` on PATH
+# (upgrade in place), else ~/.local/bin. Alternative: cargo install
+# cedar-policy-cli
+#
+# dogwood has no release binaries; it is built with `cargo install
+# dogwood-cli`, which puts it in cargo's bin dir (usually ~/.cargo/bin).
 
 readonly REPO='cedar-policy/cedar'
 readonly TAG_PREFIX='cedar-policy-cli-v'
 readonly API_URL="https://api.github.com/repos/${REPO}/releases?per_page=30"
 readonly DOWNLOAD_URL="https://github.com/${REPO}/releases/download"
+readonly DOGWOOD_CRATE='dogwood-cli'
 
 # Write timestamped diagnostics; message text is never interpreted as escapes.
 # Arguments: At least 2: level, tag color (may be empty), then message parts.
@@ -71,17 +81,22 @@ die() {
 # Arguments: None. Outputs: usage on stdout. Returns: 0 on success.
 usage() {
   cat <<EOF
-Usage: ${BASH_SOURCE[0]##*/} [-f] [-d DIR] [-v VERSION]
+Usage: ${BASH_SOURCE[0]##*/} [-f] [-D] [-d DIR] [-v VERSION] [-w VERSION] [-F FEATURES]
 
-Install the Cedar policy CLI (cedar) from a GitHub release binary.
+Install the Cedar policy CLI (cedar) from a GitHub release binary, and the
+Dogwood policy CLI (dogwood) from crates.io with cargo.
 
 Options:
-  -v VERSION  Version to install, e.g. 4.15.0 (default: latest CLI release).
-  -d DIR      Install directory (default: dir of existing cedar, else ~/.local/bin).
-  -f          Reinstall even if the same version is already installed.
-  -h          Show this help.
+  -v VERSION   cedar version, e.g. 4.15.0 (default: latest CLI release).
+  -d DIR       cedar install directory (default: dir of existing cedar, else ~/.local/bin).
+  -w VERSION   dogwood version, e.g. 1.2.0 (default: latest on crates.io).
+  -F FEATURES  dogwood cargo features, e.g. mcp-schema (comma-separated).
+  -D           Skip dogwood; install cedar only.
+  -f           Reinstall even if the same version is already installed.
+  -h           Show this help.
 
-Env: CEDAR_VERSION, CEDAR_INSTALL_DIR (options take precedence).
+Env: CEDAR_VERSION, CEDAR_INSTALL_DIR, DOGWOOD_VERSION, DOGWOOD_FEATURES
+(options take precedence). dogwood needs cargo (https://rustup.rs).
 EOF
 }
 
@@ -96,16 +111,20 @@ setup_runtime() {
   return 0
 }
 
-# Parse options into globals version, install_dir and force.
-# Arguments: Zero or more arguments; accepts -v, -d, -f, -h.
+# Parse options into globals version, install_dir, dogwood_version,
+# dogwood_features, skip_dogwood and force.
+# Arguments: Zero or more arguments; accepts -v, -d, -w, -F, -D, -f, -h.
 # Outputs: Usage on stdout; errors on stderr.
 # Returns: 0 on success; exits 0 for help or 2 for bad options.
 parse_args() {
   local option
-  while getopts ':v:d:fh' option; do
+  while getopts ':v:d:w:F:Dfh' option; do
     case "${option}" in
       v) version="${OPTARG}" ;;
       d) install_dir="${OPTARG}" ;;
+      w) dogwood_version="${OPTARG}" ;;
+      F) dogwood_features="${OPTARG}" ;;
+      D) skip_dogwood=1 ;;
       f) force=1 ;;
       h)
         usage
@@ -216,20 +235,10 @@ install_binary() {
   mv -f "${dir}/.cedar.new" "${dir}/cedar"
 }
 
-# Coordinate the install.
-# Arguments: Zero or more arguments, passed to parse_args.
+# Install or upgrade cedar from the GitHub release binary.
+# Arguments: None; uses globals version, install_dir, force, tmp_dir.
 # Outputs: Stderr: progress. Returns: 0 on success; exits nonzero on failure.
-main() {
-  version="${CEDAR_VERSION:-}"
-  install_dir="${CEDAR_INSTALL_DIR:-}"
-  force=0
-  tmp_dir=''
-
-  setup_runtime
-  parse_args "$@"
-  shift $((OPTIND - 1))
-  (($# == 0)) || die --status=2 "Unexpected argument: $1 (use -h)."
-
+install_cedar() {
   local tool
   for tool in curl tar xz awk install; do need "${tool}"; done
 
@@ -264,6 +273,52 @@ main() {
     *":${install_dir}:"*) ;;
     *) warn "${install_dir} is not on PATH; add it to your shell profile." ;;
   esac
+}
+
+# Install or upgrade dogwood with cargo install. cargo itself skips the build
+# when the requested version and features are already installed.
+# Arguments: None; uses globals dogwood_version, dogwood_features, force.
+# Outputs: Stderr: progress and cargo output.
+# Returns: 0 on success; exits nonzero on failure.
+install_dogwood() {
+  need cargo
+  local -a args=(install --locked "${DOGWOOD_CRATE}")
+  [[ -z ${dogwood_version} ]] || args+=(--version "${dogwood_version#v}")
+  [[ -z ${dogwood_features} ]] || args+=(--features "${dogwood_features}")
+  ((force == 0)) || args+=(--force)
+
+  info "Running: cargo ${args[*]}"
+  cargo "${args[@]}" || die "cargo install ${DOGWOOD_CRATE} failed."
+
+  local binary installed
+  binary="$(command -v dogwood || true)"
+  binary="${binary:-${CARGO_HOME:-${HOME}/.cargo}/bin/dogwood}"
+  [[ -x ${binary} ]] || die "dogwood not found after install (expected ${binary})."
+  installed="$("${binary}" --version)"
+  info "Installed: ${installed} (${binary})"
+  command -v dogwood >/dev/null \
+    || warn "$(dirname "${binary}") is not on PATH; add it to your shell profile."
+}
+
+# Coordinate the install.
+# Arguments: Zero or more arguments, passed to parse_args.
+# Outputs: Stderr: progress. Returns: 0 on success; exits nonzero on failure.
+main() {
+  version="${CEDAR_VERSION:-}"
+  install_dir="${CEDAR_INSTALL_DIR:-}"
+  dogwood_version="${DOGWOOD_VERSION:-}"
+  dogwood_features="${DOGWOOD_FEATURES:-}"
+  skip_dogwood=0
+  force=0
+  tmp_dir=''
+
+  setup_runtime
+  parse_args "$@"
+  shift $((OPTIND - 1))
+  (($# == 0)) || die --status=2 "Unexpected argument: $1 (use -h)."
+
+  install_cedar
+  ((skip_dogwood == 1)) || install_dogwood
 }
 
 main "$@"

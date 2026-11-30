@@ -16,6 +16,9 @@ tab_width = 4
 trim_trailing_whitespace = true
 insert_final_newline = true
 
+[*.zsh]
+indent_size = 2
+
 [*.{sh,bash}]
 charset = utf-8
 end_of_line = lf
@@ -45,11 +48,11 @@ insert_final_newline = true
 max_line_length = 100
 docstring_fill_column = 99 # Docstring line wrapping
 
-[*.{js,jsx,ts,tsx,bun}]
+[*.{js,jsx,mjs,cjs,ts,tsx,bun,vue,svelte,astro}]
 indent_style = space
 indent_size = 2
 
-[*.{json,jsonc,json5,ign,ignition}]
+[*.{json,jsonc,json5,jsonl,ign,ignition}]
 indent_style = space
 indent_size = 2
 
@@ -65,7 +68,7 @@ indent_size = 4
 indent_style = space
 indent_size = 4
 
-[*.{xml,plist,svg}]
+[*.{xml,xsd,xsl,gpx,plist,svg}]
 indent_style = space
 indent_size = 2
 
@@ -73,15 +76,21 @@ indent_size = 2
 indent_style = space
 indent_size = 2
 
-[*.{css,scss,less}]
+[*.{css,scss,sass,less}]
 indent_style = space
 indent_size = 2
 
-[*.md]
+[*.go]
+indent_style = tab
+
+[*.{rb,gemspec,ru}]
+indent_size = 2
+
+[*.{md,markdown}]
 indent_style = space
 indent_size = 2
 trim_trailing_whitespace = false
-insert_final_newline = false
+insert_final_newline = true
 
 [*.txt]
 indent_style = unset

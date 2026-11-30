@@ -1,113 +1,33 @@
 ---
-name: "git-workflow"
-description: "Feature-branch git workflow for agentic coding work: start from a synced trunk, branch with conventional names, write Conventional Commits, sync with rebase, run the PR lifecycle with gh, and recover safely from mistakes. Use when starting work in a repo, staging or writing commits, rebasing, opening or reviewing PRs, resolving conflicts, or undoing git operations."
-license: "MIT"
-compatibility: "Requires git; gh CLI for the PR sections."
+name: git-workflow
+description: Draft Git commit messages, commit staged or selected changes, name branches, create isolated worktrees, inspect file history and churn, bisect regressions, cherry-pick fixes, rebase, recover lost commits, and manage GitHub pull requests.
+license: MIT
+compatibility: Requires Git. GitHub PR commands use authenticated gh. The optional commit-message validator uses Python 3.
 ---
 
-# Git Workflow
+# Git workflow
 
-Opinionated workflow for git work. Sources are listed in `README.md`.
+Choose the row that matches the requested result. For repository operations, inspect
+`git status --short --branch` and follow the repository's contributing guide,
+hook configuration and branch policy. Use the actual base branch and remote in
+place of `main` and `origin` in examples.
 
-**Precedence:** the repository's own conventions win. If `CONTRIBUTING.md`,
-`AGENTS.md`, or a `.github/` template specifies branch names, commit format,
-merge strategy, or sign-off rules, follow those. Everything here is the
-default when the project is silent.
+| Requested result | Procedure and stopping point |
+| --- | --- |
+| Draft a commit message | Inspect the requested diff and return the proposed message. [Message and commit procedure](references/commit.md) |
+| Commit staged or selected changes | Verify the intended index or paths, commit locally, and report the hash and remaining changes. [Message and commit procedure](references/commit.md) |
+| Format or validate a Conventional Commit | Use the project's conventions and [message examples](references/conventional-commits.md). |
+| Name or start a branch, isolate work in a worktree | Use the project base, ticket convention and directory layout. [Branching and worktrees](references/branching-strategy.md) |
+| Investigate a file, find churn hotspots or bisect a regression | Start with read-only history. Run a bisect when the request calls for locating the first bad commit. [History investigation](references/history.md) |
+| Sync, rebase, backport, resolve conflicts or recover a lost commit | Identify the affected ref and preserve local work. [Sync and recovery](references/sync-and-recovery.md) |
+| Open, review or merge a GitHub PR | Verify the head, base, diff and destination before publishing. [PR workflow](references/pr-workflow.md) |
+| Configure Git or aliases | Apply requested settings at the intended scope. [Git configuration](references/git-config.md) |
 
-**Trunk name:** this skill writes `main`. Use the repo's actual trunk
-(`master`, `mainline`, ...). Detect it with
-`git symbolic-ref --short refs/remotes/origin/HEAD` (prints `origin/<trunk>`).
+A draft or history question ends with an answer. A local commit ends before
+publication. Push, post reviews or comments, and merge within the user's
+requested scope. Confirm destructive resets, forced updates and branch deletion
+unless already authorized. Use `--force-with-lease` for an authorized forced push.
 
-**Scripts:** `scripts/` paths are relative to this skill's directory, not the
-repo you are working in. Resolve them before you run them.
-
-## Critical rules
-
-1. Commit, push, open or merge a PR, and post PR comments only when the user asks. Confirm before force-push, merge, branch deletion, or `reset --hard`.
-2. Never commit to the trunk branch. Branch for everything, even one-liners. If you already edited on trunk, move the work with `git switch -c <branch>`.
-3. Branch from a synced trunk: check out trunk, `git pull --ff-only`, then create the branch.
-4. Commit messages follow Conventional Commits: `<type>[scope]: <description>`.
-5. Sync a feature branch with rebase (`git fetch origin && git rebase origin/main`), not merge.
-6. Force-push only with `--force-with-lease`. Never plain `--force`.
-7. Commit (or stash) before you rebase. A dirty tree aborts the rebase.
-8. One PR per branch. Push additional commits to the same branch.
-9. Verify before you push: `git status` (right branch, intended files only, no secrets or `.env`) and `git log --oneline -5` (sane history).
-10. State what changed, not how good it is. No editorializing in commits or PR bodies.
-
-## Workflow
-
-### 1. Orient
-
-- `git status` and `git branch --show-current`: know where you are and what is dirty.
-- Read the repo's workflow docs first (`CONTRIBUTING.md`, `AGENTS.md`, PR templates). They outrank this skill.
-- Check for hook configs (`lefthook.yml`, `.pre-commit-config.yaml`, `.husky/`, `core.hooksPath`). If present, they define the commit gate; do not bypass them (no `--no-verify`).
-
-### 2. Start work
-
-```bash
-git checkout main
-git pull --ff-only           # fails loudly if main has stray local commits
-git checkout -b <type>/<short-kebab-description>
-```
-
-Branch names: a prefix plus a kebab-case description
-(`feature/oauth-refresh-token`). Prefixes and the fork-based flow:
-`references/branching-strategy.md`.
-
-### 3. Commit
-
-- Stage deliberately: `git add <paths>`, not `git add .` unless the tree contains only intended changes.
-- One commit per unit of change.
-- Validate a message with `scripts/check-commit-msg` (message file, `--message`, or stdin; exit 0 is valid). Install it as a `commit-msg` hook only if the user asks and the repo has no hook manager.
-
-Format, type table, scopes, and breaking changes: `references/conventional-commits.md`.
-
-### 4. Sync while working
-
-```bash
-git fetch origin
-git rebase origin/main
-```
-
-Agents cannot drive an editor, so do not use `git rebase -i`. Combine a messy
-local history before opening the PR with the soft-reset method
-(`git reset --soft $(git merge-base HEAD origin/main) && git commit`), or
-`git commit --fixup <sha>` followed by
-`GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash origin/main`.
-Resolve conflicts, `git rebase --continue`, then push with
-`--force-with-lease`. Details: `references/sync-and-recovery.md`.
-
-### 5. Open the PR
-
-```bash
-git push -u origin <branch>        # fork flow: push to your fork's remote instead
-gh pr create --title "<type>: <what it does>" --body-file <file>
-```
-
-Title rule: say what the PR does, not which issue it closes; put `Fixes #123`
-in the body. Write the title as a valid Conventional Commit: with squash
-merge it becomes the commit on trunk. Check status with `gh pr status` and
-`gh pr view`. Feedback loop, approvals, and merge: `references/pr-workflow.md`.
-
-### 6. Merge and clean up
-
-- Merge with the repo's configured method. When the project does not specify one, `gh pr merge --squash --delete-branch` is the common default. That command also deletes the local branch.
-- After merge:
-
-```bash
-git checkout main
-git pull --ff-only
-git fetch --prune
-```
-
-- Squash-merged branches are not ancestors of trunk, so `git branch --merged` and `git branch -d` miss or refuse them. Find leftovers with `gh pr list --state merged --head <branch>`, then delete with `git branch -D <branch>` only after you confirm the PR merged.
-
-## References
-
-| Reference | Triggers |
-|---|---|
-| `references/conventional-commits.md` | commit message format, types, scopes, breaking changes, footers |
-| `references/branching-strategy.md` | branch naming, never-commit-to-main, recognizing the repo's branching model, fork-based contributions, worktrees |
-| `references/pr-workflow.md` | gh PR create/review/merge, the feedback loop, PR titles |
-| `references/sync-and-recovery.md` | rebase, squash, stash, undo levels, reflog, force-with-lease |
-| `references/git-config.md` | sane global git config defaults and aliases (opt-in) |
+Resolve bundled script paths relative to this skill. Run
+`scripts/check-commit-msg` with a message file when the project's convention
+matches its rules. Install a hook only on request and respect existing hooks.

@@ -1,0 +1,43 @@
+# GoReleaser v2 config for a program. Install as .goreleaser.yml.
+# Customise: id, main and binary; the goos/goarch lists; the -X variables
+# (they must exist as package-level string variables in package main).
+# Multi-binary repository: copy the builds entry once per command under cmd/
+# and give each a unique id.
+# Library (no binaries): do not use GoReleaser; tag the commit and run
+# `gh release create <tag> --generate-notes`.
+version: 2
+
+builds:
+  - id: app
+    main: ./cmd/app
+    binary: app
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X main.version={{ .Version }}
+      - -X main.commit={{ .Commit }}
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude: ["^docs", "^test", "^ci", "^chore", "^style"]

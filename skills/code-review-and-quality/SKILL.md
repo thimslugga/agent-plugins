@@ -150,6 +150,11 @@ Every change needs a description that stands alone in version control history.
 
 ### Step 1: Understand the Context
 
+Identify the review input. For a branch or PR, record the target base ref and SHA,
+the merge-base SHA, and the reviewed head SHA. State whether the patch includes
+staged or unstaged work. For a pasted diff, label it as the supplied patch and
+record revisions only if provided.
+
 Before looking at code, understand the intent:
 
 ```text
@@ -186,6 +191,17 @@ For each file changed:
 ```
 
 ### Step 4: Categorize Findings
+
+For a complex change, give the reader a short, behavior-based reading order:
+introduce the contract or type, its implementation, then its callers, with
+tests beside the behavior they exercise. Keep findings ordered by impact.
+Use the explicit `$review-walkthrough` skill when the user requests an
+interactive HTML walkthrough.
+
+Before proposing an inline PR comment, verify its path, line, and side in the
+captured patch. Additions use `RIGHT`, deletions use `LEFT`, and ranges must
+stay on one side within one hunk. Put cross-cutting findings and findings
+without a valid diff anchor in the summary.
 
 Before reporting a finding, check it against the callers, guards and tests that reach the changed code, and drop it if they rule it out. Label defects that already exist in the base separately from regressions this change introduces. Zero findings is a valid result; do not invent one.
 

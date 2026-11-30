@@ -28,10 +28,10 @@ _red := '\033[0;31m'
 _green := '\033[0;32m'
 _nc := '\033[0m'
 
-# Show available recipes
+# List all available recipes
 [private]
 default:
-    @just --list
+    @just --list --unsorted --list-submodules
 
 # lists the tasks
 @_list:

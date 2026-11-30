@@ -1,6 +1,6 @@
 # .shellcheckrc
 
-shell=bash
+# shell=bash
 
 # Always allow ShellCheck to open arbitrary files from 'source' statements.
 external-sources=true

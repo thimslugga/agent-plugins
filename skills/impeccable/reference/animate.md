@@ -60,6 +60,10 @@ Timing should express distance and consequence:
 
 Exit faster than entrance. Use natural deceleration such as `cubic-bezier(0.16, 1, 0.3, 1)` for confident arrivals; do not use bounce or elastic curves by reflex. Long feedback feels like latency.
 
+## Hover
+
+Hover motion never moves a neighbor or takes its pointer target. Keep the hovered element still and let a child carry the motion (`.card:hover .card-surface { transform: translateY(-2px) }`). An element that moves itself slides out from under a pointer near its edge and flickers. Optional previews wait for the pointer to settle: for a CSS reveal, set `transition-delay` on the hover state only, so leaving is not delayed.
+
 ## Implement to the runtime
 
 - Use CSS transitions and keyframes for declarative state and bounded sequences.
@@ -77,6 +81,8 @@ Respect autoplay and sound preferences. Any nonessential loop must stop when off
 Every web animation needs a `prefers-reduced-motion` path with an intentional alternative. Remove or reduce spatial movement while preserving opacity, color, and state transitions that carry meaning. Reduced motion means fewer and gentler animations, not disabling all motion; feedback that confirms an action should remain legible.
 
 ## Verify
+
+Capture the same interaction in normal and reduced-motion mode using the [local preview](live-setup.md). For native work use captures from an offline simulator or supplied recording. Inspect the initial, intermediate and settled states. Use the [motion review checklist](degraded/motion-reviewer.md) yourself. Report missing evidence where playback timing or an unavailable state limits the conclusion.
 
 - The focal motion is specific to the selected world and surface.
 - Every supporting animation explains feedback, state, or relationship.

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "learn-from-materials/quick-audit-v1",
+  "learningDepth": "quick",
+  "structure": [
+    {
+      "title": "Problem map",
+      "sourceIds": [
+        "src-451aaf991057-pdf_page-00001"
+      ],
+      "status": "scanned",
+      "note": "Read physical PDF page 1 and checked its scope and conditions."
+    },
+    {
+      "title": "Evidence chain",
+      "sourceIds": [
+        "src-451aaf991057-pdf_page-00002"
+      ],
+      "status": "scanned",
+      "note": "Read physical PDF page 2 and checked its scope and conditions."
+    },
+    {
+      "title": "Action loop",
+      "sourceIds": [
+        "src-451aaf991057-pdf_page-00003"
+      ],
+      "status": "scanned",
+      "note": "Read physical PDF page 3 and checked its scope and conditions."
+    }
+  ],
+  "evidence": [
+    {
+      "source": "method-lab-synthetic.pdf · Heading: Problem map · PDF p. 1",
+      "sourceIds": [
+        "src-451aaf991057-pdf_page-00001"
+      ],
+      "quote": "Before choosing an action, record the problem boundary",
+      "checked": true
+    },
+    {
+      "source": "method-lab-synthetic.pdf · Heading: Problem map / Evidence chain · PDF pp. 1–2",
+      "sourceIds": [
+        "src-451aaf991057-pdf_page-00001",
+        "src-451aaf991057-pdf_page-00002"
+      ],
+      "quote": "Before choosing an action, record the problem boundary",
+      "checked": true
+    },
+    {
+      "source": "method-lab-synthetic.pdf · Heading: Evidence chain · PDF p. 2",
+      "sourceIds": [
+        "src-451aaf991057-pdf_page-00002"
+      ],
+      "quote": "Separate observations from explanations.",
+      "checked": true
+    },
+    {
+      "source": "method-lab-synthetic.pdf · Heading: Action loop · PDF p. 3",
+      "sourceIds": [
+        "src-451aaf991057-pdf_page-00003"
+      ],
+      "quote": "These methods are complementary tools, not a guarantee of success.",
+      "checked": true
+    },
+    {
+      "source": "method-lab-synthetic.pdf · Heading: Evidence chain / Action loop · PDF pp. 2–3",
+      "sourceIds": [
+        "src-451aaf991057-pdf_page-00002",
+        "src-451aaf991057-pdf_page-00003"
+      ],
+      "quote": "Separate observations from explanations.",
+      "checked": true
+    }
+  ],
+  "limitations": [
+    "A focused demonstration of a synthetic teaching text, not exhaustive research or an independently validated methodology."
+  ]
+}

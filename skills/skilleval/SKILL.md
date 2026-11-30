@@ -1,7 +1,7 @@
 ---
 name: skilleval
 description: Evaluates and improves an Agent Skill with the skilleval CLI. Runs static checks, a security and licence scan, evals against a baseline, trigger and routing accuracy, and a gated loop that edits the skill, measures it, and keeps or reverts each change. Use when asked to test, evaluate, benchmark, audit, improve, optimize or fix a skill or its SKILL.md description, when a skill does not load when it should or loads when it should not, when two skills collide, or before publishing a skill, even if skilleval is not named.
-compatibility: Needs the skilleval binary on PATH, jq, and for anything beyond static checks an agent CLI (claude, codex, pi, kiro-cli or fx) or Amazon Bedrock access.
+compatibility: Requires the skilleval binary on PATH, jq, and for anything beyond static checks an agent CLI (claude, codex, kiro-cli, or pi) or Amazon Bedrock access.
 ---
 
 # SkillEval Skill

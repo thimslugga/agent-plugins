@@ -1,0 +1,11 @@
+#!/bin/sh
+# Chromium and the optional dev server share a fresh network with loopback only.
+set -eu
+dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
+if ! command -v bwrap >/dev/null 2>&1; then
+  echo "Offline preview requires bubblewrap on Linux. Use local screenshots instead." >&2
+  exit 1
+fi
+exec bwrap --unshare-net --die-with-parent --bind / / --dev /dev --proc /proc \
+  --setenv DBUS_SESSION_BUS_ADDRESS disabled: --setenv DBUS_SYSTEM_BUS_ADDRESS disabled: \
+  -- python3 "${dir}/preview.py" "$@"

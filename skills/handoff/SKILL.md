@@ -46,7 +46,9 @@ Compacts the current conversation into a handoff document so a fresh agent can c
 
 7. Describe completed, partial, and remaining work with dependencies and blockers.
    Distinguish verified results from assumptions and unknowns.
-   Record relevant validation commands and their observed results.
+   On the same bullet as each consequential completion, validation, or blocker claim, cite its evidence
+   (e.g., a commit, a CI run, a command and its observed result, or the issue tracking a blocker).
+   Attribute facts known only from the conversation to their source, such as a user decision.
 
 8. Tell the receiving agent to verify relevant claims against current code and artifacts before relying on them.
    For work without code, use the relevant source material.
@@ -64,7 +66,9 @@ Session focus: <focus for the next session>
 <Objective, user requirements, and constraints not captured in linked artifacts.>
 
 ## Current State
-<Completed and partial work, validation commands and results, assumptions, and unknowns.>
+<For unfinished Git work, identify the checkout on one line: worktree path, branch (or detached HEAD),
+short commit hash if available, and paths containing relevant uncommitted work. Omit for non-Git tasks.>
+<Completed and partial work with supporting evidence on each relevant bullet. Flag assumptions and unknowns.>
 
 ## Decisions and Reasons
 <Choices and rationale that the next agent cannot recover from linked artifacts.>
@@ -76,7 +80,8 @@ Session focus: <focus for the next session>
 <Paths or URLs with brief descriptions. Include line numbers where useful.>
 
 ## Remaining Work
-<Unfinished work, dependencies, blockers, and unresolved questions.>
+<Unfinished work, dependencies, and blockers. For each blocking decision, state the question,
+options already considered, any current preference and its reason, and what evidence or whose decision would settle it.>
 
 ## Suggested Skills
 <Relevant skill names and reasons to use them, or None.>

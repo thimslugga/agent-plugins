@@ -22,25 +22,18 @@ exclude = [
     "build",
     "dist",
     "*.tmp.md",
+    "CHANGELOG.md",
+    "LICENSE",
     "docs/generated/**",
     "docs/adr/**",
     "docs/rfc/**",
 ]
 
+disable = ["MD013", "MD033"]
 respect-gitignore = true
 
 # Set markdown flavor (standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops)
 flavor = "github"
-
-# Set global line length (used by MD013 and other line-length rules)
-line-length = 1000
-
-[MD013]
-line-length = 1000
-code-blocks = true
-tables = false
-headings = true
-reflow = true
 
 [MD029]
 style = "ordered"

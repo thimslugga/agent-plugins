@@ -1,0 +1,4 @@
+interface:
+  display_name: "Proof Agent"
+  short_description: "Verify Git changes with an independent reviewer"
+  default_prompt: "Use $proof-agent to verify my Git changes against the original request."

@@ -69,10 +69,9 @@ hotfix/cve-2026-1234-patch
 docs/update-readme-install-steps
 ```
 
-Good names are short, descriptive, and unique. Bad names are generic
-(`feature`, `fix`, `patch`, `my-branch`). Keep them lowercase and
-hyphen-separated, with no slashes beyond the prefix. Ticket references are
-fine as a suffix when the team uses them: `feature/PROJ-123-oauth-refresh-token`.
+Use the project's prefix and ticket casing, for example
+`bugfix/PROJ-123-empty-cart` or `fix/123-empty-cart`. Keep the description
+short and specific. Check a proposed name with `git check-ref-format --branch <name>`.
 
 ## Fork-based contributions
 
@@ -92,13 +91,22 @@ upstream repo.
 
 ## Worktrees
 
-When juggling multiple branches (e.g. two agent sessions on one repo), use
-one worktree per branch instead of stashing and switching:
+Inspect `git worktree list` for existing checkouts, then use the project's
+documented directory or established layout. From the repository root, verify
+the exact proposed in-repository path with
+`git check-ignore -q -- .worktrees/feature-a` (substitute the selected path).
+If it is visible to Git, or no local layout exists, use an available sibling
+directory. This avoids changing project ignore rules.
+
+For a new branch from a verified base:
 
 ```bash
-git worktree add ../project-feature-a feature/oauth-refresh-token
-git worktree list        # see what is checked out where
-git worktree remove ../project-feature-a
+git worktree add -b feature/example ../project-feature-a <base>
+git -C ../project-feature-a status --short --branch
 ```
 
-Confirm which worktree you are editing with `pwd` before changing files.
+For an existing branch, use `git worktree add ../project-feature-a <branch>`.
+Verify the branch and location; run the project's baseline check there if the
+implementation depends on it. Record any existing failures. On requested
+cleanup, inspect the worktree's status (including untracked files) and use
+`git worktree remove <path>` for a clean checkout.

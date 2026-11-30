@@ -1,0 +1,39 @@
+# Dependabot: weekly update pull requests for Go modules, GitHub Actions and
+# Docker base images. Install as .github/dependabot.yml.
+# Minor and patch Go updates arrive as one grouped pull request; major updates
+# get one pull request each. The github-actions entry keeps the commit SHA pins
+# in the workflow files current.
+# Customise: delete the docker entry if there is no Dockerfile; add one gomod
+# entry per module directory in a multi-module repository; the cooldown delays
+# updates until a release is a few days old.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    labels: ["dependencies", "go"]
+    open-pull-requests-limit: 10
+    groups:
+      go-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels: ["dependencies", "ci"]
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    labels: ["dependencies", "docker"]

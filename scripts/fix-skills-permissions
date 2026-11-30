@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Normalize the repository's skills tree on Linux (GNU stat and chmod).
+set -euo pipefail
+shopt -s dotglob nullglob
+
+# No arguments. Print usage to stdout.
+usage() {
+  cat <<'HELP'
+Usage: fix-skills-permissions [--dry-run] [--private]
+  --dry-run   Print proposed mode changes without applying them.
+  --private   Use 750 for directories and executables, 640 for other files.
+              Defaults are 755 and 644 respectively.
+
+Executables are files with a shebang or an executable ELF header.
+Skip symlinks, special files, hard-linked files, VCS metadata, virtual
+environments, dependency directories and tool caches.
+HELP
+}
+
+# Walk one path, updating directories before descending. Print changes to stdout.
+# Any filesystem error stops the run with a nonzero status.
+fix_path() {
+  local path="$1" current target header mime child
+  [[ ! -L ${path} ]] || return 0
+
+  if [[ -d ${path} ]]; then
+    case ${path##*/} in
+      .git | .hg | .svn | .venv | node_modules | __pycache__ | .mypy_cache | .pytest_cache | .ruff_cache | .rumdl_cache) return 0 ;;
+      *) : ;;
+    esac
+    target="${exec_mode}"
+  elif [[ -f ${path} ]]; then
+    target="${file_mode}"
+  else
+    return 0
+  fi
+
+  local metadata links
+  metadata="$(stat -c '%a %h' -- "${path}")"
+  read -r current links <<<"${metadata}"
+
+  if [[ -f ${path} ]]; then
+    [[ ${links} == 1 ]] || return 0
+    if [[ ! -r ${path} ]]; then
+      if ((dry_run)); then
+        printf 'Cannot inspect unreadable file in dry run: %q\n' "${path}" >&2
+        return 1
+      fi
+      chmod u+r -- "${path}"
+    fi
+    # A short read at EOF is normal, including for empty files.
+    { LC_ALL=C IFS= read -r -d '' -n 4 header || :; } <"${path}"
+    case ${header} in
+      '#!'*) target="${exec_mode}" ;;
+      $'\x7fELF')
+        mime="$(file --brief --mime-type -- "${path}")"
+        case ${mime} in
+          application/x-executable | application/x-pie-executable) target="${exec_mode}" ;;
+          *) : ;;
+        esac
+        ;;
+      *) : ;;
+    esac
+  fi
+
+  if [[ ${current} != "${target}" ]]; then
+    if ((! dry_run)); then
+      chmod "00${target}" -- "${path}"
+    fi
+    printf '%s -> %s  %q\n' "${current}" "${target}" "${path}"
+  fi
+
+  if [[ -d ${path} ]]; then
+    if [[ ! -r ${path} || ! -x ${path} ]]; then
+      printf 'Cannot traverse directory: %q\n' "${path}" >&2
+      return 1
+    fi
+    for child in "${path}"/*; do
+      fix_path "${child}"
+    done
+  fi
+}
+
+# Accept the options in usage. Exit 2 on a usage error, 1 on a filesystem error.
+main() {
+  local dry_run=0 exec_mode=755 file_mode=644 script
+  while (($#)); do
+    case $1 in
+      --dry-run) dry_run=1 ;;
+      --private)
+        exec_mode=750
+        file_mode=640
+        ;;
+      -h | --help)
+        usage
+        return 0
+        ;;
+      *)
+        usage >&2
+        return 2
+        ;;
+    esac
+    shift
+  done
+  script="$(realpath -- "${BASH_SOURCE[0]}")"
+  cd -- "${script%/*}/.."
+  if [[ ! -d skills || -L skills ]]; then
+    printf 'Expected a skills directory under %s\n' "${PWD}" >&2
+    return 1
+  fi
+  fix_path skills
+}
+
+main "$@"

@@ -37,7 +37,7 @@ CLI 2.0.0. The references identify source-verified behavior where upstream docs
 conflict. Inspect the installed CLI and tool schemas for other releases.
 
 ```bash
-uv run --with pyyaml python /path/to/skill-creator/scripts/quick_validate.py .
+uv run --script ../agent-skills-creator/scripts/quick_validate.py .
 bash -n scripts/install-browser39 tests/fixtures/mock-command
 shellcheck -x -S style -o all scripts/install-browser39 tests/fixtures/mock-command tests/install-browser39.bats
 shfmt -i 2 -ci -bn -s -d scripts/install-browser39 tests/fixtures/mock-command tests/install-browser39.bats

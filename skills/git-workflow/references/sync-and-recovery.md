@@ -82,10 +82,20 @@ Prefer named stashes; an unlabeled stack is a mystery a week later.
    the only safe undo for shared branches; `git revert` writes a
    `Revert "..."` message, which `scripts/check-commit-msg` accepts as
    git-generated.
-7. Recover anything: `git reflog`. Every HEAD movement is logged there (90 days
-   for reachable entries, 30 days for commits left unreachable by a reset);
-   find the SHA and `git reset --hard <sha>` or check out a
-   branch at it.
+7. Recover a lost commit or deleted branch: inspect `git reflog show HEAD`
+   in the worktree where HEAD moved. Verify a candidate with
+   `git show --stat <sha>`, then run `git branch <recovery-name> <sha>`.
+   Verify with `git rev-parse <recovery-name>`. This preserves the current
+   branch, index and files. Reflogs are local and entries can expire.
+
+## Backport a commit
+
+Inspect `git show <sha>` and verify the clean destination branch.
+Use `git cherry-pick -x <sha>` when the project records backport provenance.
+For conflicts, inspect `git status`, resolve the affected paths, stage them
+by name and run `git cherry-pick --continue`. Use `git cherry-pick --abort`
+to return to the pre-pick state. Verify the resulting diff and run the
+relevant tests on the destination branch.
 
 ## Merge conflicts
 

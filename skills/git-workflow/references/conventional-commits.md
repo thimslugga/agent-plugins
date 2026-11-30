@@ -1,8 +1,7 @@
 # Conventional Commits
 
 Summary of the Conventional Commits 1.0.0 spec
-(<https://www.conventionalcommits.org/en/v1.0.0/>), the commit format this
-skill enforces. Validate messages with `scripts/check-commit-msg`.
+(<https://www.conventionalcommits.org/en/v1.0.0/>), the default when the project gives no other format. Validate messages with `scripts/check-commit-msg`.
 
 ## Format
 
@@ -82,7 +81,7 @@ Refs: 676104e, a215868
 ```text
 feat: allow provided config object to extend other configs
 
-BREAKING CHANGE: `extends` key in config file is now used for extending other config files
+BREAKING CHANGE: `extends` key in config file is now used for extending other config files. Replace the old `base` key with `extends`.
 ```
 
 ```text

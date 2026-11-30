@@ -12,7 +12,7 @@ This skill is for running containers as durable services on a Linux host using P
 A few ideas make everything else click:
 
 - **Daemonless.** Unlike Docker, there is no always-running root daemon. Each container is a direct child process of the user (or of systemd) that launched it. If nothing is keeping the process alive, it stops. This is why systemd integration is not optional polish in production: systemd is what supervises, restarts, and boots your containers.
-- **Rootless by default.** A normal unprivileged user can run containers. Inside the container, processes can think they are root, but on the host they map to a harmless high-numbered UID. Think of it like a hotel handing your guest a block of internal room numbers: the guest can assign "room 0" (container root) to someone, but it is just an internal label and grants no authority over the actual building (the host).
+- **Rootless by default.** With the default mapping, container UID 0 maps to the host user who runs Podman. Additional container UIDs map into that user's subordinate UID ranges. On a writable bind mount, container root can modify files that the host user can write, subject to SELinux and other mount restrictions.
 - **Quadlet is declarative.** You write a short `.container` file describing the container (image, ports, volumes, env), and a systemd generator turns it into a full `.service` unit at boot or on reload. You describe the *what*; systemd handles the *running and re-running*. It is the difference between writing a recipe card versus standing at the stove all day.
 - **Docker-compatible where it counts.** The CLI mirrors Docker (`alias docker=podman` covers most casual use), and a Containerfile is just a Dockerfile. The differences that matter in production are rootless networking, SELinux labels, and systemd integration, all covered here.
 
@@ -20,11 +20,11 @@ A few ideas make everything else click:
 
 This is the canonical path. Most tasks are some slice of it.
 
-1. **Build or pull an image.** Build from a Containerfile (Amazon Linux 2023 base recommended) or pull a fully-qualified image like `docker.io/library/postgres:16`. Always use fully-qualified names in production: auto-update and reproducibility depend on it. See `references/building-images.md`.
-2. **Prepare the rootless host once.** Confirm subuid/subgid ranges, enable linger so the user's services survive logout and start at boot, and decide how privileged ports are handled. This is a one-time setup per user per host. See `references/rootless-setup.md`.
-3. **Write a Quadlet unit.** Drop a `.container` (and optionally `.network`, `.volume`, `.pod`) file into the systemd directory. This is the heart of the deployment. See `references/quadlet.md`.
-4. **Activate and verify.** `systemctl --user daemon-reload`, then start and enable the service, then check status and logs. When a unit fails to appear, the dry-run generator tells you exactly why (covered in the Quadlet reference).
-5. **Operate it.** Wire up secrets, health checks, logging, auto-update, and backups. See `references/operations.md`.
+1. **Build or pull an image.** Build from a Containerfile (Amazon Linux 2023 base recommended) or pull a fully-qualified image like `docker.io/library/postgres:16`. Always use fully-qualified names in production: auto-update and reproducibility depend on it. See [building images](references/building-images.md).
+2. **Prepare the rootless host once.** Confirm subuid/subgid ranges, enable linger so the user's services survive logout and start at boot, and decide how privileged ports are handled. This is a one-time setup per user per host. See [rootless host setup](references/rootless-setup.md).
+3. **Write a Quadlet unit.** Drop a `.container` (and optionally `.network`, `.volume`, `.pod`) file into the systemd directory. This is the heart of the deployment. See [Quadlet units](references/quadlet.md).
+4. **Activate and verify.** Set `WantedBy=default.target` in the rootless unit's `[Install]` section. Run `systemctl --user daemon-reload` to generate the service and create the target dependency, then start the service and check its status and logs.
+5. **Operate it.** Wire up secrets, health checks, logging, auto-update, and backups. See [service operations](references/operations.md).
 
 ## Quick command reference
 
@@ -47,7 +47,7 @@ For services, you rarely use `podman run` directly. You write a Quadlet file and
 
 ```bash
 systemctl --user daemon-reload                   # regenerate units after editing a Quadlet file
-systemctl --user enable --now web.service        # start now and on boot (file web.container -> web.service)
+systemctl --user start web.service               # start the generated service now
 systemctl --user status web.service              # is it healthy?
 journalctl --user -u web.service -f              # follow the service log
 ```
@@ -66,19 +66,19 @@ Note the naming rule: a file named `web.container` produces a service named `web
 
 Read these as the task demands; do not load them all up front.
 
-- **`references/quadlet.md`** - The systemd integration. Unit types, the `[Container]`/`[Pod]`/`[Service]`/`[Install]` sections, dependencies between units, full annotated examples, and the dry-run debugging workflow. Read this for anything involving running a container as a service.
-- **`references/rootless-setup.md`** - One-time host prep and the rootless-specific landmines: subuid/subgid, linger, user systemd, privileged ports, pasta networking (the current default) and its caveats, SELinux volume labels, and storage. Read this when setting up a host or debugging "works as root but not rootless" issues.
-- **`references/building-images.md`** - Building images, with Amazon Linux 2023 as the base. The base-vs-minimal distinction (full `dnf` versus `microdnf`), multi-stage builds, layer hygiene, running as a non-root user inside the image, and pushing to a registry (including ECR). Read this when authoring or fixing a Containerfile.
-- **`references/operations.md`** - Day-two operations: secrets, volumes and backups, health checks wired into systemd restarts, journald logging, auto-update with rollback, and a troubleshooting playbook. Read this once a service is running and needs to be operated safely.
+- **[Quadlet units](references/quadlet.md)** - The systemd integration. Unit types, the `[Container]`/`[Pod]`/`[Service]`/`[Install]` sections, dependencies between units, full annotated examples, and the dry-run debugging workflow. Read this for anything involving running a container as a service.
+- **[Rootless host setup](references/rootless-setup.md)** - One-time host prep and the rootless-specific landmines: subuid/subgid, linger, user systemd, privileged ports, pasta networking (the current default) and its caveats, SELinux volume labels, and storage. Read this when setting up a host or debugging "works as root but not rootless" issues.
+- **[Building images](references/building-images.md)** - Building images, with Amazon Linux 2023 as the base. The base-vs-minimal distinction (full `dnf` versus `microdnf`), multi-stage builds, layer hygiene, running as a non-root user inside the image, and pushing to a registry (including ECR). Read this when authoring or fixing a Containerfile.
+- **[Service operations](references/operations.md)** - Day-two operations: secrets, volumes and backups, health checks wired into systemd restarts, journald logging, auto-update with rollback, and a troubleshooting playbook. Read this once a service is running and needs to be operated safely.
 
 ## Gotchas that bite almost everyone
 
 Keep these in mind; each is explained in detail in the referenced file. They are the difference between a deployment that survives a reboot and one that quietly does not.
 
-- **No `[Install]` section means the service never starts on boot.** A Quadlet `.container` with no `[Install]` `WantedBy=` can be started by hand but will not auto-start. For rootless, use `WantedBy=default.target`. (quadlet.md)
-- **Forgetting linger means rootless services die at logout and never start at boot.** Run `loginctl enable-linger <user>` once. (rootless-setup.md)
-- **SELinux blocks volume writes unless you label them.** On SELinux hosts (RHEL, Fedora, AL2023), a bind-mounted volume needs `:Z` (private) or `:z` (shared) or the container gets permission-denied on files it should own. (rootless-setup.md)
-- **Pasta (the default rootless network since Podman 5) copies the host IP and does no NAT.** This changes inter-container and container-to-host reachability versus the old slirp4netns. Use a custom network for container-to-container DNS. (rootless-setup.md)
-- **Auto-update needs a fully-qualified image name and the timer enabled.** `AutoUpdate=registry` does nothing on its own without `podman-auto-update.timer`. (operations.md)
-- **Editing the generated `.service` file directly is a trap.** It is regenerated on every `daemon-reload`. Edit the `.container` file and reload. (quadlet.md)
-- **Minimal AL2023 images ship `microdnf` (symlinked as `dnf`), not full `dnf`.** Some subcommands like `swap` and `localinstall` are missing, which breaks Dockerfiles copied from full-image examples. (building-images.md)
+- **Boot activation.** To start a rootless service with the user manager, add `WantedBy=default.target` under `[Install]`. After reload, check for the service in `systemctl --user show default.target --property=Wants --value`. [Quadlet units](references/quadlet.md)
+- **Forgetting linger means rootless services die at logout and never start at boot.** Run `loginctl enable-linger <user>` once. [Rootless host setup](references/rootless-setup.md)
+- **SELinux blocks volume writes unless you label them.** On SELinux hosts (RHEL, Fedora, AL2023), a bind-mounted volume needs `:Z` (private) or `:z` (shared) or the container gets permission-denied on files it should own. [Rootless host setup](references/rootless-setup.md)
+- **Pasta (the default rootless network since Podman 5) copies the host IP and does no NAT.** This changes inter-container and container-to-host reachability versus the old slirp4netns. Use a custom network for container-to-container DNS. [Rootless host setup](references/rootless-setup.md)
+- **Scheduled registry updates.** Use a fully qualified image name, set `AutoUpdate=registry`, and enable `podman-auto-update.timer` for unattended runs. [Service operations](references/operations.md)
+- **Editing the generated `.service` file directly is a trap.** It is regenerated on every `daemon-reload`. Edit the `.container` file and reload. [Quadlet units](references/quadlet.md)
+- **Minimal AL2023 images ship `microdnf` (symlinked as `dnf`), not full `dnf`.** Some subcommands like `swap` and `localinstall` are missing, which breaks Dockerfiles copied from full-image examples. [Building images](references/building-images.md)

@@ -13,8 +13,7 @@
 ## Classes
 
 - Prefer composition over inheritance.
-- Dataclasses for simple data containers; Pydantic models for validated,
-  structured data.
+- Use the project’s existing representation for structured data. Dataclasses work for simple containers. Reuse Pydantic models where the project already uses them for validation.
 - Keep `__init__` simple — no complex logic, no I/O.
 - One responsibility per class. Don't add methods "just in case".
 - `@property` for computed attributes, not `get_*` methods.

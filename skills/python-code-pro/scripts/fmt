@@ -7,8 +7,7 @@ usage() {
   cat <<'EOF'
 Usage: fmt [--script] [path ...]
 
-  --script   relaxed one-off-script profile (ignores D,ANN,T201 for the
-             --fix pass, matching scripts/check --script)
+  --script   use the one-off script defaults where Ruff has no project settings
   path ...   files/dirs to format (default: .)
 EOF
 }
@@ -27,6 +26,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     --)
       shift
+      paths+=("$@")
       break
       ;;
     -*)
@@ -47,9 +47,15 @@ if ! command -v ruff >/dev/null 2>&1; then
   exit 2
 fi
 
-if [[ $profile == "script" ]]; then
-  ruff check --fix --extend-ignore "D,ANN,T201" "${paths[@]}"
-else
-  ruff check --fix "${paths[@]}"
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ruff_cmd=(ruff)
+if [[ ${profile} == "script" ]]; then
+  # Ruff uses assets/ruff/pyproject.toml only where no project config applies.
+  ruff_cmd=(env "XDG_CONFIG_HOME=${script_dir}/../assets" ruff)
 fi
-ruff format "${paths[@]}"
+
+status=0
+"${ruff_cmd[@]}" check --fix --no-fix-only -- "${paths[@]}" || status=$?
+((status < 2)) || exit "${status}"
+"${ruff_cmd[@]}" format -- "${paths[@]}" || exit "$?"
+exit "${status}"

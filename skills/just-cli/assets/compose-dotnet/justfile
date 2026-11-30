@@ -1,0 +1,23 @@
+set default-list
+set positional-arguments
+
+# Build service images
+build:
+    docker compose build
+
+# Start services in the background
+up:
+    docker compose up -d
+
+# Stop and remove containers and networks
+down:
+    docker compose down
+
+# Stop services and remove their Compose-managed volumes
+[confirm("Remove containers, networks, and Compose-managed volumes, including their data?")]
+clean:
+    docker compose down -v
+
+# Run tests for one .NET project
+test project="./tests/MyProject.Tests":
+    dotnet test "$1"

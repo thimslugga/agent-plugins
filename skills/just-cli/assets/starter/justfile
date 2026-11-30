@@ -1,0 +1,11 @@
+set default-list
+set positional-arguments
+
+# Show the branch and changed files
+status:
+    git status --short --branch
+
+# Check staged and unstaged changes for whitespace errors under a path
+check path=".":
+    git diff --cached --check -- "$1"
+    git diff --check -- "$1"

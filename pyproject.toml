@@ -5,6 +5,10 @@ dev = [
     "pytest>=9",
     "pytest-cov>=7",
     "pytest-mock>=3",
+    # Dependencies and type stubs for the opt-in Proof Agent fact checker.
+    "packaging>=24",
+    "pyyaml>=6",
+    "types-pyyaml>=6",
     # Preview rules are enabled, so lint results can change between minor releases.
     "ruff>=0.17,<0.18",
     # Markdown (config in .rumdl.toml)
@@ -234,6 +238,7 @@ preset = "strict"
 project-includes = ["scripts", "skills/*/scripts", "tests"]
 search-path = [
     "scripts",
+    "skills/proof-agent/scripts",
     "tests",
 ]
 # Turn off the built-in excludes, which also exclude every dot-directory.

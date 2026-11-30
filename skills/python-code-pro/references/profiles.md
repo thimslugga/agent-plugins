@@ -1,6 +1,6 @@
 # Profiles: project vs one-off script
 
-The standard has two strictness levels. `scripts/check` and `scripts/fmt`
+Repository conventions and CI commands take precedence. For a new project, the bundled standard has two profiles. `scripts/check` and `scripts/fmt`
 take `--script` for the relaxed one; the default is the project profile.
 
 ## Project profile (default)
@@ -9,11 +9,10 @@ For anything with a `pyproject.toml`, dependencies, or tests:
 
 - Full rule set from `assets/pyproject.toml` (ruff `select`, no relaxations
   beyond its `per-file-ignores`).
-- **mypy strict** on all code (`scripts/check` runs it when mypy is
-  installed and `[tool.mypy]` is configured).
+- **Pyrefly** with the strict preset. Use mypy for repositories that select it, or explicitly with `scripts/check --mypy`.
 - Google-style docstrings on public modules, classes, and functions (`D`).
 - Full annotations on every function (`ANN`).
-- Tests with pytest; coverage gate at 90% (`--cov-fail-under=90`).
+- Pytest discovers tests in the source directory, `test/`, and `tests/`. Source coverage gate at 90% (`--cov-fail-under=90`).
 - `print` banned outside `**/cli.py` (`T201`); libraries log.
 
 ## Script profile (`--script`)
@@ -22,9 +21,9 @@ For single-file tools (`scripts/new-script` output and the like) — stdlib
 preferred, third-party only with the user's go-ahead (see SKILL.md). Relaxes
 what is noise at this size:
 
-- Ignores `D` (pydocstyle), `ANN` (annotations), `T201` (print) via
-  `ruff check --extend-ignore "D,ANN,T201"`.
-- No mypy run.
+- The bundled Ruff script settings relax `D` (docstrings), `ANN` (annotations), and `T201` (print). Local Ruff settings take precedence.
+- Both helpers use the bundled Ruff profile when the target has no project Ruff settings.
+- With `--script`, select `--pyrefly` or `--mypy` to request type checking explicitly.
 - Still enforced: everything else — pyflakes, bugbear, bandit (`S`),
   blind-except (`BLE`), exception style (`EM`, `TRY`), logging format
   (`G`, `LOG`), pathlib (`PTH`), pyupgrade (`UP`), simplification (`SIM`).

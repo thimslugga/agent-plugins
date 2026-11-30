@@ -30,9 +30,21 @@ python3 <skill-directory>/scripts/github-search.py <dependency> --lang <lang1,la
 python3 <skill-directory>/scripts/github-search.py "genkit" --lang "go,typescript"
 ```
 
+For agent skill examples, use `gh` directly. Replace `playwright` with your topic.
+
+```bash
+# Find Claude Code skill repositories, ordered by stars.
+gh search repos 'claude code' skill playwright --limit 10 --sort stars
+
+# Find skill files that mention the topic.
+gh search code playwright --filename SKILL.md --limit 10
+```
+
+For an exact skill name, check the `name` field in each matching file's YAML frontmatter. Code search can also match the body.
+
 ### 2. Prioritize and Select
 
-Review the results. Each repository lists its language and the files that matched, so start reading there.
+For script results, start with the matched file paths. For `gh search code` results, open the matching `SKILL.md`.
 Prefer the target language when high-quality results exist. If the target language has few results, select a repository from a related language instead. For example, a TypeScript Genkit example can guide a Go implementation.
 
 ### 3. Clone and Inspect

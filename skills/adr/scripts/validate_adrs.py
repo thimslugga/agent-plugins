@@ -23,6 +23,14 @@ REQUIRED_FIELDS = (
 LIST_FIELDS = {"deciders", "tags", "supersedes", "superseded_by"}
 FILENAME_RE = re.compile(r"^(\d{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
 ID_RE = re.compile(r"^\d{4}$")
+ROLE_LABEL_RE = re.compile(
+    r"(?:(?:.*[\s_-])?(?:maintainers?|owners?|teams?|committees?|groups?|"
+    r"councils?|boards?|reviewers?|approvers?|admins?|leads?|architects?|"
+    r"developers?|engineers?|managers?|directors?)|team[\s_-].+|"
+    r"engineering|leadership|cto|ceo|codeowners)",
+    re.IGNORECASE,
+)
+DECIDER_PLACEHOLDERS = {"name", "your name", "username", "tbd", "todo", "unknown", "none", "null"}
 EXPECTED_HEADINGS = (
     (1, "ADR-{id}: {title}"),
     (2, "Context"),
@@ -69,6 +77,18 @@ def parse_inline_list(value):
     if not inner:
         return []
     return [parse_scalar(item) for item in inner.split(",")]
+
+
+def is_individual_decider(value: str) -> bool:
+    """Catch role labels and unfilled entries without looking up people's accounts."""
+    name = value.strip().removeprefix("@")
+    if not name or name.casefold() in DECIDER_PLACEHOLDERS or ROLE_LABEL_RE.fullmatch(name):
+        return False
+    if value.strip().startswith("@"):
+        return re.fullmatch(r"[\w][\w.-]*", name) is not None
+    return any(char.isalpha() for char in name) and not any(
+        char in "<>[]/@\n\r" for char in name
+    )
 
 
 def parse_frontmatter(text, path, errors):
@@ -212,6 +232,17 @@ def validate_document(file_path):
     for field in LIST_FIELDS:
         if field in metadata and not isinstance(metadata[field], list):
             add_error(errors, path, "list.invalid", f"{field} must be an inline list")
+
+    if "deciders" in metadata:
+        deciders = metadata["deciders"]
+        if not deciders:
+            add_error(errors, path, "deciders.empty", "list at least one individual in deciders")
+        for decider in deciders:
+            if not is_individual_decider(decider):
+                add_error(
+                    errors, path, "deciders.invalid",
+                    f"replace {decider!r} with a person's name or personal handle",
+                )
 
     for field in ("supersedes", "superseded_by"):
         for referenced_id in metadata.get(field, []):

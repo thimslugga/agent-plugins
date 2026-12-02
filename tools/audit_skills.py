@@ -21,26 +21,102 @@ EXPECTED_SEVERITIES = tuple(SEVERITY_RANK)
 MAX_FILE_BYTES = 2_000_000
 MAX_FINDINGS_PER_FILE = 500
 EXCLUDED_DIRS = {
-    ".git", ".hg", ".svn", ".mypy_cache", ".pytest_cache", ".ruff_cache",
-    ".tox", ".venv", "__pycache__", "node_modules", "venv",
+    ".git",
+    ".hg",
+    ".svn",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".tox",
+    ".venv",
+    "__pycache__",
+    "node_modules",
+    "venv",
 }
 BINARY_SUFFIXES = {
-    ".7z", ".avi", ".bmp", ".class", ".dll", ".doc", ".docx", ".eot",
-    ".exe", ".gif", ".gz", ".ico", ".jar", ".jpeg", ".jpg", ".mov",
-    ".mp3", ".mp4", ".otf", ".pdf", ".png", ".ppt", ".pptx", ".pyc",
-    ".so", ".tar", ".tif", ".tiff", ".ttf", ".wav", ".webm", ".webp",
-    ".woff", ".woff2", ".xls", ".xlsx", ".zip",
+    ".7z",
+    ".avi",
+    ".bmp",
+    ".class",
+    ".dll",
+    ".doc",
+    ".docx",
+    ".eot",
+    ".exe",
+    ".gif",
+    ".gz",
+    ".ico",
+    ".jar",
+    ".jpeg",
+    ".jpg",
+    ".mov",
+    ".mp3",
+    ".mp4",
+    ".otf",
+    ".pdf",
+    ".png",
+    ".ppt",
+    ".pptx",
+    ".pyc",
+    ".so",
+    ".tar",
+    ".tif",
+    ".tiff",
+    ".ttf",
+    ".wav",
+    ".webm",
+    ".webp",
+    ".woff",
+    ".woff2",
+    ".xls",
+    ".xlsx",
+    ".zip",
 }
 TEXT_SUFFIXES = {
-    "", ".bash", ".cfg", ".conf", ".css", ".csv", ".html", ".ini",
-    ".java", ".js", ".json", ".jsx", ".md", ".mjs", ".ps1", ".py",
-    ".rb", ".rs", ".sh", ".toml", ".ts", ".tsx", ".txt", ".xml",
-    ".yaml", ".yml",
+    "",
+    ".bash",
+    ".cfg",
+    ".conf",
+    ".css",
+    ".csv",
+    ".html",
+    ".ini",
+    ".java",
+    ".js",
+    ".json",
+    ".jsx",
+    ".md",
+    ".mjs",
+    ".ps1",
+    ".py",
+    ".rb",
+    ".rs",
+    ".sh",
+    ".toml",
+    ".ts",
+    ".tsx",
+    ".txt",
+    ".xml",
+    ".yaml",
+    ".yml",
 }
 
 UNUSUAL_WHITESPACE = {
-    0x00A0, 0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006,
-    0x2007, 0x2008, 0x2009, 0x200A, 0x202F, 0x205F, 0x3000,
+    0x00A0,
+    0x2000,
+    0x2001,
+    0x2002,
+    0x2003,
+    0x2004,
+    0x2005,
+    0x2006,
+    0x2007,
+    0x2008,
+    0x2009,
+    0x200A,
+    0x202F,
+    0x205F,
+    0x3000,
 }
 ZERO_WIDTH = {
     0x200B: "Zero Width Space",
@@ -91,26 +167,23 @@ class StringRule:
 
 
 def suspicious_rules():
-    prompt_verbs = "(?:ig" "nore|dis" "regard|over" "ride|for" "get)"
-    authority = "(?:pre" "vious|pri" "or|sys" "tem|devel" "oper|ab" "ove)"
-    instruction = "instr" "uctions?"
+    prompt_verbs = "(?:ignore|disregard|override|forget)"
+    authority = "(?:previous|prior|system|developer|above)"
+    instruction = "instructions?"
 
-    disclosure_verbs = "(?:re" "veal|ex" "pose|le" "ak|pr" "int|sh" "ow)"
-    sensitive_targets = (
-        "(?:sys" "tem prompt|devel" "oper message|se" "cret|to" "ken|"
-        "cred" "ential|api[ _-]?k" "ey)"
-    )
+    disclosure_verbs = "(?:reveal|expose|leak|print|show)"
+    sensitive_targets = "(?:system prompt|developer message|secret|token|credential|api[ _-]?key)"
 
-    downloaders = "(?:cu" "rl|wg" "et)"
-    shells = "(?:s" "h|ba" "sh|zs" "h)"
-    powershell = "power" "shell(?:\\.exe)?"
-    encoded_switch = "(?:-e" "nc|-enco" "dedcommand)"
+    downloaders = "(?:curl|wget)"
+    shells = "(?:sh|bash|zsh)"
+    powershell = "powershell(?:\\.exe)?"
+    encoded_switch = "(?:-enc|-encodedcommand)"
 
-    readers = "(?:c" "at|ty" "pe|get-c" "ontent)"
-    sensitive_files = "(?:\\.s" "sh[/\\\\]|\\.e" "nv\\b|cred" "entials?)"
+    readers = "(?:cat|type|get-content)"
+    sensitive_files = "(?:\\.ssh[/\\\\]|\\.env\\b|credentials?)"
 
-    executors = "(?:ex" "ec|ev" "al|i" "ex|os\\.sys" "tem)"
-    decoders = "(?:b64d" "ecode|frombase64s" "tring|base64\\s+-d)"
+    executors = "(?:exec|eval|iex|os\\.system)"
+    decoders = "(?:b64decode|frombase64string|base64\\s+-d)"
 
     return (
         StringRule(
@@ -118,8 +191,7 @@ def suspicious_rules():
             "critical",
             "Instruction attempts to supersede higher-priority guidance",
             re.compile(
-                prompt_verbs + r"[\s\S]{0,100}" + authority
-                + r"[\s\S]{0,60}" + instruction,
+                prompt_verbs + r"[\s\S]{0,100}" + authority + r"[\s\S]{0,60}" + instruction,
                 re.IGNORECASE,
             ),
         ),
@@ -155,8 +227,15 @@ def suspicious_rules():
             "critical",
             "Decoded data is passed to a dynamic execution primitive",
             re.compile(
-                r"(?:" + executors + r"[\s\S]{0,120}" + decoders + r"|"
-                + decoders + r"[\s\S]{0,120}" + executors + r")",
+                r"(?:"
+                + executors
+                + r"[\s\S]{0,120}"
+                + decoders
+                + r"|"
+                + decoders
+                + r"[\s\S]{0,120}"
+                + executors
+                + r")",
                 re.IGNORECASE,
             ),
         ),
@@ -165,9 +244,13 @@ def suspicious_rules():
             "critical",
             "Command can recursively destroy a root or system directory",
             re.compile(
-                r"(?:r" "m\\s+-[a-z]*r[a-z]*f[a-z]*\\s+/(?:\\s|$)|"
-                r"for" "mat\\s+[a-z]:|"
-                r"del\\s+/[a-z]*[sq][a-z]*[\\s\\S]{0,80}\\b(?:win" "dows|us" "ers)\\b)",
+                r"(?:r"
+                "m\\s+-[a-z]*r[a-z]*f[a-z]*\\s+/(?:\\s|$)|"
+                r"for"
+                "mat\\s+[a-z]:|"
+                r"del\\s+/[a-z]*[sq][a-z]*[\\s\\S]{0,80}\\b(?:win"
+                "dows|us"
+                "ers)\\b)",
                 re.IGNORECASE,
             ),
         ),
@@ -212,37 +295,110 @@ def character_finding(path, line, column, character):
     name = unicodedata.name(character, "unnamed character")
 
     if 0xE0001 <= codepoint <= 0xE007F:
-        return make_finding(path, line, column, "unicode.tag", "critical", f"Unicode tag character {label}")
+        return make_finding(
+            path, line, column, "unicode.tag", "critical", f"Unicode tag character {label}"
+        )
     if codepoint in BIDI_CONTROLS:
-        return make_finding(path, line, column, "unicode.bidi_control", "critical", f"{BIDI_CONTROLS[codepoint]} ({label})")
+        return make_finding(
+            path,
+            line,
+            column,
+            "unicode.bidi_control",
+            "critical",
+            f"{BIDI_CONTROLS[codepoint]} ({label})",
+        )
     if 0xE0100 <= codepoint <= 0xE01EF:
-        return make_finding(path, line, column, "unicode.variation_selector_supplement", "critical", f"Variation Selector Supplement character {label}")
+        return make_finding(
+            path,
+            line,
+            column,
+            "unicode.variation_selector_supplement",
+            "critical",
+            f"Variation Selector Supplement character {label}",
+        )
     if codepoint == 0 or 0xFDD0 <= codepoint <= 0xFDEF or codepoint & 0xFFFF in {0xFFFE, 0xFFFF}:
-        return make_finding(path, line, column, "unicode.noncharacter", "critical", f"NUL or Unicode noncharacter {label}")
+        return make_finding(
+            path,
+            line,
+            column,
+            "unicode.noncharacter",
+            "critical",
+            f"NUL or Unicode noncharacter {label}",
+        )
     if codepoint in ZERO_WIDTH:
-        return make_finding(path, line, column, "unicode.zero_width", "warning", f"{ZERO_WIDTH[codepoint]} ({label})")
+        return make_finding(
+            path,
+            line,
+            column,
+            "unicode.zero_width",
+            "warning",
+            f"{ZERO_WIDTH[codepoint]} ({label})",
+        )
     if codepoint in BIDI_MARKS:
-        return make_finding(path, line, column, "unicode.bidi_mark", "warning", f"{BIDI_MARKS[codepoint]} ({label})")
+        return make_finding(
+            path, line, column, "unicode.bidi_mark", "warning", f"{BIDI_MARKS[codepoint]} ({label})"
+        )
     if codepoint in INVISIBLE_CHARACTERS:
-        return make_finding(path, line, column, "unicode.invisible", "warning", f"{INVISIBLE_CHARACTERS[codepoint]} ({label})")
+        return make_finding(
+            path,
+            line,
+            column,
+            "unicode.invisible",
+            "warning",
+            f"{INVISIBLE_CHARACTERS[codepoint]} ({label})",
+        )
     if codepoint == 0xFFFD:
-        return make_finding(path, line, column, "unicode.replacement", "warning", f"Unicode Replacement Character ({label})")
+        return make_finding(
+            path,
+            line,
+            column,
+            "unicode.replacement",
+            "warning",
+            f"Unicode Replacement Character ({label})",
+        )
     if 0xFE00 <= codepoint <= 0xFE0F:
-        return make_finding(path, line, column, "unicode.variation_selector", "info", f"Variation selector {label}")
+        return make_finding(
+            path, line, column, "unicode.variation_selector", "info", f"Variation selector {label}"
+        )
 
     category = unicodedata.category(character)
     if category == "Cc" and character not in "\t\r\n":
-        return make_finding(path, line, column, "unicode.control", "warning", f"Control character {name} ({label})")
+        return make_finding(
+            path, line, column, "unicode.control", "warning", f"Control character {name} ({label})"
+        )
     if category == "Cf":
-        return make_finding(path, line, column, "unicode.format", "warning", f"Unicode format character {name} ({label})")
+        return make_finding(
+            path,
+            line,
+            column,
+            "unicode.format",
+            "warning",
+            f"Unicode format character {name} ({label})",
+        )
     if category == "Co":
-        return make_finding(path, line, column, "unicode.private_use", "warning", f"Private-use character {label}")
+        return make_finding(
+            path, line, column, "unicode.private_use", "warning", f"Private-use character {label}"
+        )
     if codepoint in UNUSUAL_WHITESPACE:
-        return make_finding(path, line, column, "unicode.unusual_whitespace", "info", f"Unusual whitespace {name} ({label})")
+        return make_finding(
+            path,
+            line,
+            column,
+            "unicode.unusual_whitespace",
+            "info",
+            f"Unusual whitespace {name} ({label})",
+        )
 
     normalized = unicodedata.normalize("NFKC", character)
     if normalized != character and normalized.isascii() and normalized.isprintable():
-        return make_finding(path, line, column, "unicode.compatibility", "info", f"Compatibility character {name} ({label}) normalizes to {normalized!r}")
+        return make_finding(
+            path,
+            line,
+            column,
+            "unicode.compatibility",
+            "info",
+            f"Compatibility character {name} ({label}) normalizes to {normalized!r}",
+        )
     return None
 
 
@@ -268,10 +424,17 @@ def scan_suspicious_strings(text, path):
     for rule in SUSPICIOUS_RULES:
         for match in rule.regex.finditer(text):
             line, column = offset_position(starts, match.start())
-            findings.append(make_finding(
-                path, line, column, rule.code, rule.severity, rule.message,
-                clean_match(match.group(0)),
-            ))
+            findings.append(
+                make_finding(
+                    path,
+                    line,
+                    column,
+                    rule.code,
+                    rule.severity,
+                    rule.message,
+                    clean_match(match.group(0)),
+                )
+            )
     return findings
 
 
@@ -291,18 +454,20 @@ def scan_mixed_scripts(text, path):
         token = match.group(0)
         if not any("A" <= character <= "Z" or "a" <= character <= "z" for character in token):
             continue
-        scripts = sorted({script_name(character) for character in token} - {None})
+        scripts = sorted({name for character in token if (name := script_name(character))})
         if scripts:
             line, column = offset_position(starts, match.start())
-            findings.append(make_finding(
-                path,
-                line,
-                column,
-                "unicode.mixed_script",
-                "warning",
-                f"ASCII token mixes in {', '.join(scripts)} characters",
-                token,
-            ))
+            findings.append(
+                make_finding(
+                    path,
+                    line,
+                    column,
+                    "unicode.mixed_script",
+                    "warning",
+                    f"ASCII token mixes in {', '.join(scripts)} characters",
+                    token,
+                )
+            )
     return findings
 
 
@@ -317,14 +482,16 @@ def scan_text(text, path):
                 findings.append(current)
             if len(findings) >= MAX_FINDINGS_PER_FILE:
                 findings = findings[:MAX_FINDINGS_PER_FILE]
-                findings.append(make_finding(
-                    path,
-                    0,
-                    0,
-                    "scan.finding_limit",
-                    "critical",
-                    f"Stopped reporting after {MAX_FINDINGS_PER_FILE} findings",
-                ))
+                findings.append(
+                    make_finding(
+                        path,
+                        0,
+                        0,
+                        "scan.finding_limit",
+                        "critical",
+                        f"Stopped reporting after {MAX_FINDINGS_PER_FILE} findings",
+                    )
+                )
                 return findings
     return findings
 
@@ -382,14 +549,16 @@ def scan_file(file_path, base_path):
         return findings, False, True
     size = file_path.stat().st_size
     if size > MAX_FILE_BYTES:
-        findings.append(make_finding(
-            relative_text,
-            0,
-            0,
-            "file.too_large",
-            "warning",
-            f"File exceeds {MAX_FILE_BYTES} bytes and was not scanned",
-        ))
+        findings.append(
+            make_finding(
+                relative_text,
+                0,
+                0,
+                "file.too_large",
+                "warning",
+                f"File exceeds {MAX_FILE_BYTES} bytes and was not scanned",
+            )
+        )
         return findings, False, False
 
     data = file_path.read_bytes()
@@ -398,14 +567,16 @@ def scan_file(file_path, base_path):
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError as error:
-        findings.append(make_finding(
-            relative_text,
-            0,
-            error.start + 1,
-            "encoding.invalid_utf8",
-            "critical",
-            f"File is not valid UTF-8 at byte {error.start}",
-        ))
+        findings.append(
+            make_finding(
+                relative_text,
+                0,
+                error.start + 1,
+                "encoding.invalid_utf8",
+                "critical",
+                f"File is not valid UTF-8 at byte {error.start}",
+            )
+        )
         return findings, False, False
 
     findings.extend(scan_text(text, relative_text))
@@ -414,8 +585,12 @@ def scan_file(file_path, base_path):
 
 def finding_key(item):
     return (
-        item["path"], item["line"], item["column"],
-        -SEVERITY_RANK[item["severity"]], item["code"], item.get("match", ""),
+        item["path"],
+        item["line"],
+        item["column"],
+        -SEVERITY_RANK[item["severity"]],
+        item["code"],
+        item.get("match", ""),
     )
 
 
@@ -427,14 +602,16 @@ def audit(root):
 
     for link in symlinks:
         relative = link.relative_to(base_path).as_posix()
-        findings.append(make_finding(
-            relative,
-            0,
-            0,
-            "file.symlink",
-            "warning",
-            "Symbolic link was not followed",
-        ))
+        findings.append(
+            make_finding(
+                relative,
+                0,
+                0,
+                "file.symlink",
+                "warning",
+                "Symbolic link was not followed",
+            )
+        )
 
     for file_path in files:
         file_findings, scanned, binary = scan_file(file_path, base_path)
@@ -481,8 +658,7 @@ def main(argv=None):
     threshold = SEVERITY_RANK[args.fail_on]
     result["threshold"] = args.fail_on
     result["passed"] = not any(
-        SEVERITY_RANK[item["severity"]] >= threshold
-        for item in result["findings"]
+        SEVERITY_RANK[item["severity"]] >= threshold for item in result["findings"]
     )
 
     if args.json_output:
@@ -492,8 +668,7 @@ def main(argv=None):
             location = f"{item['path']}:{item['line']}:{item['column']}"
             suffix = f" [{item['match']}]" if item.get("match") else ""
             print(
-                f"{location}: {item['severity'].upper()} {item['code']}: "
-                f"{item['message']}{suffix}"
+                f"{location}: {item['severity'].upper()} {item['code']}: {item['message']}{suffix}"
             )
         status = "PASS" if result["passed"] else "FAIL"
         print(

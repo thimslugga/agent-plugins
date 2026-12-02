@@ -19,7 +19,11 @@ import os
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import urldefrag
+
+if TYPE_CHECKING:
+    import httpx
 
 ROOT = Path(__file__).resolve().parent.parent
 IGNORE_FILE = ROOT / ".url-check-ignore"
@@ -110,10 +114,14 @@ async def check_url(
         for attempt in range(1 + RETRIES):
             try:
                 # Try HEAD first
-                resp = await client.head(url, headers=req_headers, follow_redirects=True, timeout=TIMEOUT)
+                resp = await client.head(
+                    url, headers=req_headers, follow_redirects=True, timeout=TIMEOUT
+                )
                 if resp.status_code == 405 or resp.status_code >= 500:
                     # Server rejects HEAD or is erroring — try GET
-                    resp = await client.get(url, headers=req_headers, follow_redirects=True, timeout=TIMEOUT)
+                    resp = await client.get(
+                        url, headers=req_headers, follow_redirects=True, timeout=TIMEOUT
+                    )
 
                 # Check for permanent redirects in the redirect history
                 redirect_note = None
@@ -133,7 +141,7 @@ async def check_url(
                 if attempt < RETRIES:
                     await asyncio.sleep(1)
                     continue
-                return (url, None, str(type(e).__name__))
+                return (url, None, type(e).__name__)
             except Exception as e:
                 return (url, None, str(e))
 
@@ -152,9 +160,7 @@ async def main_async(strict: bool) -> int:
 
     # Filter out ignored URLs
     urls_to_check = {
-        url: locs
-        for url, locs in url_locations.items()
-        if not should_ignore(url, ignore_patterns)
+        url: locs for url, locs in url_locations.items() if not should_ignore(url, ignore_patterns)
     }
     ignored_count = len(url_locations) - len(urls_to_check)
 
@@ -209,7 +215,7 @@ async def main_async(strict: bool) -> int:
             locs = urls_to_check[url]
             first_loc = locs[0]
             rel = first_loc[0].relative_to(ROOT)
-            extra = f" (+{len(locs)-1} more)" if len(locs) > 1 else ""
+            extra = f" (+{len(locs) - 1} more)" if len(locs) > 1 else ""
             print(f"  {RED}[{status_str}]{RESET} {url}")
             print(f"         {DIM}{rel}:{first_loc[1]}{extra}{RESET}")
         print()
@@ -220,7 +226,7 @@ async def main_async(strict: bool) -> int:
             locs = urls_to_check[url]
             first_loc = locs[0]
             rel = first_loc[0].relative_to(ROOT)
-            extra = f" (+{len(locs)-1} more)" if len(locs) > 1 else ""
+            extra = f" (+{len(locs) - 1} more)" if len(locs) > 1 else ""
             print(f"  {YELLOW}[{status}]{RESET} {url}")
             print(f"         {DIM}{note} — {rel}:{first_loc[1]}{extra}{RESET}")
         print()

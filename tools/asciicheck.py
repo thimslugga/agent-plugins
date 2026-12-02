@@ -44,9 +44,7 @@ allowed_unicode_codepoints = {
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Check for non-ASCII characters in files."
-    )
+    parser = argparse.ArgumentParser(description="Check for non-ASCII characters in files.")
     parser.add_argument(
         "--fix",
         action="store_true",
@@ -77,7 +75,7 @@ def lint_utf8_ascii(filename: Path, fix: bool) -> bool:
         print(f"  byte offset: {e.start}")
         print(f"  reason: {e.reason}")
         # Attempt to find line/column
-        partial = raw[: e.start]
+        partial = e.object[: e.start]
         line = partial.count(b"\n") + 1
         col = e.start - (partial.rfind(b"\n") if b"\n" in partial else -1)
         print(f"  location: line {line}, column {col}")
@@ -89,10 +87,7 @@ def lint_utf8_ascii(filename: Path, fix: bool) -> bool:
             codepoint = ord(char)
             if char == "\n":
                 continue
-            if (
-                not (0x20 <= codepoint <= 0x7E)
-                and codepoint not in allowed_unicode_codepoints
-            ):
+            if not (0x20 <= codepoint <= 0x7E) and codepoint not in allowed_unicode_codepoints:
                 errors.append((lineno, colno, char, codepoint))
 
     if errors:

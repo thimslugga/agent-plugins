@@ -1,6 +1,21 @@
+[project]
+name = "agent-plugins"
+version = "0.0.0"
+description = "Personal agent plugins"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28,<1",
+]
+
+[dependency-groups]
+dev = [
+    "pyrefly==1.5.0",
+    "ruff==0.17.6",
+]
 
 [tool.uv]
-exclude-newer = "7 days"
+package = false
+exclude-newer = "3 days"
 index-strategy = "first-index"
 
 [tool.ruff]
@@ -55,8 +70,11 @@ line-ending = "auto"
 docstring-code-format = false
 docstring-code-line-length = "dynamic"
 
-[tool.ty.rules]
-index-out-of-bounds = "ignore"
+# https://pyrefly.org/en/docs/configuration/
+[tool.pyrefly]
+python-version = "3.12"
+project-includes = ["tools/**/*.py", "scripts/**/*.py"]
+project-excludes = ["**/.venv/**", "**/node_modules/**"]
 
 # See https://mypy.readthedocs.io/en/latest/config_file.html for more mypy options.
 [tool.mypy]

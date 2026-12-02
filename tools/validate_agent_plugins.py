@@ -133,9 +133,9 @@ def parse_front_matter(text: str) -> tuple[dict[str, object] | None, str]:
             continue
         if value.startswith("[") and value.endswith("]"):
             inner = value[1:-1].strip()
-            data[key] = [
-                v.strip().strip("\"'") for v in inner.split(",") if v.strip()
-            ] if inner else []
+            data[key] = (
+                [v.strip().strip("\"'") for v in inner.split(",") if v.strip()] if inner else []
+            )
         else:
             data[key] = value.strip("\"'")
         current_key = None
@@ -318,10 +318,7 @@ def check_mcp(root: Path, report: Report) -> None:
 
         for key, value in (cfg.get("env") or {}).items():
             if isinstance(value, str) and not value.startswith("${"):
-                if any(
-                    hint in key.upper()
-                    for hint in ("KEY", "TOKEN", "SECRET", "PASSWORD")
-                ):
+                if any(hint in key.upper() for hint in ("KEY", "TOKEN", "SECRET", "PASSWORD")):
                     report.error(
                         loc,
                         f"env.{key} looks like a literal secret; use ${{{key}}} "
@@ -351,8 +348,7 @@ def check_kiro_extension(root: Path, report: Report) -> int:
         if front is None:
             report.warn(
                 where,
-                f"{err}; Kiro treats a steering file without front matter as "
-                "inclusion: always",
+                f"{err}; Kiro treats a steering file without front matter as inclusion: always",
             )
             continue
 
@@ -369,15 +365,11 @@ def check_kiro_extension(root: Path, report: Report) -> int:
         if mode == "fileMatch":
             patterns = front.get("fileMatchPattern")
             if not patterns:
-                report.error(
-                    where, "inclusion: fileMatch requires fileMatchPattern"
-                )
+                report.error(where, "inclusion: fileMatch requires fileMatchPattern")
         if mode == "auto":
             for field in ("name", "description"):
                 if not front.get(field):
-                    report.error(
-                        where, f"inclusion: auto requires front matter field {field!r}"
-                    )
+                    report.error(where, f"inclusion: auto requires front matter field {field!r}")
             if front.get("name") and front["name"] != md.stem:
                 report.warn(
                     where,
@@ -403,9 +395,7 @@ def main() -> int:
         default=".",
         help="plugin root directory (default: current directory)",
     )
-    parser.add_argument(
-        "--strict", action="store_true", help="treat warnings as failures"
-    )
+    parser.add_argument("--strict", action="store_true", help="treat warnings as failures")
     args = parser.parse_args()
 
     root = Path(args.path).resolve()

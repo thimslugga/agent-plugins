@@ -39,6 +39,11 @@
       "category": "development"
     },
     {
+      "name": "vale-lsp",
+      "source": "./plugins/vale-lsp",
+      "category": "development"
+    },
+    {
       "name": "builder",
       "source": "./plugins/builder",
       "category": "development"

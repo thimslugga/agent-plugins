@@ -1,0 +1,20 @@
+{
+  "vale": {
+    "command": "vale-ls",
+    "extensionToLanguage": {
+      ".rst": "restructuredtext",
+      ".adoc": "asciidoc",
+      ".asciidoc": "asciidoc",
+      ".org": "org",
+      ".txt": "plaintext",
+      ".html": "html",
+      ".xml": "xml"
+    },
+    "initializationOptions": {
+      "installVale": false,
+      "syncOnStartup": false,
+      "lintOnChange": false,
+      "showMetrics": false
+    }
+  }
+}

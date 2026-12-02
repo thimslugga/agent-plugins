@@ -1,0 +1,20 @@
+{
+  "languages": {
+    "vale": {
+      "name": "vale-ls",
+      "command": "vale-ls",
+      "args": [],
+      "file_extensions": ["rst", "adoc", "asciidoc", "org", "txt", "html", "xml"],
+      "project_patterns": [".vale.ini", "_vale.ini", ".git"],
+      "exclude_patterns": ["**/node_modules/**"],
+      "multi_workspace": false,
+      "initialization_options": {
+        "installVale": false,
+        "syncOnStartup": false,
+        "lintOnChange": false,
+        "showMetrics": false
+      },
+      "request_timeout_secs": 60
+    }
+  }
+}

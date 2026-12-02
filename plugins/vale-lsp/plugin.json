@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vale-lsp",
+  "version": "1.0.0",
+  "description": "Vale language server (vale-ls) for prose linting of docs.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/vale-lsp/README.md",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/vale-lsp",
+  "license": "MIT",
+  "keywords": ["vale", "prose", "lint", "writing", "docs", "lsp", "language-server"]
+}

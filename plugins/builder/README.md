@@ -12,7 +12,7 @@ Kiro installs the plugin at: `~/.kiro/powers/installed/builder/`
 
 Board activation keywords will affect the dynamic load of the Power:
 
-```json
+```text
 "keywords": [
   "ai",
   "ai-agents",
@@ -38,4 +38,3 @@ Adding task-oriented terms such as architecture, coding standards, security revi
 - "inclusion: always" means "always while this Power is relevant/active," not "globally in every Kiro session."
 
 Power activation exposes the steering inventory; the agent may still need to read the relevant files through the Power interface.
-

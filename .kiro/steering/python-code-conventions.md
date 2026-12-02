@@ -188,7 +188,7 @@ Follow PEP 8 with emphasis on clarity over brevity.
 
 **Files and Modules:**
 
-```python
+```text
 # Good: Descriptive snake_case
 user_repository.py
 order_processing.py

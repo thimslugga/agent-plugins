@@ -1,0 +1,112 @@
+# Configuration file for `prek`, a git hook framework written in Rust.
+# See https://prek.j178.dev for more information.
+#:schema https://www.schemastore.org/prek.json
+
+default_language_version = { python = "3.12" }
+
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "3e8a8703264a2f4a69428a0aa4dcb512790b2c8c" # v6.0.0
+hooks = [
+  {
+    id = "check-added-large-files",
+    args = ["--maxkb=750"],
+    exclude = "^uv.lock$"
+  },
+  { id = "check-toml" },
+  {
+    id = "check-yaml",
+    args = ["--unsafe"]
+  },
+  { id = "end-of-file-fixer" },
+  { id = "trailing-whitespace" },
+  {
+    id = "mixed-line-ending",
+    args = ["--fix=lf"]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/gitleaks/gitleaks"
+rev = "v8.30.1"
+hooks = [
+  { id = "gitleaks" }
+]
+
+[[repos]]
+repo = "https://github.com/rvben/rumdl-pre-commit"
+rev = "v0.3.10"
+hooks = [
+  { id = "rumdl" }
+]
+
+[[repos]]
+repo = "https://github.com/owenlamont/ryl-pre-commit"
+rev = "v0.30.0"
+hooks = [
+  { id = "ryl" }
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "local-ruff-check",
+    name = "ruff check",
+    entry = "uv run ruff check --force-exclude --fix --exit-non-zero-on-fix",
+    require_serial = true,
+    language = "unsupported",
+    types = ["python"]
+  },
+  {
+    id = "local-ruff-format",
+    name = "ruff format",
+    entry = "uv run ruff format --force-exclude --exit-non-zero-on-format",
+    require_serial = true,
+    language = "unsupported",
+    types = ["python"]
+  },
+  {
+    id = "local-pyrefly",
+    name = "pyrefly check",
+    entry = "pyrefly check",
+    language = "system",
+    types = ["python"],
+    pass_filenames = false
+  },
+  {
+    id = "local-golangci-lint",
+    name = "Go linting",
+    entry = "golangci-lint run",
+    language = "system",
+    types = ["go"],
+    pass_filenames = false
+  },
+  {
+    id = "local-cargo-fmt",
+    name = "cargo fmt",
+    language = "system",
+    entry = "cargo fmt --",
+    types = ["rust"],
+    pass_filenames = false
+  },
+  # Manual until the existing docs pass: `prek run --stage manual local-vale --all-files`.
+  {
+    id = "local-vale",
+    name = "vale",
+    entry = "vale --minAlertLevel=error",
+    language = "system",
+    types = ["markdown"],
+    stages = ["manual"]
+  },
+  # Manual: regenerate with `prek run --stage manual local-git-cliff`.
+  {
+    id = "local-git-cliff",
+    name = "git-cliff changelog",
+    entry = "git-cliff --config cliff.toml --output CHANGELOG.md",
+    language = "system",
+    always_run = true,
+    pass_filenames = false,
+    stages = ["manual"]
+  }
+]

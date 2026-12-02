@@ -25,9 +25,20 @@ exclude = [
     "docs/generated/**",
     "docs/adr/**",
     "docs/rfc/**",
+    # Vendored skill docs; remove once they pass lint.
+    "plugins/*/skills/**",
+    ".kiro/skills/**",
+    "skills/**",
+    "docs/references/**",
+    # Illustrative Python snippets that ruff cannot lint (undefined names).
+    ".kiro/steering/python-code-conventions.md",
 ]
 
 respect-gitignore = true
+
+# CLAUDE.md starts with an @AGENTS.md import, not a heading.
+[per-file-ignores]
+"CLAUDE.md" = ["MD041"]
 
 # Set markdown flavor (standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops)
 flavor = "github"

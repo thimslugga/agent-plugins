@@ -1,0 +1,28 @@
+# .gitleaks.toml - gitleaks: https://github.com/gitleaks/gitleaks
+title = "agent-plugins gitleaks config"
+
+[extend]
+# Keep every built-in rule; only add allowlists below.
+useDefault = true
+
+[[allowlists]]
+description = "Generated, vendored and cache paths"
+paths = [
+  '''(^|/)\.git/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.(ruff|rumdl|mypy|pytest)_cache/''',
+  '''^uv\.lock$''',
+]
+
+[[allowlists]]
+description = "Placeholder values used in docs and examples"
+regexTarget = "match"
+regexes = [
+  '''(?i)(example|placeholder|changeme|your[_-]?(api[_-]?)?(key|token)|xxxx+)''',
+]
+
+[[allowlists]]
+description = "Truncated example values such as c2f0...-uuid"
+regexTarget = "secret"
+regexes = ['''^\w{2,8}\.\.\.\S*$''']

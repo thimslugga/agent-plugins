@@ -66,19 +66,19 @@ For each significant decision or reasoning step, provide a trace entry:
 
 ## Trace Granularity Levels
 
-**Level 1: High-Level (default)**
+### Level 1: High-Level (default)
 
 - Major decisions only
 - One trace per significant choice
 - ~3-5 traces per response
 
-**Level 2: Detailed**
+### Level 2: Detailed
 
 - Include intermediate reasoning steps
 - Show sub-decisions within major decisions
 - ~8-12 traces per response
 
-**Level 3: Exhaustive**
+### Level 3: Exhaustive
 
 - Every reasoning step traced
 - Complete audit trail

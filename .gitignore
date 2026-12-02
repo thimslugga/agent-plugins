@@ -232,3 +232,9 @@ CLAUDE.local.md
 # Git Worktrees
 worktrees/
 .worktrees/
+
+# Vale packages (restored by `vale sync`); keep the project vocabulary
+.github/styles/*
+!.github/styles/config/
+.github/styles/config/*
+!.github/styles/config/vocabularies/

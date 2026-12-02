@@ -4,7 +4,7 @@ Personal agent plugins
 
 ## Overview
 
-![](https://imgs.xkcd.com/comics/standards.png)
+![xkcd comic: Standards](https://imgs.xkcd.com/comics/standards.png)
 
 ## Project layout
 

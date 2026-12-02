@@ -1,0 +1,121 @@
+# .ryl.toml - ryl: https://github.com/owenlamont/ryl
+# Migrated from .yamllint.yml with `ryl --migrate-configs`.
+
+exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "node_modules",
+    ".cache",
+    ".pytest_cache",
+    ".tox",
+    ".coverage_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".rumdl_cache",
+]
+locale = "en_US.UTF-8"
+
+[files]
+yaml = [
+    "*.yaml",
+    "*.yml",
+    ".yamllint",
+    ".ansible-lint",
+    "*.bu",
+    "*.butane",
+]
+
+[lint.rules]
+anchors = "enable"
+empty-values = "disable"
+float-values = "disable"
+key-ordering = "disable"
+octal-values = "disable"
+quoted-strings = "disable"
+
+[lint.rules.braces]
+level = "error"
+max-spaces-inside = 1
+max-spaces-inside-empty = -1
+min-spaces-inside = 0
+min-spaces-inside-empty = -1
+
+[lint.rules.brackets]
+level = "error"
+max-spaces-inside = 0
+max-spaces-inside-empty = -1
+min-spaces-inside = 0
+min-spaces-inside-empty = -1
+
+[lint.rules.colons]
+level = "error"
+max-spaces-after = 1
+max-spaces-before = 0
+
+[lint.rules.commas]
+level = "error"
+max-spaces-after = 1
+max-spaces-before = 0
+min-spaces-after = 1
+
+[lint.rules.comments]
+level = "error"
+min-spaces-from-content = 2
+require-starting-space = true
+
+[lint.rules.comments-indentation]
+level = "error"
+
+[lint.rules.document-end]
+level = "error"
+present = false
+
+[lint.rules.document-start]
+level = "error"
+present = true
+
+[lint.rules.empty-lines]
+level = "error"
+max = 1
+max-end = 1
+max-start = 0
+
+[lint.rules.hyphens]
+level = "error"
+max-spaces-after = 1
+
+[lint.rules.indentation]
+check-multi-line-strings = false
+indent-sequences = true
+level = "error"
+spaces = 2
+
+[lint.rules.key-duplicates]
+level = "error"
+
+[lint.rules.line-length]
+allow-non-breakable-inline-mappings = true
+allow-non-breakable-words = true
+ignore = """
+.github/support.yml
+"""
+level = "warning"
+max = 120
+
+[lint.rules.new-line-at-end-of-file]
+level = "error"
+
+[lint.rules.new-lines]
+level = "error"
+type = "unix"
+
+[lint.rules.trailing-spaces]
+level = "error"
+
+[lint.rules.truthy]
+level = "error"
+
+[format]
+quote-style = "preserve"
+

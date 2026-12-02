@@ -1,0 +1,15 @@
+{
+  "languages": {
+    "oxlint": {
+      "name": "oxlint",
+      "command": "oxlint",
+      "args": ["--lsp"],
+      "file_extensions": ["vue", "svelte", "astro"],
+      "project_patterns": [".oxlintrc.json", "package.json", ".git"],
+      "exclude_patterns": ["**/node_modules/**", "**/dist/**"],
+      "multi_workspace": false,
+      "initialization_options": {},
+      "request_timeout_secs": 60
+    }
+  }
+}

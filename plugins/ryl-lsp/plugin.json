@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ryl-lsp",
+  "version": "1.0.0",
+  "description": "ryl language server for yamllint-compatible YAML linting.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/ryl-lsp/README.md",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/ryl-lsp",
+  "license": "MIT",
+  "keywords": ["yaml", "ryl", "yamllint", "lint", "lsp", "language-server"]
+}

@@ -1,0 +1,15 @@
+{
+  "languages": {
+    "yaml": {
+      "name": "ryl",
+      "command": "ryl",
+      "args": ["server"],
+      "file_extensions": ["yaml", "yml"],
+      "project_patterns": [".ryl.toml", "ryl.toml", ".yamllint", ".yamllint.yml", ".yamllint.yaml", ".git"],
+      "exclude_patterns": ["**/node_modules/**"],
+      "multi_workspace": false,
+      "initialization_options": {},
+      "request_timeout_secs": 60
+    }
+  }
+}

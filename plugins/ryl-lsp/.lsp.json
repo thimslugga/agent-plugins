@@ -1,0 +1,10 @@
+{
+  "ryl": {
+    "command": "ryl",
+    "args": ["server"],
+    "extensionToLanguage": {
+      ".yaml": "yaml",
+      ".yml": "yaml"
+    }
+  }
+}

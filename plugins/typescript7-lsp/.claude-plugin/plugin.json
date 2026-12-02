@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "typescript7-lsp",
+  "version": "1.0.0",
+  "description": "TypeScript 7 built-in language server (tsc --lsp) with type errors after each edit.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/typescript7-lsp/README.md",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/typescript7-lsp",
+  "license": "MIT",
+  "keywords": ["typescript", "tsc", "typescript-go", "javascript", "lsp", "language-server", "hooks"]
+}

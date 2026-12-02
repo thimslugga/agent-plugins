@@ -1,0 +1,13 @@
+{
+  "cedar": {
+    "command": "sh",
+    "args": [
+      "-c",
+      "d=\"${XDG_STATE_HOME:-$HOME/.local/state}/cedar-language-server\" && mkdir -p \"$d\" && cd \"$d\" && exec cedar-language-server"
+    ],
+    "extensionToLanguage": {
+      ".cedar": "cedar",
+      ".cedarschema": "cedarschema"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "description": "Type-check the project after Claude writes or edits a JavaScript or TypeScript file",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/tsc-post-edit.sh",
+            "args": [],
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

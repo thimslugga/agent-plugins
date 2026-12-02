@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rumdl-lsp",
+  "version": "1.0.0",
+  "description": "rumdl language server for Markdown linting and link navigation.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/rumdl-lsp/README.md",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/rumdl-lsp",
+  "license": "MIT",
+  "keywords": ["markdown", "rumdl", "markdownlint", "lint", "lsp", "language-server"]
+}

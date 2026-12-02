@@ -1,0 +1,13 @@
+{
+  "rumdl": {
+    "command": "rumdl",
+    "args": ["server"],
+    "extensionToLanguage": {
+      ".md": "markdown",
+      ".markdown": "markdown",
+      ".mdx": "mdx",
+      ".qmd": "quarto",
+      ".Rmd": "rmd"
+    }
+  }
+}

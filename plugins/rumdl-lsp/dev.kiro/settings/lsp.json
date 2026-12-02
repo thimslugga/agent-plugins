@@ -1,0 +1,15 @@
+{
+  "languages": {
+    "markdown": {
+      "name": "rumdl",
+      "command": "rumdl",
+      "args": ["server"],
+      "file_extensions": ["md", "markdown", "mdx", "qmd", "Rmd"],
+      "project_patterns": [".rumdl.toml", "rumdl.toml", ".markdownlint.yml", ".git"],
+      "exclude_patterns": ["**/node_modules/**"],
+      "multi_workspace": false,
+      "initialization_options": {},
+      "request_timeout_secs": 60
+    }
+  }
+}

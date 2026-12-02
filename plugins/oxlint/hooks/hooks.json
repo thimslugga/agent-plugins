@@ -1,0 +1,18 @@
+{
+  "description": "Run oxlint on JavaScript and TypeScript files after Claude writes or edits them",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/oxlint-post-edit.sh",
+            "args": [],
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

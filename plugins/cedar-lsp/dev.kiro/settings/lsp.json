@@ -1,0 +1,18 @@
+{
+  "languages": {
+    "cedar": {
+      "name": "cedar-language-server",
+      "command": "sh",
+      "args": [
+        "-c",
+        "d=\"${XDG_STATE_HOME:-$HOME/.local/state}/cedar-language-server\" && mkdir -p \"$d\" && cd \"$d\" && exec cedar-language-server"
+      ],
+      "file_extensions": ["cedar", "cedarschema"],
+      "project_patterns": [".git"],
+      "exclude_patterns": ["**/node_modules/**", "**/target/**"],
+      "multi_workspace": false,
+      "initialization_options": {},
+      "request_timeout_secs": 60
+    }
+  }
+}

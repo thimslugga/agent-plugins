@@ -1,0 +1,15 @@
+{
+  "languages": {
+    "typescript": {
+      "name": "tsc",
+      "command": "tsc",
+      "args": ["--lsp", "--stdio"],
+      "file_extensions": ["ts", "tsx", "mts", "cts", "js", "jsx", "mjs", "cjs"],
+      "project_patterns": ["tsconfig.json", "jsconfig.json", "package.json"],
+      "exclude_patterns": ["**/node_modules/**", "**/dist/**"],
+      "multi_workspace": false,
+      "initialization_options": {},
+      "request_timeout_secs": 60
+    }
+  }
+}

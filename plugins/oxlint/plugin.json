@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "oxlint",
+  "version": "1.0.0",
+  "description": "Oxlint diagnostics for JavaScript, TypeScript, Vue, Svelte and Astro files.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/oxlint/README.md",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/oxlint",
+  "license": "MIT",
+  "keywords": ["oxlint", "oxc", "javascript", "typescript", "lint", "lsp", "hooks"]
+}

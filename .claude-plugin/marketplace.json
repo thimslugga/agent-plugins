@@ -14,6 +14,31 @@
       "category": "development"
     },
     {
+      "name": "cedar-lsp",
+      "source": "./plugins/cedar-lsp",
+      "category": "development"
+    },
+    {
+      "name": "oxlint",
+      "source": "./plugins/oxlint",
+      "category": "development"
+    },
+    {
+      "name": "rumdl-lsp",
+      "source": "./plugins/rumdl-lsp",
+      "category": "development"
+    },
+    {
+      "name": "ryl-lsp",
+      "source": "./plugins/ryl-lsp",
+      "category": "development"
+    },
+    {
+      "name": "typescript7-lsp",
+      "source": "./plugins/typescript7-lsp",
+      "category": "development"
+    },
+    {
       "name": "builder",
       "source": "./plugins/builder",
       "category": "development"

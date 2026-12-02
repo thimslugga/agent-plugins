@@ -1,0 +1,11 @@
+{
+  "oxlint": {
+    "command": "oxlint",
+    "args": ["--lsp"],
+    "extensionToLanguage": {
+      ".vue": "vue",
+      ".svelte": "svelte",
+      ".astro": "astro"
+    }
+  }
+}

@@ -13,3 +13,8 @@
   Use WebFetch only if browser39 is unavailable or fails. When browser39
   also fails (for example JS-only apps like quay.io), say so rather than
   guessing the content.
+- `/tmp` is a RAM-backed tmpfs with a per-user quota. Never put build
+  output there (cargo `target` dirs, Go build caches, virtualenvs, cloned
+  repos, model caches). Use `$TMPDIR` (disk-backed, `~/.cache/tmp`) and
+  never hardcode `/tmp/...` paths; use `mktemp -d` or `$TMPDIR/<name>`.
+  Delete scratch build directories when the task that made them is done.

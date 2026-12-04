@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mcp-dev",
+  "version": "1.0.0",
+  "description": "Skills for building with the Model Context Protocol, including WebMCP.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/mcp-dev",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/mcp-dev",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "webmcp",
+    "model-context-protocol"
+  ]
+}

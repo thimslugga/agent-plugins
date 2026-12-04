@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dogwood",
+  "version": "1.0.0",
+  "description": "Dogwood policy skills: action and service schema authoring and policy autoformalization.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/dogwood",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/dogwood",
+  "license": "MIT",
+  "keywords": [
+    "dogwood",
+    "policy",
+    "schema",
+    "autoformalization"
+  ]
+}

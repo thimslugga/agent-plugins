@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "strands-agents",
+  "version": "1.0.0",
+  "description": "Skills for building with Strands Agents.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/strands-agents",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/strands-agents",
+  "license": "MIT",
+  "keywords": [
+    "strands",
+    "agents",
+    "ai-agents"
+  ]
+}

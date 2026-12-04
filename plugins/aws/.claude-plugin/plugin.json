@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "aws",
+  "version": "1.0.0",
+  "description": "AWS skills for the Redshift Data API and S3 Files.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/aws",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/aws",
+  "license": "MIT",
+  "keywords": [
+    "aws",
+    "redshift",
+    "s3"
+  ]
+}

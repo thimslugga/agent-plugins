@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "writing",
+  "version": "1.0.0",
+  "description": "Writing skills: plain and Simplified Technical English, style guides, humanizing and distilling prose.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/writing",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/writing",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "prose",
+    "style",
+    "editing",
+    "ste100"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "macos",
+  "version": "1.0.0",
+  "description": "macOS skills: unified logs, Apple HIG, Notes, Reminders, Things and the 1Password CLI.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/macos",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/macos",
+  "license": "MIT",
+  "keywords": [
+    "macos",
+    "apple",
+    "logs",
+    "1password",
+    "things"
+  ]
+}

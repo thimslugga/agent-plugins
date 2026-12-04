@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "golang",
+  "version": "1.0.0",
+  "description": "Go skills for writing, reviewing, testing and optimizing Go code.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/golang",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/golang",
+  "license": "MIT",
+  "keywords": [
+    "go",
+    "golang",
+    "lint",
+    "testing"
+  ]
+}

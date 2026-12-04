@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "linux-kernel",
+  "version": "1.0.0",
+  "description": "Linux kernel development skills: building, b4, bisecting, rebasing, review, oops and crash debugging, and livepatch.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/linux-kernel",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/linux-kernel",
+  "license": "MIT",
+  "keywords": [
+    "linux",
+    "kernel",
+    "b4",
+    "git",
+    "debugging",
+    "livepatch"
+  ]
+}

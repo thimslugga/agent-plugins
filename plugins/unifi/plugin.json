@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "unifi",
+  "version": "1.0.0",
+  "description": "Ubiquiti UniFi network management skills using unifly.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/unifi",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/unifi",
+  "license": "MIT",
+  "keywords": [
+    "ubiquiti",
+    "unifi",
+    "unifly",
+    "networking"
+  ]
+}

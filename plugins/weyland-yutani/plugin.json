@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "weyland-yutani",
+  "version": "1.0.0",
+  "description": "Weyland-Yutani themed persona skills.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/weyland-yutani",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/weyland-yutani",
+  "license": "MIT",
+  "keywords": [
+    "persona",
+    "david-8",
+    "weyland-yutani"
+  ]
+}

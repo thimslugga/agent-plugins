@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "home-assistant",
+  "version": "1.0.0",
+  "description": "Home Assistant configuration and best-practice skills.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/home-assistant",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/home-assistant",
+  "license": "MIT",
+  "keywords": [
+    "home-assistant",
+    "smart-home",
+    "yaml",
+    "automation"
+  ]
+}

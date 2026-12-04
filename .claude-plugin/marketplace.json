@@ -9,8 +9,28 @@
   },
   "plugins": [
     {
+      "name": "amazon",
+      "source": "./plugins/amazon",
+      "category": "development"
+    },
+    {
+      "name": "analogue",
+      "source": "./plugins/analogue",
+      "category": "hobby"
+    },
+    {
+      "name": "aws",
+      "source": "./plugins/aws",
+      "category": "cloud"
+    },
+    {
       "name": "bash-lsp",
       "source": "./plugins/bash-lsp",
+      "category": "development"
+    },
+    {
+      "name": "builder",
+      "source": "./plugins/builder",
       "category": "development"
     },
     {
@@ -19,8 +39,73 @@
       "category": "development"
     },
     {
+      "name": "cisco-networking",
+      "source": "./plugins/cisco-networking",
+      "category": "networking"
+    },
+    {
+      "name": "delegation",
+      "source": "./plugins/delegation",
+      "category": "development"
+    },
+    {
+      "name": "dogwood",
+      "source": "./plugins/dogwood",
+      "category": "development"
+    },
+    {
+      "name": "golang",
+      "source": "./plugins/golang",
+      "category": "development"
+    },
+    {
+      "name": "home-assistant",
+      "source": "./plugins/home-assistant",
+      "category": "home-automation"
+    },
+    {
+      "name": "linux",
+      "source": "./plugins/linux",
+      "category": "operations"
+    },
+    {
+      "name": "linux-kernel",
+      "source": "./plugins/linux-kernel",
+      "category": "development"
+    },
+    {
+      "name": "macos",
+      "source": "./plugins/macos",
+      "category": "operations"
+    },
+    {
+      "name": "markdown",
+      "source": "./plugins/markdown",
+      "category": "documentation"
+    },
+    {
+      "name": "mcp-dev",
+      "source": "./plugins/mcp-dev",
+      "category": "development"
+    },
+    {
+      "name": "obsidian",
+      "source": "./plugins/obsidian",
+      "category": "productivity"
+    },
+    {
       "name": "oxlint",
       "source": "./plugins/oxlint",
+      "category": "development"
+    },
+    {
+      "name": "productivity",
+      "source": "./plugins/productivity",
+      "category": "productivity"
+    },
+    {
+      "name": "python",
+      "source": "./plugins/python",
       "category": "development"
     },
     {
@@ -29,8 +114,18 @@
       "category": "development"
     },
     {
+      "name": "rust",
+      "source": "./plugins/rust",
+      "category": "development"
+    },
+    {
       "name": "ryl-lsp",
       "source": "./plugins/ryl-lsp",
+      "category": "development"
+    },
+    {
+      "name": "strands-agents",
+      "source": "./plugins/strands-agents",
       "category": "development"
     },
     {
@@ -39,14 +134,29 @@
       "category": "development"
     },
     {
+      "name": "unifi",
+      "source": "./plugins/unifi",
+      "category": "networking"
+    },
+    {
       "name": "vale-lsp",
       "source": "./plugins/vale-lsp",
       "category": "development"
     },
     {
-      "name": "builder",
-      "source": "./plugins/builder",
+      "name": "web-dev",
+      "source": "./plugins/web-dev",
       "category": "development"
+    },
+    {
+      "name": "weyland-yutani",
+      "source": "./plugins/weyland-yutani",
+      "category": "fun"
+    },
+    {
+      "name": "writing",
+      "source": "./plugins/writing",
+      "category": "writing"
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "obsidian",
+  "version": "1.0.0",
+  "description": "Obsidian skills: Markdown, Bases, JSON Canvas, the CLI, headless sync, Defuddle and Knap.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/obsidian",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/obsidian",
+  "license": "MIT",
+  "keywords": [
+    "obsidian",
+    "markdown",
+    "notes",
+    "json-canvas"
+  ]
+}

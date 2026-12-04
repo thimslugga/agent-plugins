@@ -18,7 +18,7 @@ def test_render_committed_patch_with_no_prefix_and_autocrlf(
 ) -> None:
     renderer = (
         Path(__file__).resolve().parents[1]
-        / "skills/review-walkthrough/scripts/render_walkthrough.py"
+        / "plugins/builder/skills/review-walkthrough/scripts/render_walkthrough.py"
     )
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)

@@ -41,7 +41,11 @@ index-strategy = "first-index"
 [tool.ruff]
 line-length = 100                   # 100 columns
 indent-width = 4                    # Google §3.4: 4 spaces, never tabs
-extend-exclude = ["vendor", "third-party", "third_party"]
+# Lint only the code this repo owns. Skill content under plugins/ and skills/ is
+# largely third-party; the excludes also apply to paths passed by prek because the
+# hooks use --force-exclude.
+include = ["pyproject.toml", "tools/**/*.py", "scripts/**/*.py", "hooks/**/*.py", "tests/**/*.py"]
+extend-exclude = ["plugins", "skills", ".kiro", "vendor", "third-party", "third_party"]
 src = ["tools", "scripts", "hooks", "tests"]
 show-fixes = true
 unsafe-fixes = false
@@ -247,10 +251,10 @@ required-version = ">=1.2,<2.0"
 #          method-assign, open-unpacking, strict-callable-subtyping, etc.
 preset = "strict"
 # Pyrefly skips hidden directories by default; name the script directories explicitly.
-project-includes = ["tools", "scripts", "skills/*/scripts", "plugins/*/skills/*/scripts", "tests"]
+# Skill content under plugins/ and skills/ is largely third-party and is not checked.
+project-includes = ["tools", "scripts", "hooks", "tests"]
 search-path = [
     "tools",
-    "plugins/builder/skills/proof-agent/scripts",
     "tests",
 ]
 # Turn off the built-in excludes, which also exclude every dot-directory.

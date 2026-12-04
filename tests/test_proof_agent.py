@@ -16,7 +16,15 @@ import pytest
 if TYPE_CHECKING:
     from types import ModuleType
 
-SCRIPT = Path(__file__).resolve().parents[1] / "plugins" / "builder" / "skills" / "proof-agent" / "scripts" / "proof.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[1]
+    / "plugins"
+    / "builder"
+    / "skills"
+    / "proof-agent"
+    / "scripts"
+    / "proof.py"
+)
 
 
 def run(repo: Path, *command: str) -> subprocess.CompletedProcess[str]:

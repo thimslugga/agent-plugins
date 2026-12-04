@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Validate markdown files for common parsing errors.
+"""Validate markdown files for common parsing errors.
 
 Checks for:
 - HTML comments breaking tables
@@ -65,7 +64,7 @@ def validate_file(path: Path) -> list[MarkdownIssue]:
     """Validate a single markdown file for issues."""
     issues: list[MarkdownIssue] = []
 
-    with open(path, encoding="utf-8") as f:
+    with Path(path).open(encoding="utf-8") as f:
         lines = f.readlines()
 
     # Check for unclosed code blocks

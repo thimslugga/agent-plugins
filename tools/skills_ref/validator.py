@@ -1,8 +1,8 @@
 """Skill validation logic."""
 
-import unicodedata
 from pathlib import Path
 from typing import Optional
+import unicodedata
 
 from .errors import ParseError
 from .parser import find_skill_md, parse_frontmatter
@@ -60,9 +60,7 @@ def _validate_name(name: str, skill_dir: Path) -> list[str]:
     if skill_dir:
         dir_name = unicodedata.normalize("NFKC", skill_dir.name)
         if dir_name != name:
-            errors.append(
-                f"Directory name '{skill_dir.name}' must match skill name '{name}'"
-            )
+            errors.append(f"Directory name '{skill_dir.name}' must match skill name '{name}'")
 
     return errors
 
@@ -115,7 +113,7 @@ def _validate_metadata_fields(metadata: dict) -> list[str]:
     return errors
 
 
-def validate_metadata(metadata: dict, skill_dir: Optional[Path] = None) -> list[str]:
+def validate_metadata(metadata: dict, skill_dir: Path | None = None) -> list[str]:
     """Validate parsed skill metadata.
 
     This is the core validation function that works on already-parsed metadata,

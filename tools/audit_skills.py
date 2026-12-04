@@ -8,13 +8,13 @@ https://github.com/dimetron/pi-go/blob/main/internal/audit/chars.go
 
 import argparse
 import bisect
+from dataclasses import dataclass
 import json
 import os
+from pathlib import Path
 import re
 import sys
 import unicodedata
-from dataclasses import dataclass
-from pathlib import Path
 
 SEVERITY_RANK = {"info": 0, "warning": 1, "critical": 2}
 EXPECTED_SEVERITIES = tuple(SEVERITY_RANK)
@@ -249,7 +249,7 @@ def suspicious_rules():
                 r"for"
                 "mat\\s+[a-z]:|"
                 r"del\\s+/[a-z]*[sq][a-z]*[\\s\\S]{0,80}\\b(?:win"
-                "dows|us"
+                r"dows|us"
                 "ers)\\b)",
                 re.IGNORECASE,
             ),

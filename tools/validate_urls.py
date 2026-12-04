@@ -16,9 +16,9 @@ With --strict, 301 permanent redirects and 403 responses also fail.
 
 import asyncio
 import os
+from pathlib import Path
 import re
 import sys
-from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import urldefrag
 
@@ -190,9 +190,7 @@ async def main_async(strict: bool) -> int:
     ok_count = 0
 
     for url, status, note in results:
-        if status is None:
-            broken.append((url, status, note))
-        elif status >= 400 and status != 403:
+        if status is None or (status >= 400 and status != 403):
             broken.append((url, status, note))
         elif status == 403:
             if strict:

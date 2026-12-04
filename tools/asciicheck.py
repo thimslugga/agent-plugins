@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
 import argparse
-import sys
 from pathlib import Path
+import sys
 
 """
 Utility script that takes a list of files and returns non-zero if any of them
@@ -67,7 +67,7 @@ def main() -> int:
 def lint_utf8_ascii(filename: Path, fix: bool) -> bool:
     """Returns True if an error was printed."""
     try:
-        with open(filename, "rb") as f:
+        with Path(filename).open("rb") as f:
             raw = f.read()
         text = raw.decode("utf-8")
     except UnicodeDecodeError as e:
@@ -108,7 +108,7 @@ def lint_utf8_ascii(filename: Path, fix: bool) -> bool:
                 new_contents += substitutions[codepoint]
             else:
                 new_contents += char
-        with open(filename, "w", encoding="utf-8") as f:
+        with Path(filename).open("w", encoding="utf-8") as f:
             f.write(new_contents)
         print(f"Fixed {num_replacements} of {len(errors)} errors in {filename}.")
 

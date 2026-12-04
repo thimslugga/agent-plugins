@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
-"""
-Skill Validation Script for Claude Skills Repository
+"""Skill Validation Script for Claude Skills Repository
 
 Validates skill structure, YAML frontmatter, and count consistency.
 Run before releases to prevent broken skills from being published.
@@ -20,14 +19,14 @@ Exit codes:
     1 = Errors found
 """
 
-import argparse
-import json
-import re
-import sys
 from abc import ABC, abstractmethod
+import argparse
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum
+import json
 from pathlib import Path
+import re
+import sys
 
 # Try to import PyYAML, fall back to simple parser if not available
 try:
@@ -39,8 +38,7 @@ except ImportError:
 
 
 def simple_yaml_parse(yaml_str: str) -> dict:
-    """
-    Simple YAML frontmatter parser for skill files.
+    """Simple YAML frontmatter parser for skill files.
     Handles the basic structure used in this project:
     - Simple key: value pairs
     - Lists with - prefix
@@ -141,7 +139,14 @@ DESCRIPTION_TRIGGER = "Use when"
 NAME_PATTERN = re.compile(r"^[a-zA-Z0-9-]+$")
 
 # Required metadata sub-fields (under the metadata key)
-REQUIRED_METADATA_FIELDS = ["triggers", "role", "scope", "output-format", "domain", "related-skills"]
+REQUIRED_METADATA_FIELDS = [
+    "triggers",
+    "role",
+    "scope",
+    "output-format",
+    "domain",
+    "related-skills",
+]
 
 # Known domain values (warning, not error, for unknown)
 KNOWN_DOMAINS = {
@@ -937,13 +942,17 @@ class WhenToUseFormatChecker(BaseChecker):
 
         # Check for bullet list format
         lines = section_content.strip().split("\n")
-        content_lines = [line for line in lines if line.strip() and not line.strip().startswith("#")]
+        content_lines = [
+            line for line in lines if line.strip() and not line.strip().startswith("#")
+        ]
 
         if not content_lines:
             return []
 
         # Check if lines use bullet format (- or *)
-        non_bullet_lines = [line for line in content_lines if line.strip() and not BULLET_PATTERN.match(line)]
+        non_bullet_lines = [
+            line for line in content_lines if line.strip() and not BULLET_PATTERN.match(line)
+        ]
 
         # Allow some non-bullet lines (like sub-items or code blocks), but warn if majority is prose
         if len(non_bullet_lines) > len(content_lines) // 2:
@@ -1025,7 +1034,7 @@ class LineCountChecker(BaseChecker):
                     file=str(result.skill_md),
                 )
             ]
-        elif count > MAX_NON_BLANK_LINES:
+        if count > MAX_NON_BLANK_LINES:
             return [
                 ValidationIssue(
                     skill=skill_name,
@@ -1064,7 +1073,9 @@ class WorkflowDefinitionChecker:
             )
             return issues
 
-        yaml_files = sorted([f for f in commands_dir.rglob("*.yaml") if f.name != "workflow-manifest.yaml"])
+        yaml_files = sorted(
+            [f for f in commands_dir.rglob("*.yaml") if f.name != "workflow-manifest.yaml"]
+        )
 
         if not yaml_files:
             issues.append(
@@ -1083,7 +1094,9 @@ class WorkflowDefinitionChecker:
 
         return issues
 
-    def _validate_definition(self, yaml_file: Path, rel_path: str, base_path: Path) -> list[ValidationIssue]:
+    def _validate_definition(
+        self, yaml_file: Path, rel_path: str, base_path: Path
+    ) -> list[ValidationIssue]:
         issues = []
 
         try:
@@ -1460,7 +1473,9 @@ class ManifestDagChecker:
         issues.extend(self._detect_cycles(phases, manifest_path))
 
         # Cross-check: manifest commands match their definition files
-        issues.extend(self._check_definition_consistency(phases, utilities, base_path, manifest_path))
+        issues.extend(
+            self._check_definition_consistency(phases, utilities, base_path, manifest_path)
+        )
 
         return issues
 
@@ -1481,7 +1496,7 @@ class ManifestDagChecker:
                         deps.append(dep_phase)
             graph[phase_name] = deps
 
-        color = {node: DFSColor.WHITE for node in graph}
+        color = dict.fromkeys(graph, DFSColor.WHITE)
         path: list[str] = []
 
         def dfs(node: str) -> None:
@@ -1702,7 +1717,9 @@ class CountConsistencyChecker:
         base_path = skills_dir.parent
 
         # Count actual skills
-        skill_count = sum(1 for d in skills_dir.iterdir() if d.is_dir() and (d / "SKILL.md").exists())
+        skill_count = sum(
+            1 for d in skills_dir.iterdir() if d.is_dir() and (d / "SKILL.md").exists()
+        )
 
         # Count actual reference files
         ref_count = sum(1 for ref in skills_dir.rglob("references/*.md"))
@@ -2020,7 +2037,9 @@ class SkillValidator:
             print(f"Error: Skills directory not found: {self.skills_dir}")
             sys.exit(1)
 
-        skill_dirs = sorted([d for d in self.skills_dir.iterdir() if d.is_dir() and not d.name.startswith(".")])
+        skill_dirs = sorted(
+            [d for d in self.skills_dir.iterdir() if d.is_dir() and not d.name.startswith(".")]
+        )
 
         # Filter to specific skill if requested
         if self.skill_filter:
@@ -2109,7 +2128,7 @@ Check categories:
 
     # Run workflow validation (unless filtering to skill-specific checks)
     if args.check == "workflows" or (args.check is None and not args.skill):
-        base_path = Path(".")
+        base_path = Path()
         workflow_validator = WorkflowValidator(base_path)
         report.workflow_issues = workflow_validator.validate()
 

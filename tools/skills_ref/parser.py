@@ -9,7 +9,7 @@ from .errors import ParseError, ValidationError
 from .models import SkillProperties
 
 
-def find_skill_md(skill_dir: Path) -> Optional[Path]:
+def find_skill_md(skill_dir: Path) -> Path | None:
     """Find the SKILL.md file in a skill directory.
 
     Prefers SKILL.md (uppercase) but accepts skill.md (lowercase).

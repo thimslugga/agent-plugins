@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
-"""
-Utility script to verify (and optionally fix) the Table of Contents in a
+"""Utility script to verify (and optionally fix) the Table of Contents in a
 Markdown file. By default, it checks that the ToC between `<!-- Begin ToC -->`
 and `<!-- End ToC -->` matches the headings in the file. With --fix, it
 rewrites the file to update the ToC.
@@ -9,9 +8,9 @@ rewrites the file to update the ToC.
 
 import argparse
 import difflib
+from pathlib import Path
 import re
 import sys
-from pathlib import Path
 from typing import List
 
 # Markers for the Table of Contents section
@@ -30,10 +29,8 @@ def main() -> int:
     return check_or_fix(path, args.fix)
 
 
-def generate_toc_lines(content: str) -> List[str]:
-    """
-    Generate markdown list lines for headings (## to ######) in content.
-    """
+def generate_toc_lines(content: str) -> list[str]:
+    """Generate markdown list lines for headings (## to ######) in content."""
     lines = content.splitlines()
     headings = []
     in_code = False

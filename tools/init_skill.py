@@ -2,10 +2,10 @@
 
 """Scaffold a new skill directory with correct SKILL.md template."""
 
-import re
-import sys
 from pathlib import Path
+import re
 from string import Template
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGINS_DIR = ROOT / "plugins"

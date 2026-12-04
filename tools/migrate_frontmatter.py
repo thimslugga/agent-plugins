@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""
-Migrate skill SKILL.md frontmatter to Agent Skills spec-compliant structure.
+"""Migrate skill SKILL.md frontmatter to Agent Skills spec-compliant structure.
 
 Moves triggers, role, scope, output-format under metadata key.
 Adds license, metadata.author, metadata.version, metadata.domain.
@@ -397,7 +396,9 @@ def main():
         sys.exit(1)
 
     # Find skill directories
-    skill_dirs = sorted([d for d in SKILLS_DIR.iterdir() if d.is_dir() and not d.name.startswith(".")])
+    skill_dirs = sorted(
+        [d for d in SKILLS_DIR.iterdir() if d.is_dir() and not d.name.startswith(".")]
+    )
 
     if args.skill:
         skill_dirs = [d for d in skill_dirs if d.name == args.skill]
@@ -406,7 +407,9 @@ def main():
             sys.exit(1)
 
     # Build set of all valid skill directory names
-    all_skill_dirs = {d.name for d in SKILLS_DIR.iterdir() if d.is_dir() and not d.name.startswith(".")}
+    all_skill_dirs = {
+        d.name for d in SKILLS_DIR.iterdir() if d.is_dir() and not d.name.startswith(".")
+    }
 
     # Related-skills migration pass
     if args.related_skills:

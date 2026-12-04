@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
-"""
-Event Logger - Logs all Claude Code hook events to a file for inspection.
+"""Event Logger - Logs all Claude Code hook events to a file for inspection.
 
 When building custom hooks, it helps to see exactly what data Claude Code
 provides for each event. This utility logs all hook events so you can inspect
@@ -29,11 +28,11 @@ View logs:
   cat ~/.claude/logs/hooks/*.jsonl | jq 'select(.hook_event_name=="PreToolUse")'
 """
 
-import sys
+from datetime import datetime
 import json
 import os
-from datetime import datetime
 from pathlib import Path
+import sys
 
 
 def get_log_file_path():
@@ -81,7 +80,7 @@ def main():
     }
 
     log_file = get_log_file_path()
-    with open(log_file, "a") as f:
+    with Path(log_file).open("a") as f:
         f.write(json.dumps(event, default=str) + "\n")
 
 

@@ -1,12 +1,15 @@
 """YAML frontmatter parsing for SKILL.md files."""
 
 from pathlib import Path
-from typing import Optional
 
 import strictyaml
 
-from .errors import ParseError, ValidationError
-from .models import SkillProperties
+from skills_ref.errors import ParseError, ValidationError
+from skills_ref.models import SkillProperties
+
+# ``content.split("---", 2)`` yields three parts when the frontmatter is closed:
+# the text before the opening marker, the frontmatter itself, and the body.
+_FRONTMATTER_PARTS = 3
 
 
 def find_skill_md(skill_dir: Path) -> Path | None:
@@ -40,11 +43,13 @@ def parse_frontmatter(content: str) -> tuple[dict, str]:
         ParseError: If frontmatter is missing or invalid
     """
     if not content.startswith("---"):
-        raise ParseError("SKILL.md must start with YAML frontmatter (---)")
+        msg = "SKILL.md must start with YAML frontmatter (---)"
+        raise ParseError(msg)
 
     parts = content.split("---", 2)
-    if len(parts) < 3:
-        raise ParseError("SKILL.md frontmatter not properly closed with ---")
+    if len(parts) < _FRONTMATTER_PARTS:
+        msg = "SKILL.md frontmatter not properly closed with ---"
+        raise ParseError(msg)
 
     frontmatter_str = parts[1]
     body = parts[2].strip()
@@ -53,10 +58,12 @@ def parse_frontmatter(content: str) -> tuple[dict, str]:
         parsed = strictyaml.load(frontmatter_str)
         metadata = parsed.data
     except strictyaml.YAMLError as e:
-        raise ParseError(f"Invalid YAML in frontmatter: {e}")
+        msg = f"Invalid YAML in frontmatter: {e}"
+        raise ParseError(msg) from e
 
     if not isinstance(metadata, dict):
-        raise ParseError("SKILL.md frontmatter must be a YAML mapping")
+        msg = "SKILL.md frontmatter must be a YAML mapping"
+        raise ParseError(msg)
 
     if "metadata" in metadata and isinstance(metadata["metadata"], dict):
         metadata["metadata"] = {str(k): str(v) for k, v in metadata["metadata"].items()}
@@ -84,23 +91,28 @@ def read_properties(skill_dir: Path) -> SkillProperties:
     skill_md = find_skill_md(skill_dir)
 
     if skill_md is None:
-        raise ParseError(f"SKILL.md not found in {skill_dir}")
+        msg = f"SKILL.md not found in {skill_dir}"
+        raise ParseError(msg)
 
     content = skill_md.read_text()
     metadata, _ = parse_frontmatter(content)
 
     if "name" not in metadata:
-        raise ValidationError("Missing required field in frontmatter: name")
+        msg = "Missing required field in frontmatter: name"
+        raise ValidationError(msg)
     if "description" not in metadata:
-        raise ValidationError("Missing required field in frontmatter: description")
+        msg = "Missing required field in frontmatter: description"
+        raise ValidationError(msg)
 
     name = metadata["name"]
     description = metadata["description"]
 
     if not isinstance(name, str) or not name.strip():
-        raise ValidationError("Field 'name' must be a non-empty string")
+        msg = "Field 'name' must be a non-empty string"
+        raise ValidationError(msg)
     if not isinstance(description, str) or not description.strip():
-        raise ValidationError("Field 'description' must be a non-empty string")
+        msg = "Field 'description' must be a non-empty string"
+        raise ValidationError(msg)
 
     return SkillProperties(
         name=name.strip(),

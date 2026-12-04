@@ -28,26 +28,63 @@ View logs:
   cat ~/.claude/logs/hooks/*.jsonl | jq 'select(.hook_event_name=="PreToolUse")'
 """
 
-from datetime import datetime
+from datetime import datetime, UTC
 import json
-import os
 from pathlib import Path
 import sys
 
+type JsonValue = bool | int | float | str | list[JsonValue] | dict[str, JsonValue] | None
 
-def get_log_file_path():
+
+def local_now() -> datetime:
+    """Return the current local wall-clock time as a naive datetime.
+
+    The clock is read timezone-aware and converted to the local zone; the tzinfo
+    is then dropped so that timestamps keep their historical offset-less format.
+
+    Returns:
+        The current local time without tzinfo.
+    """
+    return datetime.now(tz=UTC).astimezone().replace(tzinfo=None)
+
+
+def get_log_file_path() -> Path:
+    """Return today's log file path, creating the log directory if needed.
+
+    Returns:
+        Path to ``~/.claude/logs/hooks/YYYY-MM-DD.jsonl`` for the local date.
+    """
     log_dir = Path.home() / ".claude" / "logs" / "hooks"
     log_dir.mkdir(parents=True, exist_ok=True)
-    return log_dir / f"{datetime.now().strftime('%Y-%m-%d')}.jsonl"
+    return log_dir / f"{local_now().strftime('%Y-%m-%d')}.jsonl"
 
 
-def truncate(value, max_len=2000):
+def truncate[T](value: T, max_len: int = 2000) -> T | str:
+    """Shorten a string that exceeds ``max_len``, noting its original length.
+
+    Args:
+        value: The value to shorten; anything other than a string is returned as is.
+        max_len: Maximum number of characters to keep.
+
+    Returns:
+        The original value, or a truncated string with a length suffix.
+    """
     if isinstance(value, str) and len(value) > max_len:
         return f"{value[:max_len]}... ({len(value)} chars)"
     return value
 
 
-def process(value, max_str=2000, max_list=50):
+def process(value: object, max_str: int = 2000, max_list: int = 50) -> JsonValue:
+    """Recursively convert a payload into a size-limited, JSON-friendly value.
+
+    Args:
+        value: The payload, or a part of it, to convert.
+        max_str: Maximum string length for a top-level string value.
+        max_list: Maximum number of items kept from a top-level list value.
+
+    Returns:
+        A JSON-serialisable copy with long strings and long lists truncated.
+    """
     if value is None or isinstance(value, bool):
         return value
     if isinstance(value, str):
@@ -64,7 +101,8 @@ def process(value, max_str=2000, max_list=50):
     return str(value)
 
 
-def main():
+def main() -> None:
+    """Read one hook event from stdin and append it to today's log file."""
     stdin_data = sys.stdin.read()
 
     try:
@@ -73,19 +111,19 @@ def main():
         data = {"_raw": stdin_data}
 
     event = {
-        "ts": datetime.now().isoformat(),
+        "ts": local_now().isoformat(),
         "hook_event_name": data.get("hook_event_name", "unknown"),
-        "cwd": os.getcwd(),
+        "cwd": str(Path.cwd()),
         "data": process(data),
     }
 
     log_file = get_log_file_path()
-    with Path(log_file).open("a") as f:
+    with Path(log_file).open("a", encoding="utf-8") as f:
         f.write(json.dumps(event, default=str) + "\n")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except Exception as e:
+    except Exception as e:  # ruff: ignore[blind-except] - a hook must never fail the event
         print(f"[event-logger] Error: {e}", file=sys.stderr)

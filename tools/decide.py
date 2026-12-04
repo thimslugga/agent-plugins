@@ -1,13 +1,20 @@
+#!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.12"
 # dependencies = ["httpx"]
 # ///
 
-"""decide.py — constrained decision via local llama-server. Run: uv run decide.py"""
+"""decide.py — constrained decision via local llama-server.
+
+Run: uv run decide.py
+"""
 
 import json
 
 import httpx
+
+# Decisions reported with less confidence than this are escalated instead.
+MIN_CONFIDENCE = 0.7
 
 SCHEMA = {
     "type": "object",
@@ -22,6 +29,16 @@ SCHEMA = {
 
 
 def decide(context: str, base: str = "http://127.0.0.1:8080") -> dict:
+    """Ask the local llama-server for a schema-constrained decision.
+
+    Args:
+        context: Description of the situation to decide on.
+        base: Base URL of the llama-server instance.
+
+    Returns:
+        The decision object matching ``SCHEMA``; low-confidence decisions are
+        replaced with "escalate".
+    """
     r = httpx.post(
         f"{base}/v1/chat/completions",
         json={
@@ -44,7 +61,7 @@ def decide(context: str, base: str = "http://127.0.0.1:8080") -> dict:
     )
     r.raise_for_status()
     out = json.loads(r.json()["choices"][0]["message"]["content"])
-    if out["confidence"] < 0.7:
+    if out["confidence"] < MIN_CONFIDENCE:
         out["decision"] = "escalate"  # don't trust low-confidence calls
     return out
 

@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 
-import argparse
-from pathlib import Path
-import sys
+"""Check files for non-ASCII characters.
 
-"""
 Utility script that takes a list of files and returns non-zero if any of them
 contain non-ASCII characters other than those in the allowed list.
 If --fix is used, it will attempt to replace non-ASCII characters with ASCII
@@ -14,6 +11,13 @@ space) can cause regexes not to match and can result in surprising anchor
 values for headings when GitHub renders Markdown as HTML.
 """
 
+import argparse
+from pathlib import Path
+import sys
+
+# Inclusive range of printable ASCII codepoints (space through tilde).
+PRINTABLE_ASCII_MIN = 0x20
+PRINTABLE_ASCII_MAX = 0x7E
 
 """
 When --fix is used, perform the following substitutions.
@@ -44,11 +48,18 @@ allowed_unicode_codepoints = {
 
 
 def main() -> int:
+    """Parse the command line and check (or fix) each listed file.
+
+    Returns:
+        Process exit code: 1 if any file had errors, 0 otherwise.
+    """
     parser = argparse.ArgumentParser(description="Check for non-ASCII characters in files.")
     parser.add_argument(
         "--fix",
         action="store_true",
-        help="Rewrite files, replacing non-ASCII characters with ASCII equivalents, where possible.",
+        help=(
+            "Rewrite files, replacing non-ASCII characters with ASCII equivalents, where possible."
+        ),
     )
     parser.add_argument(
         "files",
@@ -87,14 +98,18 @@ def lint_utf8_ascii(filename: Path, fix: bool) -> bool:
             codepoint = ord(char)
             if char == "\n":
                 continue
-            if not (0x20 <= codepoint <= 0x7E) and codepoint not in allowed_unicode_codepoints:
+            if (
+                not (PRINTABLE_ASCII_MIN <= codepoint <= PRINTABLE_ASCII_MAX)
+                and codepoint not in allowed_unicode_codepoints
+            ):
                 errors.append((lineno, colno, char, codepoint))
 
     if errors:
         for lineno, colno, char, codepoint in errors:
             safe_char = repr(char)[1:-1]  # nicely escape things like \u202f
             print(
-                f"Invalid character at line {lineno}, column {colno}: U+{codepoint:04X} ({safe_char})"
+                f"Invalid character at line {lineno}, column {colno}: "
+                f"U+{codepoint:04X} ({safe_char})"
             )
 
     if errors and fix:

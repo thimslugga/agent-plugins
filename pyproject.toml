@@ -17,6 +17,9 @@ dev = [
     # Dependencies and type stubs for the opt-in Proof Agent fact checker.
     "packaging>=24",
     "pyyaml>=6",
+    # Dependencies of the tools/skills_ref package.
+    "click>=8",
+    "strictyaml>=1.7",
     "types-pyyaml>=6",
     # Preview rules are enabled, so lint results can change between minor releases.
     "ruff==0.17.6",

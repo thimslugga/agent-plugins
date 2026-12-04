@@ -10,6 +10,9 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 PLUGINS_DIR = ROOT / "plugins"
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+# Script name plus the three required positional arguments.
+REQUIRED_ARGC = 4
+MAX_SKILL_NAME_LEN = 64
 
 SKILL_TEMPLATE = Template("""\
 ---
@@ -44,24 +47,21 @@ version: "1.0.0"
 """)
 
 
-def main() -> int:
-    if len(sys.argv) < 4:
-        print(f"Usage: uv run {sys.argv[0]} <plugin-name> <skill-name> <description>")
-        print(
-            f"Example: uv run {sys.argv[0]} deploy-on-aws my-skill"
-            " 'Brief description. Use when the user asks to...'"
-        )
-        return 1
+def _find_plugin_dir(plugin_name: str) -> Path | None:
+    """Resolve a plugin's directory, printing an error if it is not usable.
 
-    plugin_name = sys.argv[1]
-    skill_name = sys.argv[2]
-    description = sys.argv[3]
+    Args:
+        plugin_name: Name of the plugin directory under ``plugins/``.
 
+    Returns:
+        The resolved plugin directory, or None if the name escapes ``plugins/``
+        or no such plugin exists.
+    """
     # Validate plugin exists and is under PLUGINS_DIR (no path traversal)
     plugin_dir = (PLUGINS_DIR / plugin_name).resolve()
     if not plugin_dir.is_relative_to(PLUGINS_DIR.resolve()):
         print(f"Error: plugin name must not contain path traversal: '{plugin_name}'")
-        return 1
+        return None
     if not plugin_dir.is_dir():
         print(f"Error: plugin '{plugin_name}' not found at {plugin_dir}")
         available = sorted(
@@ -69,39 +69,50 @@ def main() -> int:
         )
         if available:
             print(f"Available plugins: {', '.join(available)}")
-        return 1
+        return None
+    return plugin_dir
 
+
+def _is_valid_skill_name(skill_name: str) -> bool:
+    """Check a skill name against the naming rules, printing the first violation.
+
+    Args:
+        skill_name: The proposed skill name.
+
+    Returns:
+        True if the name is acceptable, False otherwise.
+    """
     # Validate skill name format
     if not NAME_RE.match(skill_name):
         print(f"Error: '{skill_name}' is not a valid skill name")
         print("Must be kebab-case (lowercase letters, digits, hyphens)")
-        return 1
+        return False
 
-    if len(skill_name) > 64:
+    if len(skill_name) > MAX_SKILL_NAME_LEN:
         print(f"Error: skill name exceeds 64 characters (current: {len(skill_name)})")
-        return 1
+        return False
 
     if "--" in skill_name:
         print(f"Error: '{skill_name}' contains consecutive hyphens")
-        return 1
+        return False
 
     # Check reserved words
     if re.search(r"\b(anthropic|claude)\b", skill_name, re.IGNORECASE):
         print(f"Error: '{skill_name}' contains reserved word")
-        return 1
+        return False
 
-    # Check skill doesn't already exist
-    skills_dir = plugin_dir / "skills"
-    skill_dir = skills_dir / skill_name
-    if skill_dir.exists():
-        print(f"Error: skill '{skill_name}' already exists at {skill_dir}")
-        return 1
+    return True
 
-    # Warn about trigger phrase
-    if "Use when" not in description and "Use this" not in description:
-        print("Warning: description should contain 'Use when' or 'Use this' trigger phrase")
 
-    # Create structure
+def _create_skill(skill_dir: Path, plugin_name: str, description: str) -> None:
+    """Create the skill directory structure and print the next steps.
+
+    Args:
+        skill_dir: Directory to create; its name is the skill name.
+        plugin_name: Name of the plugin the skill belongs to, for reporting.
+        description: Description written into the SKILL.md frontmatter.
+    """
+    skill_name = skill_dir.name
     title = skill_name.replace("-", " ").title()
     skill_dir.mkdir(parents=True)
     (skill_dir / "SKILL.md").write_text(
@@ -121,6 +132,46 @@ def main() -> int:
     print(f"  1. Edit {rel_path}/SKILL.md — fill in the [FILL] sections")
     print(f"  2. Add reference files to {rel_path}/references/")
     print("  3. Run: mise run validate")
+
+
+def main() -> int:
+    """Scaffold a skill from the command-line arguments.
+
+    Returns:
+        Process exit code: 0 if the skill was created, 1 on any error.
+    """
+    if len(sys.argv) < REQUIRED_ARGC:
+        print(f"Usage: uv run {sys.argv[0]} <plugin-name> <skill-name> <description>")
+        print(
+            f"Example: uv run {sys.argv[0]} deploy-on-aws my-skill"
+            " 'Brief description. Use when the user asks to...'"
+        )
+        return 1
+
+    plugin_name = sys.argv[1]
+    skill_name = sys.argv[2]
+    description = sys.argv[3]
+
+    plugin_dir = _find_plugin_dir(plugin_name)
+    if plugin_dir is None:
+        return 1
+
+    if not _is_valid_skill_name(skill_name):
+        return 1
+
+    # Check skill doesn't already exist
+    skills_dir = plugin_dir / "skills"
+    skill_dir = skills_dir / skill_name
+    if skill_dir.exists():
+        print(f"Error: skill '{skill_name}' already exists at {skill_dir}")
+        return 1
+
+    # Warn about trigger phrase
+    if "Use when" not in description and "Use this" not in description:
+        print("Warning: description should contain 'Use when' or 'Use this' trigger phrase")
+
+    # Create structure
+    _create_skill(skill_dir, plugin_name, description)
 
     return 0
 

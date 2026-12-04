@@ -6,10 +6,10 @@ import sys
 
 import click
 
-from .errors import SkillError
-from .parser import read_properties
-from .prompt import to_prompt
-from .validator import validate
+from skills_ref.errors import SkillError
+from skills_ref.parser import read_properties
+from skills_ref.prompt import to_prompt
+from skills_ref.validator import validate
 
 
 def _is_skill_md_file(path: Path) -> bool:
@@ -17,16 +17,21 @@ def _is_skill_md_file(path: Path) -> bool:
     return path.is_file() and path.name.lower() == "skill.md"
 
 
+def _resolve_skill_dir(path: Path) -> Path:
+    """Return the skill directory for a path to a skill directory or its SKILL.md."""
+    return path.parent if _is_skill_md_file(path) else path
+
+
 @click.group()
 @click.version_option()
-def main():
+def main() -> None:
     """Reference library for Agent Skills."""
     pass
 
 
 @main.command("validate")
 @click.argument("skill_path", type=click.Path(exists=True, path_type=Path))
-def validate_cmd(skill_path: Path):
+def validate_cmd(skill_path: Path) -> None:
     """Validate a skill directory.
 
     Checks that the skill has a valid SKILL.md with proper frontmatter,
@@ -52,7 +57,7 @@ def validate_cmd(skill_path: Path):
 
 @main.command("read-properties")
 @click.argument("skill_path", type=click.Path(exists=True, path_type=Path))
-def read_properties_cmd(skill_path: Path):
+def read_properties_cmd(skill_path: Path) -> None:
     """Read and print skill properties as JSON.
 
     Parses the YAML frontmatter from SKILL.md and outputs the
@@ -77,7 +82,7 @@ def read_properties_cmd(skill_path: Path):
 @click.argument(
     "skill_paths", type=click.Path(exists=True, path_type=Path), nargs=-1, required=True
 )
-def to_prompt_cmd(skill_paths: tuple[Path, ...]):
+def to_prompt_cmd(skill_paths: tuple[Path, ...]) -> None:
     """Generate <available_skills> XML for agent prompts.
 
     Accepts one or more skill directories.
@@ -87,14 +92,7 @@ def to_prompt_cmd(skill_paths: tuple[Path, ...]):
         1: Error
     """
     try:
-        resolved_paths = []
-        for skill_path in skill_paths:
-            if _is_skill_md_file(skill_path):
-                resolved_paths.append(skill_path.parent)
-            else:
-                resolved_paths.append(skill_path)
-
-        output = to_prompt(resolved_paths)
+        output = to_prompt([_resolve_skill_dir(skill_path) for skill_path in skill_paths])
         click.echo(output)
     except SkillError as e:
         click.echo(f"Error: {e}", err=True)

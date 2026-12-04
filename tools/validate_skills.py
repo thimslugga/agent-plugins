@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-"""Skill Validation Script for Claude Skills Repository
+"""Skill Validation Script for Claude Skills Repository.
 
 Validates skill structure, YAML frontmatter, and count consistency.
 Run before releases to prevent broken skills from being published.
@@ -21,12 +21,14 @@ Exit codes:
 
 from abc import ABC, abstractmethod
 import argparse
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum
 import json
 from pathlib import Path
 import re
 import sys
+from typing import Any
 
 # Try to import PyYAML, fall back to simple parser if not available
 try:
@@ -37,25 +39,121 @@ except ImportError:
     HAS_PYYAML = False
 
 
+def _strip_quotes(value: str) -> str:
+    """Strip one pair of surrounding double quotes from a scalar value.
+
+    Args:
+        value: Scalar text taken from the right-hand side of a mapping entry.
+
+    Returns:
+        The value without its surrounding double quotes, or unchanged if unquoted.
+    """
+    if value.startswith('"') and value.endswith('"'):
+        return value[1:-1]
+    return value
+
+
+@dataclass
+class _SimpleYamlState:
+    """Mutable parser state for :func:`simple_yaml_parse`.
+
+    Attributes:
+        result: Top-level mapping built so far.
+        current_key: Top-level key whose children are being collected, if any.
+        current_collection: Children collected for ``current_key``. ``None`` until the
+            first child line decides whether the collection is a list or a mapping.
+    """
+
+    result: dict[str, Any] = field(default_factory=dict)
+    current_key: str | None = None
+    current_collection: list[str] | dict[str, str] | None = None
+
+    def add_list_item(self, line: str) -> None:
+        """Record an indented ``- item`` line under the current key.
+
+        Args:
+            line: Raw input line that starts with an indented list marker.
+        """
+        if self.current_key is None:
+            return
+        if self.current_collection is None:
+            # First child is a list item — this is a list
+            self.current_collection = []
+        if isinstance(self.current_collection, list):
+            self.current_collection.append(line.strip().lstrip("- ").strip())
+
+    def add_nested_pair(self, line: str) -> None:
+        """Record an indented ``key: value`` line under the current key.
+
+        Args:
+            line: Raw input line that is indented and contains a colon.
+        """
+        if self.current_key is None:
+            return
+        if self.current_collection is None:
+            # First child is a key: value — this is a dict
+            self.current_collection = {}
+        if isinstance(self.current_collection, dict):
+            nested_parts = line.strip().split(":", 1)
+            nested_key = nested_parts[0].strip()
+            nested_value = nested_parts[1].strip() if len(nested_parts) > 1 else ""
+            self.current_collection[nested_key] = _strip_quotes(nested_value)
+
+    def start_top_level(self, line: str) -> None:
+        """Record a top-level ``key: value`` line, closing any open collection.
+
+        Args:
+            line: Raw, unindented input line that contains a colon.
+        """
+        self._save_current()
+
+        parts = line.split(":", 1)
+        key = parts[0].strip()
+        value = parts[1].strip() if len(parts) > 1 else ""
+
+        if not value:
+            # Starts a collection — type determined by first child
+            self.current_key = key
+        else:
+            self.result[key] = _strip_quotes(value)
+
+    def finish(self) -> dict[str, Any]:
+        """Store any collection that is still open and return the parsed mapping.
+
+        Returns:
+            The top-level mapping parsed from the input.
+        """
+        if self.current_key is not None:
+            if self.current_collection is None:
+                # Key with no children — store as empty dict
+                self.result[self.current_key] = {}
+            else:
+                self.result[self.current_key] = self.current_collection
+        return self.result
+
+    def _save_current(self) -> None:
+        """Store the open collection, if it has children, and reset the state."""
+        if self.current_key and self.current_collection is not None:
+            self.result[self.current_key] = self.current_collection
+        self.current_key = None
+        self.current_collection = None
+
+
 def simple_yaml_parse(yaml_str: str) -> dict:
-    """Simple YAML frontmatter parser for skill files.
+    """Parse the subset of YAML used by skill frontmatter.
+
     Handles the basic structure used in this project:
     - Simple key: value pairs
     - Lists with - prefix
     - One level of nested mappings (e.g., metadata: with indented key: value)
-    """
-    result = {}
-    current_key = None
-    current_collection = None  # list or dict
-    collection_type = None  # "list" or "dict" or None (undetermined)
 
-    def _save_current():
-        nonlocal current_key, current_collection, collection_type
-        if current_key and current_collection is not None:
-            result[current_key] = current_collection
-        current_key = None
-        current_collection = None
-        collection_type = None
+    Args:
+        yaml_str: YAML text to parse.
+
+    Returns:
+        The parsed top-level mapping.
+    """
+    state = _SimpleYamlState()
 
     for line in yaml_str.strip().split("\n"):
         # Skip empty lines
@@ -63,69 +161,77 @@ def simple_yaml_parse(yaml_str: str) -> dict:
             continue
 
         # Check for list item (indented with -)
-        if line.startswith("  - ") or line.startswith("    - "):
-            if current_key is not None:
-                if collection_type is None:
-                    # First child is a list item — this is a list
-                    current_collection = []
-                    collection_type = "list"
-                if collection_type == "list":
-                    item = line.strip().lstrip("- ").strip()
-                    current_collection.append(item)  # type: ignore[union-attr]
-            continue
-
+        if line.startswith(("  - ", "    - ")):
+            state.add_list_item(line)
         # Check for nested key: value (indented, part of a mapping)
-        if line.startswith("  ") and ":" in line and not line.startswith("  - "):
-            if current_key is not None:
-                if collection_type is None:
-                    # First child is a key: value — this is a dict
-                    current_collection = {}
-                    collection_type = "dict"
-                if collection_type == "dict":
-                    nested_parts = line.strip().split(":", 1)
-                    nested_key = nested_parts[0].strip()
-                    nested_value = nested_parts[1].strip() if len(nested_parts) > 1 else ""
-                    # Strip surrounding quotes from values
-                    if nested_value.startswith('"') and nested_value.endswith('"'):
-                        nested_value = nested_value[1:-1]
-                    current_collection[nested_key] = nested_value  # type: ignore[index]
-            continue
-
+        elif line.startswith("  ") and ":" in line:
+            state.add_nested_pair(line)
         # Check for top-level key: value pair
-        if ":" in line and not line.startswith(" "):
-            _save_current()
-
-            parts = line.split(":", 1)
-            key = parts[0].strip()
-            value = parts[1].strip() if len(parts) > 1 else ""
-
-            if not value:
-                # Starts a collection — type determined by first child
-                current_key = key
-                current_collection = None
-                collection_type = None
-            else:
-                # Strip surrounding quotes from values
-                if value.startswith('"') and value.endswith('"'):
-                    value = value[1:-1]
-                result[key] = value
+        elif ":" in line and not line.startswith(" "):
+            state.start_top_level(line)
 
     # Save any remaining collection
-    if current_key is not None:
-        if current_collection is None:
-            # Key with no children — store as empty dict
-            result[current_key] = {}
-        else:
-            result[current_key] = current_collection
-
-    return result
+    return state.finish()
 
 
 def parse_yaml(yaml_str: str) -> dict:
-    """Parse YAML using PyYAML if available, otherwise use simple parser."""
+    """Parse YAML using PyYAML if available, otherwise use simple parser.
+
+    Args:
+        yaml_str: YAML text to parse.
+
+    Returns:
+        The parsed document, or an empty mapping when the document is empty.
+    """
     if HAS_PYYAML:
         return yaml.safe_load(yaml_str) or {}
     return simple_yaml_parse(yaml_str)
+
+
+def _read_text(path: Path) -> str:
+    """Read a file using the interpreter's default text encoding.
+
+    Args:
+        path: File to read.
+
+    Returns:
+        The decoded file contents.
+    """
+    # Explicit encoding omitted on purpose: keep the historical locale-default decoding.
+    return path.read_text()  # ruff: ignore[unspecified-encoding]
+
+
+def _load_yaml_file(path: Path) -> dict:
+    """Read and parse a YAML file.
+
+    Args:
+        path: YAML file to load.
+
+    Returns:
+        The parsed document, as returned by :func:`parse_yaml`.
+    """
+    return parse_yaml(_read_text(path))
+
+
+def _attempt[T](func: Callable[..., T], *args: object) -> tuple[T | None, Exception | None]:
+    """Call ``func`` and capture any exception instead of propagating it.
+
+    YAML loading can raise arbitrary exception types (parser errors, constructor
+    ``ValueError``s, I/O and decoding errors), and callers report or skip every one of
+    them, so the broad catch lives here in a single place.
+
+    Args:
+        func: Callable to invoke.
+        *args: Positional arguments forwarded to ``func``.
+
+    Returns:
+        ``(result, None)`` when the call succeeds, otherwise ``(None, exception)``.
+    """
+    try:
+        return func(*args), None
+    # Broad on purpose: every failure is reported or skipped by the caller.
+    except Exception as e:  # ruff: ignore[blind-except]
+        return None, e
 
 
 # =============================================================================
@@ -137,6 +243,9 @@ REQUIRED_FIELDS = ["name", "description"]
 MAX_DESCRIPTION_LENGTH = 1024
 DESCRIPTION_TRIGGER = "Use when"
 NAME_PATTERN = re.compile(r"^[a-zA-Z0-9-]+$")
+
+# Number of parts produced by splitting a document with complete frontmatter on ---
+FRONTMATTER_PARTS = 3
 
 # Required metadata sub-fields (under the metadata key)
 REQUIRED_METADATA_FIELDS = [
@@ -205,6 +314,18 @@ CANONICAL_SECTIONS = [
 MIN_NON_BLANK_LINES = 80
 MAX_NON_BLANK_LINES = 100
 
+# Number of numbered steps expected in the Core Workflow section
+EXPECTED_WORKFLOW_STEPS = 5
+
+# Minimum number of canonical sections needed before their order can be checked
+MIN_SECTIONS_FOR_ORDER_CHECK = 2
+
+# How many leading lines of a reference file are scanned for legacy headers
+REFERENCE_HEADER_LINES = 10
+
+# Width of the separator rules in the table report
+TABLE_WIDTH = 80
+
 # Compiled regex patterns for body content checks
 CORE_WORKFLOW_PATTERN = re.compile(r"##\s*Core\s+Workflow")
 WHEN_TO_USE_PATTERN = re.compile(r"##\s*When\s+to\s+Use(?:\s+This\s+Skill)?", re.IGNORECASE)
@@ -256,6 +377,8 @@ VALID_DEPENDENCY_STRENGTHS = {"required", "recommended"}
 
 
 class Severity(Enum):
+    """Severity of a validation issue."""
+
     ERROR = "error"
     WARNING = "warning"
 
@@ -288,6 +411,11 @@ class ValidationIssue:
     file: str | None = None
 
     def to_dict(self) -> dict:
+        """Convert the issue to a JSON-serialisable mapping.
+
+        Returns:
+            Mapping with the issue's fields; the severity is given by its value.
+        """
         return {
             "skill": self.skill,
             "check": self.check,
@@ -306,13 +434,20 @@ class ValidationResult:
 
     @property
     def has_errors(self) -> bool:
+        """Whether any issue for this skill is an error."""
         return any(i.severity == Severity.ERROR for i in self.issues)
 
     @property
     def has_warnings(self) -> bool:
+        """Whether any issue for this skill is a warning."""
         return any(i.severity == Severity.WARNING for i in self.issues)
 
     def to_dict(self) -> dict:
+        """Convert the per-skill result to a JSON-serialisable mapping.
+
+        Returns:
+            Mapping with the skill name, its issues and the error/warning flags.
+        """
         return {
             "skill": self.skill,
             "issues": [i.to_dict() for i in self.issues],
@@ -332,6 +467,7 @@ class ValidationReport:
 
     @property
     def has_errors(self) -> bool:
+        """Whether any issue anywhere in the report is an error."""
         return (
             any(r.has_errors for r in self.results)
             or any(i.severity == Severity.ERROR for i in self.count_issues)
@@ -341,6 +477,7 @@ class ValidationReport:
 
     @property
     def total_errors(self) -> int:
+        """Total number of error-severity issues in the report."""
         count = sum(1 for r in self.results for i in r.issues if i.severity == Severity.ERROR)
         count += sum(1 for i in self.count_issues if i.severity == Severity.ERROR)
         count += sum(1 for i in self.workflow_issues if i.severity == Severity.ERROR)
@@ -349,6 +486,7 @@ class ValidationReport:
 
     @property
     def total_warnings(self) -> int:
+        """Total number of warning-severity issues in the report."""
         count = sum(1 for r in self.results for i in r.issues if i.severity == Severity.WARNING)
         count += sum(1 for i in self.count_issues if i.severity == Severity.WARNING)
         count += sum(1 for i in self.workflow_issues if i.severity == Severity.WARNING)
@@ -356,6 +494,11 @@ class ValidationReport:
         return count
 
     def to_dict(self) -> dict:
+        """Convert the full report to a JSON-serialisable mapping.
+
+        Returns:
+            Mapping with every issue group and a summary block.
+        """
         return {
             "results": [r.to_dict() for r in self.results],
             "count_issues": [i.to_dict() for i in self.count_issues],
@@ -383,7 +526,15 @@ class BaseChecker(ABC):
 
     @staticmethod
     def _extract_frontmatter(skill_path: Path) -> FrontmatterResult | None:
-        """Extract frontmatter safely, returning None if invalid."""
+        """Extract frontmatter safely, returning None if invalid.
+
+        Args:
+            skill_path: Path to the skill directory.
+
+        Returns:
+            The parsed frontmatter and body, or None when SKILL.md is missing or its
+            frontmatter cannot be parsed.
+        """
         skill_md = skill_path / "SKILL.md"
         if not skill_md.exists():
             return None
@@ -391,19 +542,24 @@ class BaseChecker(ABC):
         if not content.startswith("---"):
             return None
         parts = content.split("---", 2)
-        if len(parts) < 3:
+        if len(parts) < FRONTMATTER_PARTS:
             return None
-        try:
-            frontmatter = parse_yaml(parts[1])
-            if frontmatter is None:
-                return None
-            return FrontmatterResult(frontmatter, parts[2], skill_md)
-        except Exception:
+        frontmatter, error = _attempt(parse_yaml, parts[1])
+        if error is not None or frontmatter is None:
             return None
+        return FrontmatterResult(frontmatter, parts[2], skill_md)
 
     @abstractmethod
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
-        """Run the check and return any issues found."""
+        """Run the check and return any issues found.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
 
 
 class YamlChecker(BaseChecker):
@@ -413,6 +569,15 @@ class YamlChecker(BaseChecker):
     category = "yaml"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check that SKILL.md exists and has parseable YAML frontmatter.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         issues = []
         skill_md = skill_path / "SKILL.md"
 
@@ -442,7 +607,7 @@ class YamlChecker(BaseChecker):
             return issues
 
         parts = content.split("---", 2)
-        if len(parts) < 3:
+        if len(parts) < FRONTMATTER_PARTS:
             issues.append(
                 ValidationIssue(
                     skill=skill_name,
@@ -454,18 +619,14 @@ class YamlChecker(BaseChecker):
             )
             return issues
 
-        try:
-            if HAS_PYYAML:
-                yaml.safe_load(parts[1])
-            else:
-                parse_yaml(parts[1])
-        except Exception as e:
+        _, error = _attempt(parse_yaml, parts[1])
+        if error is not None:
             issues.append(
                 ValidationIssue(
                     skill=skill_name,
                     check=self.name,
                     severity=Severity.ERROR,
-                    message=f"YAML parsing error: {e}",
+                    message=f"YAML parsing error: {error}",
                     file=str(skill_md),
                 )
             )
@@ -480,24 +641,30 @@ class RequiredFieldsChecker(BaseChecker):
     category = "yaml"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check that every required frontmatter field is present.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         result = self._extract_frontmatter(skill_path)
         if result is None:
             return []  # YamlChecker will report this
 
-        issues = []
-        for fld in REQUIRED_FIELDS:
-            if fld not in result.frontmatter:
-                issues.append(
-                    ValidationIssue(
-                        skill=skill_name,
-                        check=self.name,
-                        severity=Severity.ERROR,
-                        message=f"Missing required field: {fld}",
-                        file=str(result.skill_md),
-                    )
-                )
-
-        return issues
+        return [
+            ValidationIssue(
+                skill=skill_name,
+                check=self.name,
+                severity=Severity.ERROR,
+                message=f"Missing required field: {fld}",
+                file=str(result.skill_md),
+            )
+            for fld in REQUIRED_FIELDS
+            if fld not in result.frontmatter
+        ]
 
 
 class NameFormatChecker(BaseChecker):
@@ -507,6 +674,15 @@ class NameFormatChecker(BaseChecker):
     category = "yaml"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check the skill name format and that it matches the directory name.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         result = self._extract_frontmatter(skill_path)
         if result is None:
             return []
@@ -519,7 +695,9 @@ class NameFormatChecker(BaseChecker):
                     skill=skill_name,
                     check=self.name,
                     severity=Severity.ERROR,
-                    message=f"Invalid name format: '{name}'. Use only letters, numbers, and hyphens.",
+                    message=(
+                        f"Invalid name format: '{name}'. Use only letters, numbers, and hyphens."
+                    ),
                     file=str(result.skill_md),
                 )
             )
@@ -546,6 +724,15 @@ class DescriptionLengthChecker(BaseChecker):
     category = "yaml"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check that the description does not exceed the maximum length.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         result = self._extract_frontmatter(skill_path)
         if result is None:
             return []
@@ -558,7 +745,10 @@ class DescriptionLengthChecker(BaseChecker):
                     skill=skill_name,
                     check=self.name,
                     severity=Severity.WARNING,
-                    message=f"Description exceeds {MAX_DESCRIPTION_LENGTH} chars ({len(description)} chars)",
+                    message=(
+                        f"Description exceeds {MAX_DESCRIPTION_LENGTH} chars "
+                        f"({len(description)} chars)"
+                    ),
                     file=str(result.skill_md),
                 )
             )
@@ -573,6 +763,15 @@ class DescriptionFormatChecker(BaseChecker):
     category = "yaml"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check that the description contains the trigger clause.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         result = self._extract_frontmatter(skill_path)
         if result is None:
             return []
@@ -585,7 +784,10 @@ class DescriptionFormatChecker(BaseChecker):
                     skill=skill_name,
                     check=self.name,
                     severity=Severity.WARNING,
-                    message=f"Description should contain a '{DESCRIPTION_TRIGGER}' trigger clause (no process steps)",
+                    message=(
+                        f"Description should contain a '{DESCRIPTION_TRIGGER}' trigger clause "
+                        "(no process steps)"
+                    ),
                     file=str(result.skill_md),
                 )
             )
@@ -600,6 +802,15 @@ class MetadataFieldsChecker(BaseChecker):
     category = "yaml"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check the metadata mapping and its required sub-fields.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         result = self._extract_frontmatter(skill_path)
         if result is None:
             return []
@@ -630,17 +841,17 @@ class MetadataFieldsChecker(BaseChecker):
             )
             return issues
 
-        for fld in REQUIRED_METADATA_FIELDS:
-            if fld not in metadata:
-                issues.append(
-                    ValidationIssue(
-                        skill=skill_name,
-                        check=self.name,
-                        severity=Severity.ERROR,
-                        message=f"Missing required metadata field: {fld}",
-                        file=str(result.skill_md),
-                    )
-                )
+        issues.extend(
+            ValidationIssue(
+                skill=skill_name,
+                check=self.name,
+                severity=Severity.ERROR,
+                message=f"Missing required metadata field: {fld}",
+                file=str(result.skill_md),
+            )
+            for fld in REQUIRED_METADATA_FIELDS
+            if fld not in metadata
+        )
 
         # Validate triggers is a non-empty string
         triggers = metadata.get("triggers")
@@ -663,50 +874,72 @@ class MetadataFieldsChecker(BaseChecker):
                     skill=skill_name,
                     check=self.name,
                     severity=Severity.WARNING,
-                    message=f"Unknown domain: '{domain}'. Known: {', '.join(sorted(KNOWN_DOMAINS))}",
+                    message=(
+                        f"Unknown domain: '{domain}'. Known: {', '.join(sorted(KNOWN_DOMAINS))}"
+                    ),
                     file=str(result.skill_md),
                 )
             )
 
         # Validate related-skills is a non-empty string with valid skill references
         if "related-skills" in metadata:
-            related = metadata.get("related-skills")
-            if related is None or (isinstance(related, str) and not related.strip()):
-                issues.append(
-                    ValidationIssue(
-                        skill=skill_name,
-                        check=self.name,
-                        severity=Severity.WARNING,
-                        message="'metadata.related-skills' is empty",
-                        file=str(result.skill_md),
-                    )
+            issues.extend(
+                self._check_related_skills(
+                    metadata.get("related-skills"), skill_path, skill_name, skill_md=result.skill_md
                 )
-            elif not isinstance(related, str):
-                issues.append(
-                    ValidationIssue(
-                        skill=skill_name,
-                        check=self.name,
-                        severity=Severity.ERROR,
-                        message="'metadata.related-skills' must be a string",
-                        file=str(result.skill_md),
-                    )
-                )
-            else:
-                # Validate each comma-separated value resolves to an existing skill directory
-                skills_dir = skill_path.parent
-                for ref in (r.strip() for r in related.split(",")):
-                    if ref and not (skills_dir / ref).is_dir():
-                        issues.append(
-                            ValidationIssue(
-                                skill=skill_name,
-                                check=self.name,
-                                severity=Severity.WARNING,
-                                message=f"'metadata.related-skills' references non-existent skill: '{ref}'",
-                                file=str(result.skill_md),
-                            )
-                        )
+            )
 
         return issues
+
+    def _check_related_skills(
+        self, related: object, skill_path: Path, skill_name: str, *, skill_md: Path
+    ) -> list[ValidationIssue]:
+        """Validate the ``metadata.related-skills`` value.
+
+        Args:
+            related: Raw value of the ``related-skills`` metadata field.
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+            skill_md: Path to the skill's SKILL.md, used for reporting.
+
+        Returns:
+            Issues for an empty or non-string value, or for each referenced skill that
+            has no directory next to this skill.
+        """
+        if related is None or (isinstance(related, str) and not related.strip()):
+            return [
+                ValidationIssue(
+                    skill=skill_name,
+                    check=self.name,
+                    severity=Severity.WARNING,
+                    message="'metadata.related-skills' is empty",
+                    file=str(skill_md),
+                )
+            ]
+        if not isinstance(related, str):
+            return [
+                ValidationIssue(
+                    skill=skill_name,
+                    check=self.name,
+                    severity=Severity.ERROR,
+                    message="'metadata.related-skills' must be a string",
+                    file=str(skill_md),
+                )
+            ]
+
+        # Validate each comma-separated value resolves to an existing skill directory
+        skills_dir = skill_path.parent
+        return [
+            ValidationIssue(
+                skill=skill_name,
+                check=self.name,
+                severity=Severity.WARNING,
+                message=f"'metadata.related-skills' references non-existent skill: '{ref}'",
+                file=str(skill_md),
+            )
+            for ref in (r.strip() for r in related.split(","))
+            if ref and not (skills_dir / ref).is_dir()
+        ]
 
 
 class ReferencesDirectoryChecker(BaseChecker):
@@ -716,6 +949,15 @@ class ReferencesDirectoryChecker(BaseChecker):
     category = "references"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check that a references/ directory exists.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         issues = []
         refs_dir = skill_path / "references"
 
@@ -750,6 +992,15 @@ class ReferenceFileCountChecker(BaseChecker):
     category = "references"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check that references/ holds at least one Markdown file.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         issues = []
         refs_dir = skill_path / "references"
 
@@ -784,6 +1035,15 @@ class NonStandardHeadersChecker(BaseChecker):
     category = "references"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check reference files for legacy project-specific headers.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         issues = []
         refs_dir = skill_path / "references"
 
@@ -793,7 +1053,7 @@ class NonStandardHeadersChecker(BaseChecker):
         ref_files = list(refs_dir.glob("*.md"))
         for ref_file in ref_files:
             content = ref_file.read_text()
-            lines = content.split("\n")[:10]  # Check first 10 lines
+            lines = content.split("\n")[:REFERENCE_HEADER_LINES]  # Check the leading lines only
             header_text = "\n".join(lines)
 
             has_ref_for = "Reference for:" in header_text
@@ -810,7 +1070,10 @@ class NonStandardHeadersChecker(BaseChecker):
                         skill=skill_name,
                         check=self.name,
                         severity=Severity.ERROR,
-                        message=f"Has non-standard headers ({', '.join(headers_found)}) - must be removed",
+                        message=(
+                            f"Has non-standard headers ({', '.join(headers_found)}) "
+                            "- must be removed"
+                        ),
                         file=str(ref_file),
                     )
                 )
@@ -825,6 +1088,15 @@ class MetadataEnumChecker(BaseChecker):
     valid_values: frozenset[str] = frozenset()
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check that the configured metadata field holds a known value.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         result = self._extract_frontmatter(skill_path)
         if result is None:
             return []
@@ -840,7 +1112,10 @@ class MetadataEnumChecker(BaseChecker):
                     skill=skill_name,
                     check=self.name,
                     severity=Severity.WARNING,
-                    message=f"Unknown {self.field_name}: '{value}'. Expected: {', '.join(sorted(self.valid_values))}",
+                    message=(
+                        f"Unknown {self.field_name}: '{value}'. "
+                        f"Expected: {', '.join(sorted(self.valid_values))}"
+                    ),
                     file=str(result.skill_md),
                 )
             ]
@@ -872,6 +1147,15 @@ class CoreWorkflowStepCountChecker(BaseChecker):
     category = "yaml"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check the number of numbered steps in the Core Workflow section.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         result = self._extract_frontmatter(skill_path)
         if result is None:
             return []
@@ -901,13 +1185,15 @@ class CoreWorkflowStepCountChecker(BaseChecker):
         steps = NUMBERED_STEP_PATTERN.findall(section_content)
         step_count = len(steps)
 
-        if step_count != 5:
+        if step_count != EXPECTED_WORKFLOW_STEPS:
             return [
                 ValidationIssue(
                     skill=skill_name,
                     check=self.name,
                     severity=Severity.WARNING,
-                    message=f"Core Workflow has {step_count} steps (expected 5)",
+                    message=(
+                        f"Core Workflow has {step_count} steps (expected {EXPECTED_WORKFLOW_STEPS})"
+                    ),
                     file=str(result.skill_md),
                 )
             ]
@@ -922,6 +1208,15 @@ class WhenToUseFormatChecker(BaseChecker):
     category = "yaml"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check that the 'When to Use' section is mostly a bullet list.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         result = self._extract_frontmatter(skill_path)
         if result is None:
             return []
@@ -976,6 +1271,15 @@ class SectionOrderChecker(BaseChecker):
     category = "yaml"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check that canonical H2 sections appear in canonical order.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         result = self._extract_frontmatter(skill_path)
         if result is None:
             return []
@@ -987,7 +1291,7 @@ class SectionOrderChecker(BaseChecker):
         canonical_set = set(CANONICAL_SECTIONS)
         found_canonical = [h.strip() for h in headers if h.strip() in canonical_set]
 
-        if len(found_canonical) < 2:
+        if len(found_canonical) < MIN_SECTIONS_FOR_ORDER_CHECK:
             # Not enough canonical sections to check order
             return []
 
@@ -1001,7 +1305,10 @@ class SectionOrderChecker(BaseChecker):
                         skill=skill_name,
                         check=self.name,
                         severity=Severity.WARNING,
-                        message=f"Section order: '{section}' should come after '{found_canonical[i + 1]}'",
+                        message=(
+                            f"Section order: '{section}' should come after "
+                            f"'{found_canonical[i + 1]}'"
+                        ),
                         file=str(result.skill_md),
                     )
                 ]
@@ -1016,6 +1323,15 @@ class LineCountChecker(BaseChecker):
     category = "yaml"
 
     def check(self, skill_path: Path, skill_name: str) -> list[ValidationIssue]:
+        """Check that the SKILL.md body length is within the allowed range.
+
+        Args:
+            skill_path: Path to the skill directory.
+            skill_name: Name of the skill directory.
+
+        Returns:
+            Issues found by this check; empty when the skill passes.
+        """
         result = self._extract_frontmatter(skill_path)
         if result is None:
             return []
@@ -1053,12 +1369,47 @@ class LineCountChecker(BaseChecker):
 # =============================================================================
 
 
+@dataclass(frozen=True)
+class _EntrySpec:
+    """Schema for the entries of a definition's ``inputs`` or ``outputs`` list.
+
+    Attributes:
+        label: Label used in messages, e.g. ``Input``.
+        required_fields: Keys every entry must define.
+        valid_types: Accepted values for an entry's ``type`` key.
+    """
+
+    label: str
+    required_fields: tuple[str, ...]
+    valid_types: frozenset[str]
+
+
+_INPUT_SPEC = _EntrySpec(
+    label="Input",
+    required_fields=("name", "type", "required", "description"),
+    valid_types=frozenset(VALID_INPUT_TYPES),
+)
+_OUTPUT_SPEC = _EntrySpec(
+    label="Output",
+    required_fields=("name", "type"),
+    valid_types=frozenset(VALID_OUTPUT_TYPES),
+)
+
+
 class WorkflowDefinitionChecker:
     """Validates per-command YAML definition files against the schema."""
 
     name = "workflow-definition"
 
     def check(self, base_path: Path) -> list[ValidationIssue]:
+        """Validate every per-command YAML definition under commands/.
+
+        Args:
+            base_path: Repository root containing the commands directory.
+
+        Returns:
+            Issues found by this check.
+        """
         issues = []
         commands_dir = base_path / COMMANDS_DIR_WORKFLOW
 
@@ -1094,73 +1445,104 @@ class WorkflowDefinitionChecker:
 
         return issues
 
+    def _issue(self, rel_path: str, severity: Severity, message: str) -> ValidationIssue:
+        """Build an issue attributed to a definition file.
+
+        Args:
+            rel_path: Definition path relative to the base path.
+            severity: Severity of the issue.
+            message: Human-readable description of the problem.
+
+        Returns:
+            The issue, with the definition path as both its scope and its file.
+        """
+        return ValidationIssue(
+            skill=rel_path,
+            check=self.name,
+            severity=severity,
+            message=message,
+            file=rel_path,
+        )
+
     def _validate_definition(
         self, yaml_file: Path, rel_path: str, base_path: Path
     ) -> list[ValidationIssue]:
-        issues = []
+        """Validate one per-command YAML definition file.
 
-        try:
-            data = parse_yaml(yaml_file.read_text())
-            if data is None:
-                issues.append(
-                    ValidationIssue(
-                        skill=rel_path,
-                        check=self.name,
-                        severity=Severity.ERROR,
-                        message="YAML file is empty",
-                        file=rel_path,
-                    )
-                )
-                return issues
-        except Exception as e:
-            issues.append(
-                ValidationIssue(
-                    skill=rel_path,
-                    check=self.name,
-                    severity=Severity.ERROR,
-                    message=f"YAML parse error: {e}",
-                    file=rel_path,
-                )
-            )
-            return issues
+        Args:
+            yaml_file: Definition file to validate.
+            rel_path: Definition path relative to ``base_path``, used for reporting.
+            base_path: Repository root that paths in the definition are relative to.
 
+        Returns:
+            Issues found in the definition.
+        """
+        data, error = _attempt(_load_yaml_file, yaml_file)
+        if error is not None:
+            return [self._issue(rel_path, Severity.ERROR, f"YAML parse error: {error}")]
+        if data is None:
+            return [self._issue(rel_path, Severity.ERROR, "YAML file is empty")]
+
+        return [
+            *self._check_required_fields(data, rel_path),
+            *self._check_phase(data, rel_path),
+            *self._check_status_and_paths(data, rel_path, base_path),
+            *self._check_requires(data, rel_path),
+            *self._check_entries(data.get("inputs", []), _INPUT_SPEC, rel_path),
+            *self._check_entries(data.get("outputs", []), _OUTPUT_SPEC, rel_path),
+        ]
+
+    def _check_required_fields(self, data: dict, rel_path: str) -> list[ValidationIssue]:
+        """Check that the required top-level fields are present.
+
+        Args:
+            data: Parsed definition.
+            rel_path: Definition path used for reporting.
+
+        Returns:
+            One error per missing field.
+        """
         command = data.get("command", "")
         is_utility = ":" not in command
 
         # Check required fields (phase is optional for utility commands)
-        for req_field in REQUIRED_DEFINITION_FIELDS:
-            if req_field not in data:
-                issues.append(
-                    ValidationIssue(
-                        skill=rel_path,
-                        check=self.name,
-                        severity=Severity.ERROR,
-                        message=f"Missing required field: {req_field}",
-                        file=rel_path,
-                    )
-                )
+        issues = [
+            self._issue(rel_path, Severity.ERROR, f"Missing required field: {req_field}")
+            for req_field in REQUIRED_DEFINITION_FIELDS
+            if req_field not in data
+        ]
 
         if not is_utility and "phase" not in data:
             issues.append(
-                ValidationIssue(
-                    skill=rel_path,
-                    check=self.name,
-                    severity=Severity.ERROR,
-                    message="Missing required field: phase (required for phased commands)",
-                    file=rel_path,
+                self._issue(
+                    rel_path,
+                    Severity.ERROR,
+                    "Missing required field: phase (required for phased commands)",
                 )
             )
+        return issues
+
+    def _check_phase(self, data: dict, rel_path: str) -> list[ValidationIssue]:
+        """Check the phase value and that the command prefix matches it.
+
+        Args:
+            data: Parsed definition.
+            rel_path: Definition path used for reporting.
+
+        Returns:
+            Warnings for a non-standard phase or a mismatching command prefix.
+        """
+        issues = []
+        command = data.get("command", "")
 
         # Validate phase value
         phase = data.get("phase", "")
         if phase and phase not in VALID_PHASES:
             issues.append(
-                ValidationIssue(
-                    skill=rel_path,
-                    check=self.name,
-                    severity=Severity.WARNING,
-                    message=f"Non-standard phase: '{phase}'. Expected: {', '.join(sorted(VALID_PHASES))}",
-                    file=rel_path,
+                self._issue(
+                    rel_path,
+                    Severity.WARNING,
+                    f"Non-standard phase: '{phase}'. Expected: {', '.join(sorted(VALID_PHASES))}",
                 )
             )
 
@@ -1170,25 +1552,37 @@ class WorkflowDefinitionChecker:
             # Allow plural forms (e.g., "retrospectives" phase, "retrospectives:" prefix)
             if cmd_phase != phase and cmd_phase.rstrip("s") != phase.rstrip("s"):
                 issues.append(
-                    ValidationIssue(
-                        skill=rel_path,
-                        check=self.name,
-                        severity=Severity.WARNING,
-                        message=f"Command prefix '{cmd_phase}' doesn't match phase '{phase}'",
-                        file=rel_path,
+                    self._issue(
+                        rel_path,
+                        Severity.WARNING,
+                        f"Command prefix '{cmd_phase}' doesn't match phase '{phase}'",
                     )
                 )
+        return issues
+
+    def _check_status_and_paths(
+        self, data: dict, rel_path: str, base_path: Path
+    ) -> list[ValidationIssue]:
+        """Check the status value and that referenced files exist.
+
+        Args:
+            data: Parsed definition.
+            rel_path: Definition path used for reporting.
+            base_path: Repository root that paths in the definition are relative to.
+
+        Returns:
+            Issues for an unknown status or missing command/description files.
+        """
+        issues = []
 
         # Validate status
         status = data.get("status", "existing")
         if status not in VALID_STATUS:
             issues.append(
-                ValidationIssue(
-                    skill=rel_path,
-                    check=self.name,
-                    severity=Severity.WARNING,
-                    message=f"Unknown status: '{status}'. Expected: {', '.join(sorted(VALID_STATUS))}",
-                    file=rel_path,
+                self._issue(
+                    rel_path,
+                    Severity.WARNING,
+                    f"Unknown status: '{status}'. Expected: {', '.join(sorted(VALID_STATUS))}",
                 )
             )
 
@@ -1196,100 +1590,119 @@ class WorkflowDefinitionChecker:
         cmd_path = data.get("path", "")
         if cmd_path and status == "existing" and not (base_path / cmd_path).exists():
             issues.append(
-                ValidationIssue(
-                    skill=rel_path,
-                    check=self.name,
-                    severity=Severity.ERROR,
-                    message=f"Command file not found: {cmd_path}",
-                    file=rel_path,
-                )
+                self._issue(rel_path, Severity.ERROR, f"Command file not found: {cmd_path}")
             )
 
         # Validate description path resolves
         desc_path = data.get("description", "")
         if desc_path and not (base_path / desc_path).exists():
             issues.append(
-                ValidationIssue(
-                    skill=rel_path,
-                    check=self.name,
-                    severity=Severity.ERROR,
-                    message=f"Description file not found: {desc_path}",
-                    file=rel_path,
-                )
+                self._issue(rel_path, Severity.ERROR, f"Description file not found: {desc_path}")
             )
-
-        # Validate requires values
-        requires = data.get("requires", [])
-        if isinstance(requires, list):
-            for req in requires:
-                if req not in VALID_REQUIRES:
-                    issues.append(
-                        ValidationIssue(
-                            skill=rel_path,
-                            check=self.name,
-                            severity=Severity.WARNING,
-                            message=f"Unknown requires value: '{req}'. Expected: {', '.join(sorted(VALID_REQUIRES))}",
-                            file=rel_path,
-                        )
-                    )
-
-        # Validate inputs structure
-        inputs = data.get("inputs", [])
-        if isinstance(inputs, list):
-            for i, inp in enumerate(inputs):
-                if isinstance(inp, dict):
-                    for req_field in ["name", "type", "required", "description"]:
-                        if req_field not in inp:
-                            issues.append(
-                                ValidationIssue(
-                                    skill=rel_path,
-                                    check=self.name,
-                                    severity=Severity.ERROR,
-                                    message=f"Input [{i}] missing field: {req_field}",
-                                    file=rel_path,
-                                )
-                            )
-                    inp_type = inp.get("type", "")
-                    if inp_type and inp_type not in VALID_INPUT_TYPES:
-                        issues.append(
-                            ValidationIssue(
-                                skill=rel_path,
-                                check=self.name,
-                                severity=Severity.WARNING,
-                                message=f"Input [{i}] unknown type: '{inp_type}'",
-                                file=rel_path,
-                            )
-                        )
-
-        # Validate outputs structure
-        outputs = data.get("outputs", [])
-        if isinstance(outputs, list):
-            for i, out in enumerate(outputs):
-                if isinstance(out, dict):
-                    for req_field in ["name", "type"]:
-                        if req_field not in out:
-                            issues.append(
-                                ValidationIssue(
-                                    skill=rel_path,
-                                    check=self.name,
-                                    severity=Severity.ERROR,
-                                    message=f"Output [{i}] missing field: {req_field}",
-                                    file=rel_path,
-                                )
-                            )
-                    out_type = out.get("type", "")
-                    if out_type and out_type not in VALID_OUTPUT_TYPES:
-                        issues.append(
-                            ValidationIssue(
-                                skill=rel_path,
-                                check=self.name,
-                                severity=Severity.WARNING,
-                                message=f"Output [{i}] unknown type: '{out_type}'",
-                                file=rel_path,
-                            )
-                        )
-
         return issues
+
+    def _check_requires(self, data: dict, rel_path: str) -> list[ValidationIssue]:
+        """Check that every ``requires`` value is known.
+
+        Args:
+            data: Parsed definition.
+            rel_path: Definition path used for reporting.
+
+        Returns:
+            One warning per unknown ``requires`` value.
+        """
+        requires = data.get("requires", [])
+        if not isinstance(requires, list):
+            return []
+        return [
+            self._issue(
+                rel_path,
+                Severity.WARNING,
+                f"Unknown requires value: '{req}'. Expected: {', '.join(sorted(VALID_REQUIRES))}",
+            )
+            for req in requires
+            if req not in VALID_REQUIRES
+        ]
+
+    def _check_entries(
+        self, entries: object, spec: _EntrySpec, rel_path: str
+    ) -> list[ValidationIssue]:
+        """Check the structure of an ``inputs`` or ``outputs`` list.
+
+        Args:
+            entries: Raw value of the list; anything that is not a list is ignored.
+            spec: Schema describing the entries.
+            rel_path: Definition path used for reporting.
+
+        Returns:
+            Errors for missing fields and warnings for unknown types.
+        """
+        if not isinstance(entries, list):
+            return []
+
+        issues = []
+        for i, entry in enumerate(entries):
+            if not isinstance(entry, dict):
+                continue
+            issues.extend(
+                self._issue(
+                    rel_path,
+                    Severity.ERROR,
+                    f"{spec.label} [{i}] missing field: {req_field}",
+                )
+                for req_field in spec.required_fields
+                if req_field not in entry
+            )
+            entry_type = entry.get("type", "")
+            if entry_type and entry_type not in spec.valid_types:
+                issues.append(
+                    self._issue(
+                        rel_path,
+                        Severity.WARNING,
+                        f"{spec.label} [{i}] unknown type: '{entry_type}'",
+                    )
+                )
+        return issues
+
+
+@dataclass
+class _ManifestContext:
+    """Shared state for validating one workflow manifest.
+
+    Attributes:
+        base_path: Repository root that paths in the manifest are relative to.
+        manifest_path: Path of the manifest being validated.
+        phase_names: Names of every phase defined in the manifest.
+        all_commands: Command names seen so far, used to detect duplicates.
+    """
+
+    base_path: Path
+    manifest_path: Path
+    phase_names: set[str] = field(default_factory=set)
+    all_commands: set[str] = field(default_factory=set)
+
+
+def _build_phase_graph(phases: dict) -> dict[str, list[str]]:
+    """Build the phase dependency adjacency list.
+
+    Args:
+        phases: The manifest's ``phases`` mapping.
+
+    Returns:
+        Mapping of each well-formed phase to the phases it depends on.
+    """
+    graph = {}
+    for phase_name, phase_data in phases.items():
+        if not isinstance(phase_data, dict):
+            continue
+        deps = []
+        for dep in phase_data.get("depends_on", []):
+            if isinstance(dep, dict):
+                dep_phase = dep.get("phase", "")
+                if dep_phase:
+                    deps.append(dep_phase)
+        graph[phase_name] = deps
+    return graph
 
 
 class ManifestDagChecker:
@@ -1298,203 +1711,204 @@ class ManifestDagChecker:
     name = "manifest-dag"
 
     def check(self, base_path: Path) -> list[ValidationIssue]:
-        issues = []
+        """Validate the workflow manifest structure and phase dependency graph.
+
+        Args:
+            base_path: Repository root containing the commands directory.
+
+        Returns:
+            Issues found in the manifest.
+        """
         manifest_path = base_path / MANIFEST_FILE
 
         if not manifest_path.exists():
-            issues.append(
+            return [
                 ValidationIssue(
                     skill="__manifest__",
                     check=self.name,
                     severity=Severity.ERROR,
                     message=f"Manifest file not found: {MANIFEST_FILE}",
                 )
-            )
-            return issues
+            ]
 
-        try:
-            data = parse_yaml(manifest_path.read_text())
-            if data is None:
-                issues.append(
-                    ValidationIssue(
-                        skill="__manifest__",
-                        check=self.name,
-                        severity=Severity.ERROR,
-                        message="Manifest is empty",
-                        file=str(manifest_path),
-                    )
-                )
-                return issues
-        except Exception as e:
-            issues.append(
-                ValidationIssue(
-                    skill="__manifest__",
-                    check=self.name,
-                    severity=Severity.ERROR,
-                    message=f"YAML parse error: {e}",
-                    file=str(manifest_path),
-                )
-            )
-            return issues
+        ctx = _ManifestContext(base_path=base_path, manifest_path=manifest_path)
+
+        data, error = _attempt(_load_yaml_file, manifest_path)
+        if error is not None:
+            return [self._issue(ctx, Severity.ERROR, f"YAML parse error: {error}")]
+        if data is None:
+            return [self._issue(ctx, Severity.ERROR, "Manifest is empty")]
 
         phases = data.get("phases", {})
         if not phases:
-            issues.append(
-                ValidationIssue(
-                    skill="__manifest__",
-                    check=self.name,
-                    severity=Severity.ERROR,
-                    message="No phases defined in manifest",
-                    file=str(manifest_path),
-                )
-            )
-            return issues
+            return [self._issue(ctx, Severity.ERROR, "No phases defined in manifest")]
 
-        phase_names = set(phases.keys())
-        all_commands = set()
+        ctx.phase_names = set(phases.keys())
 
+        issues = []
         for phase_name, phase_data in phases.items():
-            if not isinstance(phase_data, dict):
-                issues.append(
-                    ValidationIssue(
-                        skill="__manifest__",
-                        check=self.name,
-                        severity=Severity.ERROR,
-                        message=f"Phase '{phase_name}' must be a mapping",
-                        file=str(manifest_path),
-                    )
-                )
-                continue
-
-            # Check description path
-            desc = phase_data.get("description", "")
-            if desc and not (base_path / desc).exists():
-                issues.append(
-                    ValidationIssue(
-                        skill="__manifest__",
-                        check=self.name,
-                        severity=Severity.ERROR,
-                        message=f"Phase '{phase_name}' description not found: {desc}",
-                        file=str(manifest_path),
-                    )
-                )
-
-            # Check dependency references
-            depends_on = phase_data.get("depends_on", [])
-            if isinstance(depends_on, list):
-                for dep in depends_on:
-                    if isinstance(dep, dict):
-                        dep_phase = dep.get("phase", "")
-                        if dep_phase and dep_phase not in phase_names:
-                            issues.append(
-                                ValidationIssue(
-                                    skill="__manifest__",
-                                    check=self.name,
-                                    severity=Severity.ERROR,
-                                    message=f"Phase '{phase_name}' depends on undefined phase: '{dep_phase}'",
-                                    file=str(manifest_path),
-                                )
-                            )
-                        strength = dep.get("strength", "")
-                        if strength and strength not in VALID_DEPENDENCY_STRENGTHS:
-                            issues.append(
-                                ValidationIssue(
-                                    skill="__manifest__",
-                                    check=self.name,
-                                    severity=Severity.WARNING,
-                                    message=f"Phase '{phase_name}' dependency strength '{strength}' not standard",
-                                    file=str(manifest_path),
-                                )
-                            )
-
-            # Check commands
-            commands = phase_data.get("commands", [])
-            if isinstance(commands, list):
-                for cmd in commands:
-                    if isinstance(cmd, dict):
-                        cmd_name = cmd.get("command", "")
-                        if cmd_name:
-                            if cmd_name in all_commands:
-                                issues.append(
-                                    ValidationIssue(
-                                        skill="__manifest__",
-                                        check=self.name,
-                                        severity=Severity.ERROR,
-                                        message=f"Duplicate command: '{cmd_name}'",
-                                        file=str(manifest_path),
-                                    )
-                                )
-                            all_commands.add(cmd_name)
-
-                        definition = cmd.get("definition", "")
-                        if definition and not (base_path / definition).exists():
-                            issues.append(
-                                ValidationIssue(
-                                    skill="__manifest__",
-                                    check=self.name,
-                                    severity=Severity.ERROR,
-                                    message=f"Command '{cmd_name}' definition not found: {definition}",
-                                    file=str(manifest_path),
-                                )
-                            )
+            issues.extend(self._check_phase(phase_name, phase_data, ctx))
 
         # Check utilities
         utilities = data.get("utilities", [])
-        if isinstance(utilities, list):
-            for util in utilities:
-                if isinstance(util, dict):
-                    cmd_name = util.get("command", "")
-                    if cmd_name:
-                        if cmd_name in all_commands:
-                            issues.append(
-                                ValidationIssue(
-                                    skill="__manifest__",
-                                    check=self.name,
-                                    severity=Severity.ERROR,
-                                    message=f"Duplicate command: '{cmd_name}'",
-                                    file=str(manifest_path),
-                                )
-                            )
-                        all_commands.add(cmd_name)
-
-                    definition = util.get("definition", "")
-                    if definition and not (base_path / definition).exists():
-                        issues.append(
-                            ValidationIssue(
-                                skill="__manifest__",
-                                check=self.name,
-                                severity=Severity.ERROR,
-                                message=f"Utility '{cmd_name}' definition not found: {definition}",
-                                file=str(manifest_path),
-                            )
-                        )
+        issues.extend(self._check_command_entries(utilities, "Utility", ctx))
 
         # DAG cycle detection
         issues.extend(self._detect_cycles(phases, manifest_path))
 
         # Cross-check: manifest commands match their definition files
-        issues.extend(
-            self._check_definition_consistency(phases, utilities, base_path, manifest_path)
-        )
+        issues.extend(self._check_definition_consistency(phases, utilities, ctx))
 
         return issues
 
-    def _detect_cycles(self, phases: dict, manifest_path: Path) -> list[ValidationIssue]:
-        """Detect cycles in the phase dependency graph using DFS."""
+    def _issue(self, ctx: _ManifestContext, severity: Severity, message: str) -> ValidationIssue:
+        """Build an issue attributed to the manifest file.
+
+        Args:
+            ctx: Manifest validation context.
+            severity: Severity of the issue.
+            message: Human-readable description of the problem.
+
+        Returns:
+            The issue, scoped to the manifest.
+        """
+        return ValidationIssue(
+            skill="__manifest__",
+            check=self.name,
+            severity=severity,
+            message=message,
+            file=str(ctx.manifest_path),
+        )
+
+    def _check_phase(
+        self, phase_name: str, phase_data: object, ctx: _ManifestContext
+    ) -> list[ValidationIssue]:
+        """Validate a single phase entry of the manifest.
+
+        Args:
+            phase_name: Name of the phase.
+            phase_data: Raw value of the phase entry.
+            ctx: Manifest validation context.
+
+        Returns:
+            Issues found in the phase's description, dependencies and commands.
+        """
+        if not isinstance(phase_data, dict):
+            return [self._issue(ctx, Severity.ERROR, f"Phase '{phase_name}' must be a mapping")]
+
         issues = []
 
-        # Build adjacency list
-        graph = {}
-        for phase_name, phase_data in phases.items():
-            if not isinstance(phase_data, dict):
+        # Check description path
+        desc = phase_data.get("description", "")
+        if desc and not (ctx.base_path / desc).exists():
+            issues.append(
+                self._issue(
+                    ctx, Severity.ERROR, f"Phase '{phase_name}' description not found: {desc}"
+                )
+            )
+
+        # Check dependency references
+        issues.extend(self._check_dependencies(phase_name, phase_data.get("depends_on", []), ctx))
+
+        # Check commands
+        issues.extend(self._check_command_entries(phase_data.get("commands", []), "Command", ctx))
+
+        return issues
+
+    def _check_dependencies(
+        self, phase_name: str, depends_on: object, ctx: _ManifestContext
+    ) -> list[ValidationIssue]:
+        """Validate the ``depends_on`` entries of a phase.
+
+        Args:
+            phase_name: Name of the phase that declares the dependencies.
+            depends_on: Raw ``depends_on`` value; anything that is not a list is ignored.
+            ctx: Manifest validation context.
+
+        Returns:
+            Errors for undefined phases and warnings for non-standard strengths.
+        """
+        if not isinstance(depends_on, list):
+            return []
+
+        issues = []
+        for dep in depends_on:
+            if not isinstance(dep, dict):
                 continue
-            deps = []
-            for dep in phase_data.get("depends_on", []):
-                if isinstance(dep, dict):
-                    dep_phase = dep.get("phase", "")
-                    if dep_phase:
-                        deps.append(dep_phase)
-            graph[phase_name] = deps
+            dep_phase = dep.get("phase", "")
+            if dep_phase and dep_phase not in ctx.phase_names:
+                issues.append(
+                    self._issue(
+                        ctx,
+                        Severity.ERROR,
+                        f"Phase '{phase_name}' depends on undefined phase: '{dep_phase}'",
+                    )
+                )
+            strength = dep.get("strength", "")
+            if strength and strength not in VALID_DEPENDENCY_STRENGTHS:
+                issues.append(
+                    self._issue(
+                        ctx,
+                        Severity.WARNING,
+                        f"Phase '{phase_name}' dependency strength '{strength}' not standard",
+                    )
+                )
+        return issues
+
+    def _check_command_entries(
+        self, entries: object, label: str, ctx: _ManifestContext
+    ) -> list[ValidationIssue]:
+        """Validate a list of command entries (phase commands or utilities).
+
+        Records every command name in ``ctx.all_commands``.
+
+        Args:
+            entries: Raw list value; anything that is not a list is ignored.
+            label: Label used in messages, ``Command`` or ``Utility``.
+            ctx: Manifest validation context.
+
+        Returns:
+            Errors for duplicate command names and missing definition files.
+        """
+        if not isinstance(entries, list):
+            return []
+
+        issues = []
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            cmd_name = entry.get("command", "")
+            if cmd_name:
+                if cmd_name in ctx.all_commands:
+                    issues.append(
+                        self._issue(ctx, Severity.ERROR, f"Duplicate command: '{cmd_name}'")
+                    )
+                ctx.all_commands.add(cmd_name)
+
+            definition = entry.get("definition", "")
+            if definition and not (ctx.base_path / definition).exists():
+                issues.append(
+                    self._issue(
+                        ctx,
+                        Severity.ERROR,
+                        f"{label} '{cmd_name}' definition not found: {definition}",
+                    )
+                )
+        return issues
+
+    def _detect_cycles(self, phases: dict, manifest_path: Path) -> list[ValidationIssue]:
+        """Detect cycles in the phase dependency graph using DFS.
+
+        Args:
+            phases: The manifest's ``phases`` mapping.
+            manifest_path: Path of the manifest, used for reporting.
+
+        Returns:
+            One error per cycle discovered.
+        """
+        issues = []
+
+        graph = _build_phase_graph(phases)
 
         color = dict.fromkeys(graph, DFSColor.WHITE)
         path: list[str] = []
@@ -1531,50 +1945,75 @@ class ManifestDagChecker:
         return issues
 
     def _check_definition_consistency(
-        self,
-        phases: dict,
-        utilities: list,
-        base_path: Path,
-        manifest_path: Path,
+        self, phases: dict, utilities: object, ctx: _ManifestContext
     ) -> list[ValidationIssue]:
-        """Verify manifest command names match the command field in their YAML definitions."""
-        issues = []
+        """Verify manifest command names match the command field in their YAML definitions.
 
-        def check_cmd(cmd_name: str, definition_path: str):
-            full_path = base_path / definition_path
-            if not full_path.exists():
-                return  # Missing file already reported
-            try:
-                data = parse_yaml(full_path.read_text())
-                if data and data.get("command", "") != cmd_name:
-                    issues.append(
-                        ValidationIssue(
-                            skill="__manifest__",
-                            check=self.name,
-                            severity=Severity.ERROR,
-                            message=(
-                                f"Manifest command '{cmd_name}' doesn't match "
-                                f"definition command '{data.get('command', '')}' in {definition_path}"
-                            ),
-                            file=str(manifest_path),
-                        )
-                    )
-            except Exception:
-                pass  # Parse errors reported elsewhere
+        Args:
+            phases: The manifest's ``phases`` mapping.
+            utilities: Raw ``utilities`` value; anything that is not a list is ignored.
+            ctx: Manifest validation context.
+
+        Returns:
+            One error per manifest command whose definition names another command.
+        """
+        issues = []
 
         for phase_data in phases.values():
             if not isinstance(phase_data, dict):
                 continue
             for cmd in phase_data.get("commands", []):
                 if isinstance(cmd, dict):
-                    check_cmd(cmd.get("command", ""), cmd.get("definition", ""))
+                    issues.extend(self._check_command_matches(cmd, ctx))
 
         if isinstance(utilities, list):
             for util in utilities:
                 if isinstance(util, dict):
-                    check_cmd(util.get("command", ""), util.get("definition", ""))
+                    issues.extend(self._check_command_matches(util, ctx))
 
         return issues
+
+    def _check_command_matches(self, entry: dict, ctx: _ManifestContext) -> list[ValidationIssue]:
+        """Compare one manifest entry's command name with its definition file.
+
+        Args:
+            entry: Command or utility entry from the manifest.
+            ctx: Manifest validation context.
+
+        Returns:
+            A single-item list on mismatch; empty when the names match, the definition
+            is missing (already reported) or it cannot be parsed (reported elsewhere).
+        """
+        cmd_name = entry.get("command", "")
+        definition_path = entry.get("definition", "")
+        if not (ctx.base_path / definition_path).exists():
+            return []  # Missing file already reported
+        # Parse errors reported elsewhere
+        issue, _ = _attempt(self._command_mismatch, cmd_name, definition_path, ctx)
+        return [] if issue is None else [issue]
+
+    def _command_mismatch(
+        self, cmd_name: str, definition_path: str, ctx: _ManifestContext
+    ) -> ValidationIssue | None:
+        """Load a definition file and report a command name mismatch.
+
+        Args:
+            cmd_name: Command name given in the manifest.
+            definition_path: Definition path relative to the base path.
+            ctx: Manifest validation context.
+
+        Returns:
+            An error when the definition names a different command, otherwise None.
+        """
+        data = _load_yaml_file(ctx.base_path / definition_path)
+        if data and data.get("command", "") != cmd_name:
+            return self._issue(
+                ctx,
+                Severity.ERROR,
+                f"Manifest command '{cmd_name}' doesn't match "
+                f"definition command '{data.get('command', '')}' in {definition_path}",
+            )
+        return None
 
 
 class CommandFrontmatterChecker:
@@ -1589,6 +2028,14 @@ class CommandFrontmatterChecker:
     name = "command-frontmatter"
 
     def check(self, base_path: Path) -> list[ValidationIssue]:
+        """Strict-parse the YAML frontmatter of every command Markdown file.
+
+        Args:
+            base_path: Repository root containing the commands directory.
+
+        Returns:
+            Issues found by this check.
+        """
         issues: list[ValidationIssue] = []
         commands_dir = base_path / COMMANDS_DIR_WORKFLOW
 
@@ -1601,7 +2048,9 @@ class CommandFrontmatterChecker:
                     skill="__command-frontmatter__",
                     check=self.name,
                     severity=Severity.WARNING,
-                    message="PyYAML not installed; skipping strict frontmatter parse of command files",
+                    message=(
+                        "PyYAML not installed; skipping strict frontmatter parse of command files"
+                    ),
                 )
             )
             return issues
@@ -1629,7 +2078,7 @@ class CommandFrontmatterChecker:
                 continue  # No frontmatter; slash commands without it are valid
 
             parts = content.split("---", 2)
-            if len(parts) < 3:
+            if len(parts) < FRONTMATTER_PARTS:
                 issues.append(
                     ValidationIssue(
                         skill=rel_path,
@@ -1658,12 +2107,32 @@ class CommandFrontmatterChecker:
         return issues
 
 
+def _collect_referenced_path(yaml_file: Path, referenced_paths: set[str]) -> None:
+    """Record the ``path`` named by a per-command YAML definition, if any.
+
+    Args:
+        yaml_file: Definition file to load.
+        referenced_paths: Set that the definition's ``path`` value is added to.
+    """
+    data = _load_yaml_file(yaml_file)
+    if data and "path" in data:
+        referenced_paths.add(data["path"])
+
+
 class WorkflowOrphanChecker:
     """Detects command .md files not referenced by any YAML definition."""
 
     name = "workflow-orphans"
 
     def check(self, base_path: Path) -> list[ValidationIssue]:
+        """Find command Markdown files that no YAML definition references.
+
+        Args:
+            base_path: Repository root containing the commands directory.
+
+        Returns:
+            Issues found by this check.
+        """
         issues = []
         commands_dir = base_path / COMMANDS_DIR_WORKFLOW
 
@@ -1675,12 +2144,8 @@ class WorkflowOrphanChecker:
         for yaml_file in commands_dir.rglob("*.yaml"):
             if yaml_file.name == "workflow-manifest.yaml":
                 continue
-            try:
-                data = parse_yaml(yaml_file.read_text())
-                if data and "path" in data:
-                    referenced_paths.add(data["path"])
-            except Exception:
-                pass  # Parse errors reported by WorkflowDefinitionChecker
+            # Parse errors reported by WorkflowDefinitionChecker
+            _attempt(_collect_referenced_path, yaml_file, referenced_paths)
 
         # Collect command .md files (exclude references/, skip COMMAND.md pattern)
         for md_file in sorted(commands_dir.rglob("*.md")):
@@ -1712,7 +2177,16 @@ class WorkflowOrphanChecker:
 class CountConsistencyChecker:
     """Validates count consistency across documentation files."""
 
-    def check(self, skills_dir: Path) -> list[ValidationIssue]:
+    @staticmethod
+    def check(skills_dir: Path) -> list[ValidationIssue]:
+        """Compare counts quoted in documentation against the actual counts.
+
+        Args:
+            skills_dir: Directory containing one sub-directory per skill.
+
+        Returns:
+            Issues found by this check.
+        """
         issues = []
         base_path = skills_dir.parent
 
@@ -1748,7 +2222,10 @@ class CountConsistencyChecker:
                                 skill="__counts__",
                                 check="count-consistency",
                                 severity=Severity.WARNING,
-                                message=f"Skill count mismatch: file says {found_count}, actual is {skill_count}",
+                                message=(
+                                    f"Skill count mismatch: file says {found_count}, "
+                                    f"actual is {skill_count}"
+                                ),
                                 file=str(full_path),
                             )
                         )
@@ -1769,7 +2246,10 @@ class CountConsistencyChecker:
                                 skill="__counts__",
                                 check="count-consistency",
                                 severity=Severity.WARNING,
-                                message=f"Reference count mismatch: file says {found_count}, actual is {ref_count}",
+                                message=(
+                                    f"Reference count mismatch: file says {found_count}, "
+                                    f"actual is {ref_count}"
+                                ),
                                 file=str(full_path),
                             )
                         )
@@ -1789,14 +2269,30 @@ class CrossRefChecker:
     name = "crossrefs"
 
     def check(self, skills_dir: Path) -> list[ValidationIssue]:
+        """Validate related-skills references across all skills.
+
+        Args:
+            skills_dir: Directory containing one sub-directory per skill.
+
+        Returns:
+            Issues found by this check.
+        """
         issues = []
         graph = self._build_graph(skills_dir)
         issues.extend(self._check_bidirectional(graph))
-        issues.extend(self._check_orphans(graph, skills_dir))
+        issues.extend(self._check_orphans(graph))
         return issues
 
-    def _build_graph(self, skills_dir: Path) -> dict[str, set[str]]:
-        """Parse all skills' metadata.related-skills into a graph."""
+    @staticmethod
+    def _build_graph(skills_dir: Path) -> dict[str, set[str]]:
+        """Parse all skills' metadata.related-skills into a graph.
+
+        Args:
+            skills_dir: Directory containing one sub-directory per skill.
+
+        Returns:
+            Mapping of each skill name to the set of skills it references.
+        """
         graph: dict[str, set[str]] = {}
 
         for skill_path in sorted(skills_dir.iterdir()):
@@ -1825,7 +2321,14 @@ class CrossRefChecker:
         return graph
 
     def _check_bidirectional(self, graph: dict[str, set[str]]) -> list[ValidationIssue]:
-        """Warn when A references B but B does not reference A."""
+        """Warn when A references B but B does not reference A.
+
+        Args:
+            graph: Mapping of each skill name to the set of skills it references.
+
+        Returns:
+            One warning per one-directional pair.
+        """
         issues = []
         reported: set[tuple[str, str]] = set()
 
@@ -1843,14 +2346,24 @@ class CrossRefChecker:
                             skill="__crossrefs__",
                             check=self.name,
                             severity=Severity.WARNING,
-                            message=f"'{skill}' references '{ref}' but '{ref}' does not reference '{skill}'",
+                            message=(
+                                f"'{skill}' references '{ref}' "
+                                f"but '{ref}' does not reference '{skill}'"
+                            ),
                         )
                     )
 
         return issues
 
-    def _check_orphans(self, graph: dict[str, set[str]], skills_dir: Path) -> list[ValidationIssue]:
-        """Warn about skills with no incoming or outgoing references."""
+    def _check_orphans(self, graph: dict[str, set[str]]) -> list[ValidationIssue]:
+        """Warn about skills with no incoming or outgoing references.
+
+        Args:
+            graph: Mapping of each skill name to the set of skills it references.
+
+        Returns:
+            One warning per orphan skill.
+        """
         issues = []
 
         # Collect all skills that are referenced by at least one other skill
@@ -1865,7 +2378,10 @@ class CrossRefChecker:
                         skill="__crossrefs__",
                         check=self.name,
                         severity=Severity.WARNING,
-                        message=f"Orphan skill: '{skill}' has no related-skills and is not referenced by any other skill",
+                        message=(
+                            f"Orphan skill: '{skill}' has no related-skills "
+                            "and is not referenced by any other skill"
+                        ),
                     )
                 )
 
@@ -1880,7 +2396,12 @@ class CrossRefChecker:
 class WorkflowValidator:
     """Orchestrates workflow definition and manifest validation."""
 
-    def __init__(self, base_path: Path):
+    def __init__(self, base_path: Path) -> None:
+        """Initialise the validator.
+
+        Args:
+            base_path: Repository root containing the commands directory.
+        """
         self.base_path = base_path
         self.checkers = [
             WorkflowDefinitionChecker(),
@@ -1890,6 +2411,11 @@ class WorkflowValidator:
         ]
 
     def validate(self) -> list[ValidationIssue]:
+        """Run every workflow checker.
+
+        Returns:
+            All workflow issues, in checker order.
+        """
         issues = []
         for checker in self.checkers:
             issues.extend(checker.check(self.base_path))
@@ -1904,20 +2430,29 @@ class WorkflowValidator:
 class TableFormatter:
     """Human-readable table output."""
 
-    def format(self, report: ValidationReport) -> str:
+    @staticmethod
+    def format(report: ValidationReport) -> str:
+        """Render the report as a human-readable table.
+
+        Args:
+            report: Report to render.
+
+        Returns:
+            The rendered report text.
+        """
         lines = []
 
         # Header
-        lines.append("=" * 80)
+        lines.append("=" * TABLE_WIDTH)
         lines.append("SKILL VALIDATION REPORT")
-        lines.append("=" * 80)
+        lines.append("=" * TABLE_WIDTH)
         lines.append("")
 
         # Skill issues
         skills_with_issues = [r for r in report.results if r.issues]
         if skills_with_issues:
             lines.append("SKILL ISSUES:")
-            lines.append("-" * 80)
+            lines.append("-" * TABLE_WIDTH)
             for result in skills_with_issues:
                 lines.append(f"\n  {result.skill}:")
                 for issue in result.issues:
@@ -1929,7 +2464,7 @@ class TableFormatter:
         if report.workflow_issues:
             lines.append("")
             lines.append("WORKFLOW ISSUES:")
-            lines.append("-" * 80)
+            lines.append("-" * TABLE_WIDTH)
             for issue in report.workflow_issues:
                 icon = "ERROR" if issue.severity == Severity.ERROR else "WARN "
                 file_info = f" ({issue.file})" if issue.file else ""
@@ -1940,7 +2475,7 @@ class TableFormatter:
         if report.crossref_issues:
             lines.append("")
             lines.append("CROSS-REFERENCE ISSUES:")
-            lines.append("-" * 80)
+            lines.append("-" * TABLE_WIDTH)
             for issue in report.crossref_issues:
                 icon = "ERROR" if issue.severity == Severity.ERROR else "WARN "
                 lines.append(f"  [{icon}] {issue.message}")
@@ -1949,7 +2484,7 @@ class TableFormatter:
         if report.count_issues:
             lines.append("")
             lines.append("COUNT CONSISTENCY ISSUES:")
-            lines.append("-" * 80)
+            lines.append("-" * TABLE_WIDTH)
             for issue in report.count_issues:
                 icon = "ERROR" if issue.severity == Severity.ERROR else "WARN "
                 file_info = f" ({issue.file})" if issue.file else ""
@@ -1957,9 +2492,9 @@ class TableFormatter:
 
         # Summary
         lines.append("")
-        lines.append("=" * 80)
+        lines.append("=" * TABLE_WIDTH)
         lines.append("SUMMARY")
-        lines.append("=" * 80)
+        lines.append("=" * TABLE_WIDTH)
         lines.append(f"  Skills validated: {len(report.results)}")
         lines.append(f"  Total errors:     {report.total_errors}")
         lines.append(f"  Total warnings:   {report.total_warnings}")
@@ -1979,7 +2514,16 @@ class TableFormatter:
 class JsonFormatter:
     """Machine-readable JSON output."""
 
-    def format(self, report: ValidationReport) -> str:
+    @staticmethod
+    def format(report: ValidationReport) -> str:
+        """Render the report as indented JSON.
+
+        Args:
+            report: Report to render.
+
+        Returns:
+            The JSON document.
+        """
         return json.dumps(report.to_dict(), indent=2)
 
 
@@ -1996,7 +2540,14 @@ class SkillValidator:
         skills_dir: str = SKILLS_DIR,
         check_category: str | None = None,
         skill_filter: str | None = None,
-    ):
+    ) -> None:
+        """Initialise the validator and select the checkers to run.
+
+        Args:
+            skills_dir: Directory containing one sub-directory per skill.
+            check_category: If given, run only checkers in this category.
+            skill_filter: If given, validate only the skill with this name.
+        """
         self.skills_dir = Path(skills_dir)
         self.check_category = check_category
         self.skill_filter = skill_filter
@@ -2029,7 +2580,14 @@ class SkillValidator:
         self.count_checker = CountConsistencyChecker()
 
     def validate(self) -> ValidationReport:
-        """Run all validations and return report."""
+        """Run all validations and return report.
+
+        Exits the process with status 1 when the skills directory or the requested
+        skill does not exist.
+
+        Returns:
+            The report with per-skill results and, when applicable, count issues.
+        """
         report = ValidationReport()
 
         # Find all skill directories
@@ -2068,7 +2626,11 @@ class SkillValidator:
 # =============================================================================
 
 
-def main():
+def main() -> None:
+    """Parse command-line arguments, run the validations and exit.
+
+    Exits with status 1 when errors were found, otherwise 0.
+    """
     parser = argparse.ArgumentParser(
         description="Validate skill structure and consistency for Claude Skills repository.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -2118,7 +2680,7 @@ Check categories:
     report = ValidationReport()
 
     # Run skill validation (unless --check workflows or --check crossrefs)
-    if args.check not in ("workflows", "crossrefs"):
+    if args.check not in {"workflows", "crossrefs"}:
         validator = SkillValidator(
             skills_dir=args.skills_dir,
             check_category=args.check,

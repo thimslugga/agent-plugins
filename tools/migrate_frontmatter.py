@@ -12,10 +12,16 @@ Usage:
     python scripts/migrate-frontmatter.py --related-skills --dry-run  # Preview related-skills
 """
 
+from __future__ import annotations
+
 import argparse
 from pathlib import Path
 import re
 import sys
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # Try to import PyYAML, fall back to simple parser if not available
 try:
@@ -26,6 +32,9 @@ except ImportError:
     HAS_PYYAML = False
 
 SKILLS_DIR = Path("skills")
+
+# A document with frontmatter splits on "---" into: leading text, YAML, body.
+FRONTMATTER_PARTS = 3
 
 # Skill-to-domain mapping derived from SKILLS_GUIDE.md
 SKILL_DOMAIN_MAP = {
@@ -109,6 +118,47 @@ SKILL_DOMAIN_MAP = {
 }
 
 
+def _parse_simple_yaml(yaml_str: str) -> dict:
+    """Parse basic key-value and list structures without PyYAML.
+
+    Args:
+        yaml_str: The raw YAML text between the frontmatter delimiters.
+
+    Returns:
+        Mapping of top-level keys to string values or lists of strings.
+    """
+    frontmatter = {}
+    current_key = None
+    current_list = None
+
+    for line in yaml_str.strip().split("\n"):
+        if not line.strip():
+            continue
+        if line.startswith("  - ") or line.startswith("    - "):
+            if current_key and current_list is not None:
+                item = line.strip().lstrip("- ").strip()
+                current_list.append(item)
+            continue
+        if ":" in line and not line.startswith(" "):
+            if current_key and current_list is not None:
+                frontmatter[current_key] = current_list
+            key, _, value = line.partition(":")
+            key = key.strip()
+            value = value.strip()
+            if not value:
+                current_key = key
+                current_list = []
+            else:
+                frontmatter[key] = value
+                current_key = None
+                current_list = None
+
+    if current_key and current_list is not None:
+        frontmatter[current_key] = current_list
+
+    return frontmatter
+
+
 def parse_frontmatter(content: str) -> tuple[dict | None, str]:
     """Parse YAML frontmatter and return (frontmatter_dict, body).
 
@@ -118,44 +168,13 @@ def parse_frontmatter(content: str) -> tuple[dict | None, str]:
         return None, content
 
     parts = content.split("---", 2)
-    if len(parts) < 3:
+    if len(parts) < FRONTMATTER_PARTS:
         return None, content
 
     yaml_str = parts[1]
     body = parts[2]
 
-    if HAS_PYYAML:
-        frontmatter = yaml.safe_load(yaml_str) or {}
-    else:
-        # Simple parser for basic key-value and list structures
-        frontmatter = {}
-        current_key = None
-        current_list = None
-
-        for line in yaml_str.strip().split("\n"):
-            if not line.strip():
-                continue
-            if line.startswith("  - ") or line.startswith("    - "):
-                if current_key and current_list is not None:
-                    item = line.strip().lstrip("- ").strip()
-                    current_list.append(item)
-                continue
-            if ":" in line and not line.startswith(" "):
-                if current_key and current_list is not None:
-                    frontmatter[current_key] = current_list
-                key, _, value = line.partition(":")
-                key = key.strip()
-                value = value.strip()
-                if not value:
-                    current_key = key
-                    current_list = []
-                else:
-                    frontmatter[key] = value
-                    current_key = None
-                    current_list = None
-
-        if current_key and current_list is not None:
-            frontmatter[current_key] = current_list
+    frontmatter = (yaml.safe_load(yaml_str) or {}) if HAS_PYYAML else _parse_simple_yaml(yaml_str)
 
     return frontmatter, body
 
@@ -177,7 +196,7 @@ def build_new_frontmatter(fm: dict, skill_name: str) -> str:
     else:
         lines.append(f"description: {desc}")
 
-    # license (new)
+    # New field: license
     lines.append("license: MIT")
 
     # allowed-tools (spec field, kept top-level if present)
@@ -187,10 +206,10 @@ def build_new_frontmatter(fm: dict, skill_name: str) -> str:
     # metadata block
     lines.append("metadata:")
 
-    # metadata.author (new)
+    # New metadata field: author
     lines.append("  author: https://github.com/Jeffallan")
 
-    # metadata.version (new)
+    # New metadata field: version
     lines.append('  version: "1.0.0"')
 
     # metadata.domain (new, from map)
@@ -256,7 +275,7 @@ def add_related_skills_to_frontmatter(content: str, related_skills: str) -> str:
     field if output-format is not present).
     """
     parts = content.split("---", 2)
-    if len(parts) < 3:
+    if len(parts) < FRONTMATTER_PARTS:
         return content
 
     fm_str = parts[1]
@@ -371,7 +390,8 @@ def migrate_skill(skill_dir: Path, dry_run: bool = False) -> tuple[bool, str]:
     return True, f"{skill_name}: Migrated"
 
 
-def main():
+def _parse_args() -> argparse.Namespace:
+    """Parse the command-line arguments."""
     parser = argparse.ArgumentParser(
         description="Migrate skill frontmatter to Agent Skills spec-compliant structure.",
     )
@@ -389,7 +409,67 @@ def main():
         action="store_true",
         help="Add related-skills metadata extracted from ## Related Skills body section",
     )
-    args = parser.parse_args()
+    return parser.parse_args()
+
+
+def _run_migration(
+    skill_dirs: list[Path],
+    migrate: Callable[[Path], tuple[bool, str]],
+) -> tuple[int, int, int]:
+    """Apply a migration to each skill directory, reporting failures on stderr.
+
+    Args:
+        skill_dirs: The skill directories to process, in order.
+        migrate: Migration for one skill directory, returning (success, message).
+
+    Returns:
+        Tuple of (success_count, skip_count, fail_count).
+    """
+    success_count = 0
+    skip_count = 0
+    fail_count = 0
+
+    for skill_dir in skill_dirs:
+        ok, msg = migrate(skill_dir)
+        if ok:
+            if "skipped" in msg:
+                skip_count += 1
+            else:
+                success_count += 1
+        else:
+            fail_count += 1
+            print(f"  FAIL: {msg}", file=sys.stderr)
+
+    return success_count, skip_count, fail_count
+
+
+def _print_summary(
+    heading: str,
+    success_label: str,
+    *,
+    counts: tuple[int, int, int],
+    total: int,
+) -> None:
+    """Print the summary block for a migration pass.
+
+    Args:
+        heading: Heading line for the summary.
+        success_label: Label for the success count, padded to align with the others.
+        counts: Tuple of (success_count, skip_count, fail_count).
+        total: Number of skill directories processed.
+    """
+    success_count, skip_count, fail_count = counts
+    print()
+    print(heading)
+    print(f"  {success_label} {success_count}")
+    print(f"  Skipped:  {skip_count}")
+    print(f"  Failed:   {fail_count}")
+    print(f"  Total:    {total}")
+
+
+def main() -> None:
+    """Run the frontmatter migration selected on the command line."""
+    args = _parse_args()
 
     if not SKILLS_DIR.exists():
         print(f"Error: Skills directory not found: {SKILLS_DIR}")
@@ -413,71 +493,47 @@ def main():
 
     # Related-skills migration pass
     if args.related_skills:
-        success_count = 0
-        skip_count = 0
-        fail_count = 0
-
-        for skill_dir in skill_dirs:
-            ok, msg = migrate_related_skills(
+        counts = _run_migration(
+            skill_dirs,
+            lambda skill_dir: migrate_related_skills(
                 skill_dir,
                 all_skill_dirs,
                 dry_run=args.dry_run,
-            )
-            if ok:
-                if "skipped" in msg:
-                    skip_count += 1
-                else:
-                    success_count += 1
-            else:
-                fail_count += 1
-                print(f"  FAIL: {msg}", file=sys.stderr)
+            ),
+        )
+        _print_summary(
+            f"Related-skills migration {'preview' if args.dry_run else 'complete'}:",
+            "Updated: ",
+            counts=counts,
+            total=len(skill_dirs),
+        )
 
-        print()
-        print(f"Related-skills migration {'preview' if args.dry_run else 'complete'}:")
-        print(f"  Updated:  {success_count}")
-        print(f"  Skipped:  {skip_count}")
-        print(f"  Failed:   {fail_count}")
-        print(f"  Total:    {len(skill_dirs)}")
-
-        if fail_count > 0:
+        if counts[2] > 0:
             sys.exit(1)
         return
 
     # Check domain map coverage
-    unmapped = []
-    for d in skill_dirs:
-        if d.name not in SKILL_DOMAIN_MAP:
-            unmapped.append(d.name)
+    unmapped = [d.name for d in skill_dirs if d.name not in SKILL_DOMAIN_MAP]
     if unmapped:
         print(f"Warning: Skills without domain mapping: {', '.join(unmapped)}")
         print("These will get domain 'unknown'.")
         print()
 
     # Migrate
-    success_count = 0
-    skip_count = 0
-    fail_count = 0
-
-    for skill_dir in skill_dirs:
-        ok, msg = migrate_skill(skill_dir, dry_run=args.dry_run)
-        if ok:
-            if "skipped" in msg:
-                skip_count += 1
-            else:
-                success_count += 1
-        else:
-            fail_count += 1
-            print(f"  FAIL: {msg}", file=sys.stderr)
+    counts = _run_migration(
+        skill_dirs,
+        lambda skill_dir: migrate_skill(skill_dir, dry_run=args.dry_run),
+    )
 
     # Summary
-    print()
-    print(f"Migration {'preview' if args.dry_run else 'complete'}:")
-    print(f"  Migrated: {success_count}")
-    print(f"  Skipped:  {skip_count}")
-    print(f"  Failed:   {fail_count}")
-    print(f"  Total:    {len(skill_dirs)}")
+    _print_summary(
+        f"Migration {'preview' if args.dry_run else 'complete'}:",
+        "Migrated:",
+        counts=counts,
+        total=len(skill_dirs),
+    )
 
-    if fail_count > 0:
+    if counts[2] > 0:
         sys.exit(1)
 
 

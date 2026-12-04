@@ -1,10 +1,10 @@
 """Reference library for Agent Skills."""
 
-from .errors import ParseError, SkillError, ValidationError
-from .models import SkillProperties
-from .parser import find_skill_md, read_properties
-from .prompt import to_prompt
-from .validator import validate
+from skills_ref.errors import ParseError, SkillError, ValidationError
+from skills_ref.models import SkillProperties
+from skills_ref.parser import find_skill_md, read_properties
+from skills_ref.prompt import to_prompt
+from skills_ref.validator import validate
 
 __all__ = [
     "ParseError",

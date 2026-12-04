@@ -1,11 +1,10 @@
 """Skill validation logic."""
 
 from pathlib import Path
-from typing import Optional
 import unicodedata
 
-from .errors import ParseError
-from .parser import find_skill_md, parse_frontmatter
+from skills_ref.errors import ParseError
+from skills_ref.parser import find_skill_md, parse_frontmatter
 
 MAX_SKILL_NAME_LENGTH = 64
 MAX_DESCRIPTION_LENGTH = 1024
@@ -22,7 +21,7 @@ ALLOWED_FIELDS = {
 }
 
 
-def _validate_name(name: str, skill_dir: Path) -> list[str]:
+def _validate_name(name: str, skill_dir: Path | None) -> list[str]:
     """Validate skill name format and directory match.
 
     Skill names support i18n characters (Unicode letters) plus hyphens.

@@ -20,6 +20,13 @@ class ValidationError(SkillError):
         errors: List of validation error messages (may contain just one)
     """
 
-    def __init__(self, message: str, errors: list[str] | None = None):
+    def __init__(self, message: str, errors: list[str] | None = None) -> None:
+        """Initialise the error.
+
+        Args:
+            message: Summary message for the exception.
+            errors: Individual validation error messages. Defaults to a
+                single-item list containing ``message``.
+        """
         super().__init__(message)
         self.errors = errors if errors is not None else [message]

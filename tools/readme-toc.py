@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 
-"""Utility script to verify (and optionally fix) the Table of Contents in a
-Markdown file. By default, it checks that the ToC between `<!-- Begin ToC -->`
+"""Verify (and optionally fix) the Table of Contents in a Markdown file.
+
+By default, it checks that the ToC between `<!-- Begin ToC -->`
 and `<!-- End ToC -->` matches the headings in the file. With --fix, it
 rewrites the file to update the ToC.
 """
@@ -11,7 +12,6 @@ import difflib
 from pathlib import Path
 import re
 import sys
-from typing import List
 
 # Markers for the Table of Contents section
 BEGIN_TOC: str = "<!-- Begin ToC -->"
@@ -19,6 +19,11 @@ END_TOC: str = "<!-- End ToC -->"
 
 
 def main() -> int:
+    """Parse the command line and check or fix the ToC.
+
+    Returns:
+        Process exit code: 0 if the ToC is up to date or was fixed, 1 otherwise.
+    """
     parser = argparse.ArgumentParser(
         description="Check and optionally fix the README.md Table of Contents."
     )
@@ -62,6 +67,16 @@ def generate_toc_lines(content: str) -> list[str]:
 
 
 def check_or_fix(readme_path: Path, fix: bool) -> int:
+    """Compare the ToC in a file with its headings and optionally rewrite it.
+
+    Args:
+        readme_path: Markdown file to process.
+        fix: Rewrite the file with the generated ToC instead of reporting a diff.
+
+    Returns:
+        Process exit code: 0 if the ToC is up to date, missing or fixed; 1 if the
+        file does not exist or the ToC is out of date.
+    """
     if not readme_path.is_file():
         print(f"Error: file not found: {readme_path}", file=sys.stderr)
         return 1
@@ -101,7 +116,7 @@ def check_or_fix(readme_path: Path, fix: bool) -> int:
     # rebuild file with updated ToC
     prefix = lines[: begin_idx + 1]
     suffix = lines[end_idx + 1 :]
-    new_lines = prefix + [""] + expected + [""] + suffix
+    new_lines = [*prefix, "", *expected, "", *suffix]
     readme_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
     print(f"Updated ToC in {readme_path}.")
     return 0

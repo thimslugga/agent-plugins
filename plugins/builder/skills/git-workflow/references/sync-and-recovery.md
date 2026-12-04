@@ -32,29 +32,29 @@ git status
 
 Before opening a PR, collapse a messy local history into reviewable commits.
 
-Interactive rebase (precise control):
+Soft reset (the agent default, since it needs no editor):
 
 ```bash
-git rebase -i HEAD~n
-```
-
-Change `pick` to `squash` (or `s`) for commits to fold into the previous one,
-or `fixup` (or `f`) to fold without keeping the message. Save, edit the
-combined message, save again.
-
-Soft reset (fast, when you want one commit):
-
-```bash
-git reset --soft HEAD~n
+git reset --soft HEAD~n          # or: $(git merge-base HEAD origin/main)
 git commit -m "feat: single coherent change"
 ```
 
 `--soft` keeps the working tree and the index intact; you just re-commit.
 
+Fixup commits, squashed without an editor:
+
+```bash
+git commit --fixup <sha>
+GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash origin/main
+```
+
+Interactive rebase (`git rebase -i HEAD~n`, change `pick` to `squash` or
+`fixup`) is for a human at a terminal. Agents cannot drive the editor.
+
 ## Stash
 
 ```bash
-git stash push -m "work in progress: oauth"   # stash with a label
+git stash push -u -m "work in progress: oauth" # label it; -u includes untracked files
 git stash list
 git stash show -p stash@{0}                   # inspect before restoring
 git stash pop                                 # restore and drop
@@ -73,16 +73,29 @@ Prefer named stashes; an unlabeled stack is a mystery a week later.
 3. Undo the last commit, keep the changes unstaged: `git reset --mixed HEAD~1`
    (this is `git reset HEAD~1`, the `undo` alias).
 4. Undo the last commit and discard the changes: `git reset --hard HEAD~1`
-   (the `nuke` alias). Destructive; nothing pushed can be recovered this way
-   except via reflog.
+   (the `nuke` alias). Destructive. The commit stays recoverable through the
+   reflog, but uncommitted working-tree changes are gone for good. Confirm
+   with the user first.
 5. Undo a specific file to its committed state: `git checkout -- <file>`
    (or `git restore <file>` on newer git).
 6. Undo a pushed commit without rewriting history: `git revert <sha>`. This is
-   the only safe undo for shared branches; pair it with a `revert:` type
-   commit message.
-7. Recover anything: `git reflog`. Every HEAD movement is logged there for
-   about 90 days; find the SHA and `git reset --hard <sha>` or check out a
-   branch at it.
+   the only safe undo for shared branches; `git revert` writes a
+   `Revert "..."` message, which `scripts/check-commit-msg` accepts as
+   git-generated.
+7. Recover a lost commit or deleted branch: inspect `git reflog show HEAD`
+   in the worktree where HEAD moved. Verify a candidate with
+   `git show --stat <sha>`, then run `git branch <recovery-name> <sha>`.
+   Verify with `git rev-parse <recovery-name>`. This preserves the current
+   branch, index and files. Reflogs are local and entries can expire.
+
+## Backport a commit
+
+Inspect `git show <sha>` and verify the clean destination branch.
+Use `git cherry-pick -x <sha>` when the project records backport provenance.
+For conflicts, inspect `git status`, resolve the affected paths, stage them
+by name and run `git cherry-pick --continue`. Use `git cherry-pick --abort`
+to return to the pre-pick state. Verify the resulting diff and run the
+relevant tests on the destination branch.
 
 ## Merge conflicts
 

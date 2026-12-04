@@ -26,6 +26,8 @@ Invoke with `/ponytail`; it stays on for the session until the user says
 
 ## Layout
 
+This only includes the core skill:
+
 - `SKILL.md`: the whole skill (scope check, the six-step ladder, rules,
   never-cut list, levels).
 - `agents/openai.yaml`: Codex UI metadata.
@@ -53,11 +55,6 @@ Switch with `/ponytail lite|full|ultra`; `/ponytail off`, "stop ponytail", or
 | Muse | `~/workspace/skills/ponytail/` |
 | Pi | `~/.pi/agent/skills/ponytail/` or project `.agents/skills/ponytail/` |
 
-On Claude Code the full upstream plugin is also installed, which adds hooks,
-the task board, and the sibling skills (`ponytail-review`, `ponytail-audit`,
-`ponytail-debt`, `ponytail-gain`, `ponytail-help`). This folder carries only
-the core skill.
-
 ## Testing
 
 Behavioral skill, no scripts. Verification is by inspection:
@@ -73,6 +70,3 @@ Behavioral skill, no scripts. Verification is by inspection:
   `skills/ponytail/SKILL.md` (plugin v5.3.3).
 - License: MIT, Copyright (c) 2026 DietrichGebert (`LICENSE` copied from
   upstream).
-- Changes: `description` uses `>-` (strip the trailing newline) instead of
-  `>`; otherwise identical. Added `README.md` and `agents/openai.yaml`. Not carried over: the sibling skills, hooks,
-  commands, benchmarks, and multi-harness packaging.

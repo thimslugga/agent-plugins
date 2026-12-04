@@ -1,12 +1,11 @@
 # Conventional Commits
 
 Summary of the Conventional Commits 1.0.0 spec
-(https://www.conventionalcommits.org/en/v1.0.0/), the commit format this
-skill enforces. Validate messages with `scripts/check-commit-msg`.
+(<https://www.conventionalcommits.org/en/v1.0.0/>), the default when the project gives no other format. Validate messages with `scripts/check-commit-msg`.
 
 ## Format
 
-```
+```text
 <type>[optional scope][!]: <description>
 
 [optional body]
@@ -24,7 +23,7 @@ Rules:
 - The body, if present, MUST begin one blank line after the description. It is
   free-form; explain what changed and why.
 - Footers come one blank line after the body. Each footer is a word token
-  followed by `:` + space or ` #`, e.g. `Reviewed-by: Z`, `Refs: #123`.
+  followed by `:` + space or `#`, e.g. `Reviewed-by: Z`, `Refs: #123`.
 - Types are case-insensitive; the `BREAKING CHANGE` footer token MUST be
   uppercase.
 
@@ -47,7 +46,7 @@ implicit SemVer effect unless it carries a breaking change.
 | `chore` | other changes that do not modify src or test files | - |
 | `revert` | reverts a previous commit | - |
 
-(Angular/commitlint convention; the same set the user's cheatsheet uses.)
+(Angular/commitlint convention.)
 
 ## Scope
 
@@ -71,7 +70,7 @@ A BREAKING CHANGE can ride on any type and maps to a MAJOR SemVer bump.
 The spec does not define revert semantics; the recommended pattern is the
 `revert` type with a footer referencing the reverted SHAs:
 
-```
+```text
 revert: let us never again speak of the noodle incident
 
 Refs: 676104e, a215868
@@ -79,13 +78,13 @@ Refs: 676104e, a215868
 
 ## Examples
 
-```
+```text
 feat: allow provided config object to extend other configs
 
-BREAKING CHANGE: `extends` key in config file is now used for extending other config files
+BREAKING CHANGE: `extends` key in config file is now used for extending other config files. Replace the old `base` key with `extends`.
 ```
 
-```
+```text
 fix: prevent racing of requests
 
 Introduce a request id and a reference to latest request. Dismiss
@@ -98,13 +97,18 @@ Reviewed-by: Z
 Refs: #123
 ```
 
-```
+```text
 docs: correct spelling of CHANGELOG
 ```
 
+`git revert` writes `Revert "<original subject>"` by default.
+`scripts/check-commit-msg` accepts that, plus merge, `fixup!`, `squash!` and
+`amend!` subjects, because git generates them.
+
 ## Fixing a wrong type
 
-Before merge or release: `git rebase -i` and reword the commit. After
+Before merge or release: `git commit --amend` (latest commit) or a reword
+during an interactive rebase run by a human. After
 release, the history stands; tooling will simply miss that commit. A commit
 that does not meet the spec is not the end of the world, it is just invisible
 to spec-based tooling.

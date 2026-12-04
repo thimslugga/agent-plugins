@@ -46,6 +46,11 @@ two failures:
    template level and in order. Where a section does not apply, write one
    sentence explaining why rather than removing or leaving the heading empty.
 
+   In `deciders`, list each person who made or approved the decision by name
+   or personal handle, such as `["thimslugga", "Ada Lovelace"]`. Replace
+   template placeholders and role labels such as `buu maintainer`. During
+   review, confirm that each entry identifies the intended person.
+
 4. Set `status`:
    - `proposed` — under review, not yet agreed
    - `accepted` — agreed and in force

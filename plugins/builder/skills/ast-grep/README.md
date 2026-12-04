@@ -8,7 +8,7 @@ Ported from ast-grep/agent-skill (MIT). See Attribution below.
 
 - `SKILL.md`: the skill: when to use it, the five-step rule workflow, CLI commands (`run`, `scan`, `--debug-query`, `--json`), rule-writing tips, common use cases
 - `references/rule_reference.md`: comprehensive ast-grep rule syntax: atomic, relational, and composite rules, metavariables
-- `agents/openai.yaml`: Codex UI metadata (`display_name`, `short_description`); other harnesses ignore it
+- `agents/openai.yaml`: Codex interface metadata
 
 ## Usage
 

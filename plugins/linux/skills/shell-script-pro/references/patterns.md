@@ -69,8 +69,11 @@ while IFS= read -r line; do
   last="${line}"
 done < <(some_command)
 printf 'last: %s\n' "${last}"
+```
 
-# Or, with the input generation written before the loop:
+Or, with the input generation written before the loop:
+
+```bash
 readarray -t lines < <(some_command)
 ```
 
@@ -88,7 +91,7 @@ When the action is a single command, skip the loop:
 find /var/log -type f -name '*.log' -mtime +30 -print0 | xargs -0 -r rm -f --
 ```
 
-`-r` stops `xargs` running the command with no input. It is GNU-specific; BSD
+Note: `-r` stops `xargs` running the command with no input, which is GNU-specific; BSD
 `xargs` already behaves that way.
 
 ## Running work in parallel
@@ -102,7 +105,7 @@ invocation failed. Anything more complex than this belongs in Python.
 
 ## Only one copy at a time
 
-Cron jobs overlap when a run outlasts the interval. `flock` fixes it:
+Cron jobs overlap when a run outlasts the interval. `flock` addresses it:
 
 ```bash
 exec 9> /var/lock/myjob.lock
@@ -110,44 +113,36 @@ if ! flock -n 9; then
   echo 'already running' >&2
   exit 0
 fi
+
 # Work here. The lock releases when the script exits.
 ```
 
 Or wrap it in the crontab entry:
-`flock -n /var/lock/myjob.lock /usr/local/bin/myjob.sh`.
+
+```bash
+flock -n /var/lock/myjob.lock /usr/local/bin/myjob.sh
+```
 
 ## Retry with backoff
 
+The Bash scaffold in `scripts/init-script.sh` provides
+`retry ATTEMPTS DELAY COMMAND [ARG ...]`. `ATTEMPTS` includes the first call.
+Use a positive integer for attempts and a non-negative integer for the initial
+delay in seconds, without leading zeros. A delay of 0 retries immediately.
+
+The delay doubles between failures. The helper stops on success and does not
+sleep after the final failure. It returns 0 on success, 1 when attempts run out
+or `sleep` fails, and 2 for invalid arguments. Command output passes through;
+retry warnings and errors go to stderr.
+
 ```bash
-#######################################
-# Run a command until it succeeds, backing off between attempts.
-# Arguments:
-#   Attempt limit, initial delay in seconds, then the command.
-# Returns:
-#   0 on success, 1 when the attempts are exhausted.
-#######################################
-retry() {
-  local attempts="$1"
-  local delay="$2"
-  shift 2
-
-  local n=1
-  until "$@"; do
-    if (( n >= attempts )); then
-      warn "giving up on: $* (after ${n} attempts)"
-      return 1
-    fi
-    warn "attempt ${n} failed, retrying in ${delay}s"
-    sleep "${delay}"
-    n=$((n + 1))
-    delay=$((delay * 2))
-  done
-}
-
 retry 5 2 curl -fsS --max-time 10 -o out.json https://api.example.com/status
 ```
 
-`curl` needs `-f` to treat HTTP 500 as a failure. Without it, curl exits 0 and
+Only retry work that is safe to repeat. Retried shell functions must check
+failures explicitly: Bash disables `set -e` inside commands tested by `until`.
+
+Note: `curl` needs `-f` to treat HTTP 500 as a failure. Without it, curl exits 0 and
 writes the error page into the output file.
 
 ## Timeouts
@@ -158,7 +153,7 @@ timeout 30s slow_command || rc=$?
 if (( rc == 124 )); then
   die 'slow_command timed out'
 elif (( rc != 0 )); then
-  die "slow_command failed with ${rc}"
+  die "slow_command failed with rc: ${rc}"
 fi
 ```
 
@@ -210,6 +205,7 @@ confirm() {
 if [[ ! -t 0 ]]; then
   die 'refusing to prompt without a terminal, pass --yes'
 fi
+
 if ! confirm "Delete ${target}?"; then
   die 'aborted'
 fi
@@ -219,28 +215,24 @@ Without the terminal check, the script hangs forever under cron.
 
 ## Configuration
 
-Sourcing a config file executes it. Acceptable for a file the script owns,
-dangerous for anything written by a user or another system. For simple
-key and value files, parse with an allowlist:
+The Bash scaffold provides `load_config` for literal key-value files.
+Pass an explicit allowlist of uppercase variable names:
 
 ```bash
-while IFS='=' read -r key value; do
-  case "${key}" in
-    '' | \#*) continue ;;
-    retries) retries="${value}" ;;
-    endpoint) endpoint="${value}" ;;
-    *) warn "ignoring unknown key: ${key}" ;;
-  esac
-done < "${config_file}"
+load_config "${config_file}" RETRIES ENDPOINT
+RETRIES="${RETRIES:-3}"
+require_vars ENDPOINT
 ```
 
-An allowlist means a hostile config cannot set `PATH` or `LD_PRELOAD`. See
-`references/security.md`.
+Only listed names can be assigned; existing variables take precedence.
+See [configuration files](layered-config.md#simple-key-value-files) for the
+format and [security](security.md) for the risks of sourcing config as code.
 
 ## Handling JSON
 
 ```bash
 require_cmd jq
+
 local version
 version="$(jq -re '.version' < response.json)"
 ```
@@ -318,18 +310,17 @@ systemctl is-active --quiet myapp || systemctl start myapp
 
 ## Making a script testable
 
-The style guide requires `main "$@"` as the last line, which means sourcing
-the file runs it. When a test harness needs to source the functions, keep the
-final line and give the harness an explicit opt-out instead:
+Generate with `scripts/init-script.sh -s` when tests need to source helpers.
+Keep runtime setup in `main` or a setup helper called only by `main`.
+The generator adds a guard before the final bare call:
 
 ```bash
-main() {
-  if [[ "${SOURCED_FOR_TEST:-}" == 'true' ]]; then
-    return 0
-  fi
-  ...
+if [[ ${BASH_SOURCE[0]} != "$0" ]]; then
+  return 0
 }
-
 main "$@"
 ```
+
+See [scaffold variants](scaffolding.md#sourceable-executables). Do not put
+the call to `main` inside the condition: that disables its error handling.
 

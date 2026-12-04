@@ -1,4 +1,46 @@
-# Layered Configuration: defaults < file < env < CLI args
+# Configuration files
+
+## Simple key-value files
+
+The Bash scaffold provides `load_config FILE NAME [NAME ...]`. Pass the names
+the file may set. Names must use uppercase letters, digits, and underscores,
+and must not start with a digit. Other keys produce a warning and are ignored.
+
+```bash
+load_config './app.conf' APP_ENDPOINT APP_PORT
+APP_PORT="${APP_PORT:-443}" # Apply defaults after loading the file.
+require_vars APP_ENDPOINT APP_PORT
+```
+
+`require_vars NAME ...` accepts shell variables, including environment
+variables. It exits 1 when a variable is unset or empty, naming the variable
+without logging its value. The string `0` is a valid nonempty value.
+
+File format:
+
+```text
+# Full-line comments and blank lines are allowed.
+APP_ENDPOINT = "https://example.com/api?mode=full"
+APP_PORT=8443
+```
+
+The loader trims whitespace around keys and values and removes one matching
+pair of single or double quotes. Spaces inside quotes are preserved. It
+supports empty values, CRLF, and a final line without a newline. Inline `#`
+characters remain part of the value. There is no `export` prefix, multiline
+syntax, escape processing, or variable expansion; shell expressions stay literal.
+
+Existing shell variables, including explicitly empty environment values, take
+precedence. For repeated file keys, the last value wins. Values are assigned
+only after the file parses successfully. The loader sets ordinary shell
+variables; export them explicitly if child processes need them.
+
+Targets must be ordinary or exported string variables. The loader rejects
+integer, array, nameref, and readonly targets. It exits 1 on file or parsing
+errors and 2 on invalid arguments or targets. Errors name the file and line
+when applicable, without printing config values.
+
+## Layered configuration: defaults < file < env < CLI args
 
 > **Scope note:** this loader goes beyond Google's "small utilities" guidance for shell (associative arrays as a config store, ~300 lines). Use it only when a script must stay in shell and needs layered configuration; otherwise prefer a structured language. See `SKILL.md`, "Deviations from the Google Shell Style Guide".
 
@@ -10,7 +52,7 @@ with parameter expansion and matches validators as regexes.
 Note: Requires **bash 4.3+** (associative arrays). Not for POSIX `sh` targets, 
 use plain `getopts` there.
 
-## Usage
+### Usage
 
 ```bash
 source "lib/config.sh"  # or paste the implementation below into your script
@@ -73,7 +115,7 @@ allowed, one layer of matching quotes stripped. Keys not in the schema are
 ignored with a warning. A missing file is fatal; an unset `CONFIG_FILE`
 skips the file layer entirely.
 
-## Implementation
+### Implementation
 
 Save as `lib/config.sh` (sourced, not executable — see the skill's library
 rules). Your script must define `usage()` before calling `config::load`.
@@ -393,7 +435,7 @@ config::load() {
 }
 ```
 
-## Notes
+### Notes
 
 - Every function ends with an explicit `return 0` (see
   `references/bash-strict-mode.md`): under `set -e`, a function whose last

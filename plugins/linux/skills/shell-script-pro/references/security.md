@@ -1,7 +1,5 @@
 # Command injection and shell security
 
-Source: https://owasp.org/www-community/attacks/Command_Injection
-
 Command injection happens when untrusted data reaches a shell that parses it.
 The shell then treats the data as syntax rather than as a value. Anything that
 takes input from a web form, an HTTP header, a cookie, a filename, a webhook,
@@ -94,6 +92,11 @@ caller is not trusted.
 
 ## Privilege
 
+- The Bash scaffold provides `is_root`: returns 0 when `EUID` is 0 and 1
+  otherwise, without output. Use it in a condition: `if is_root; then ...; fi`.
+- Call `require_root` before privileged work when the script requires root.
+  It returns 0 for root, or logs an error and exits 1. It does not invoke
+  `sudo`. Generated scripts do not require root unless you call it.
 - SUID and SGID on shell scripts are forbidden. The guide is unambiguous: too
   many holes to close. Use `sudo` with a narrowly scoped sudoers rule instead.
 - Drop privileges as early as possible, and require the caller to hold them
@@ -101,11 +104,11 @@ caller is not trusted.
 - A privileged script should read its input from arguments and files it
   controls, never from the environment of an unprivileged caller.
 
-## Secrets
+## Secrets and tokens
 
-- Never pass a secret as a command-line argument. Every user on the host can
-  read it from `ps`. Use an environment variable, a file with `0600`
-  permissions, or standard input.
+- Never pass a secret or token as a command-line argument. Every user on 
+  the host can read it from `ps`. Use an environment variable, a file with 
+  `0600` permissions, or standard input.
 - `set -x` prints secrets. Disable tracing around the sensitive lines:
 
 ```bash
@@ -132,3 +135,7 @@ set -x
 `curl ... | bash` gives the remote server a shell on the host, and a partial
 download can execute a truncated command. Download to a file, verify a
 checksum or signature, inspect, then run.
+
+## References
+
+- https://owasp.org/www-community/attacks/Command_Injection

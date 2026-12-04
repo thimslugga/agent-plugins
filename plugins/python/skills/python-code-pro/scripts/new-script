@@ -6,7 +6,6 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-ASSETS_DIR="$(cd -- "$SCRIPT_DIR/../assets" && pwd)"
 
 usage() {
   cat <<'EOF'
@@ -16,9 +15,10 @@ Scaffold a stdlib-only Python script. <name> may be given with or without
 the .py suffix. Refuses to overwrite an existing file.
 
 Also writes a script-profile pyproject.toml (from assets/pyproject-script.toml)
-next to the script, so ruff/mypy/ty pick up the shared standard automatically.
+next to the script, so Ruff and the selected type checker pick up the script settings.
 Skipped when a ruff config is already discoverable in the target directory
-or its parents.
+or its parents. If that directory has project metadata without Ruff
+settings, writes ruff.toml alongside it.
 
   --stdout     print to stdout instead of writing a file
   --no-config  do not write the script-profile pyproject.toml
@@ -52,7 +52,7 @@ while [[ $# -gt 0 ]]; do
       exit 2
       ;;
     *)
-      [[ -z $name ]] || {
+      [[ -z ${name} ]] || {
         echo "error: only one name" >&2
         exit 2
       }
@@ -61,14 +61,14 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
-[[ -n $name ]] || {
+[[ -n ${name} ]] || {
   usage >&2
   exit 2
 }
 
 file="${name%.py}.py"
-if [[ $to_stdout -eq 0 && -e $file ]]; then
-  echo "error: $file already exists, refusing to overwrite" >&2
+if [[ ${to_stdout} -eq 0 && -e ${file} ]]; then
+  echo "error: ${file} already exists, refusing to overwrite" >&2
   exit 1
 fi
 
@@ -110,35 +110,19 @@ if __name__ == "__main__":
 EOF
 }
 
-# Walk up from $1 looking for an existing ruff config; print the first hit.
-find_config_upwards() {
-  local dir="$1"
-  local cfg
-  while true; do
-    for cfg in pyproject.toml ruff.toml .ruff.toml; do
-      if [[ -e "$dir/$cfg" ]]; then
-        printf '%s\n' "$dir/$cfg"
-        return 0
-      fi
-    done
-    [[ $dir == "/" ]] && return 1
-    dir="$(dirname -- "$dir")"
-  done
-}
-
-if [[ $to_stdout -eq 1 ]]; then
+if [[ ${to_stdout} -eq 1 ]]; then
   template
 else
-  template >"$file"
-  chmod +x "$file"
-  echo "wrote $file"
-  if [[ $write_config -eq 1 ]]; then
-    script_dir="$(cd -- "$(dirname -- "$file")" && pwd)"
-    if existing_config="$(find_config_upwards "$script_dir")"; then
-      echo "note: existing config at $existing_config, not writing pyproject.toml"
-    else
-      cp -- "$ASSETS_DIR/pyproject-script.toml" "$script_dir/pyproject.toml"
-      echo "wrote $script_dir/pyproject.toml (script profile)"
+  (
+    set -C
+    template >"${file}"
+  )
+  chmod +x "${file}"
+  echo "wrote ${file}"
+  if [[ ${write_config} -eq 1 ]]; then
+    if ! python3 "${SCRIPT_DIR}/project_config.py" script-config "$(dirname -- "${file}")"; then
+      rm -f -- "${file}"
+      exit 1
     fi
   fi
 fi

@@ -4,7 +4,10 @@
 # https://raw.githubusercontent.com/golangci/golangci-lint/main/.golangci.reference.yml
 # Only settings keys confirmed in the v2 reference are used.
 #
-# Deliberately OFF (see references/design.md for rationale):
+# Deliberately OFF (see references/lint.md for rationale):
+#   err113         - demands %w on every fmt.Errorf, which contradicts the
+#                    rule that %w is only for exposing a cause; errorlint
+#                    still catches == and type assertions on errors
 #   wrapcheck      - conflicts with the Go 1.13 wrapping doctrine (don't wrap
 #                    implementation details into your API)
 #   gosec          - valuable but noisy; run separately, not as a gate
@@ -16,7 +19,12 @@
 #   exhaustive     - noisy without per-enum configuration
 #   godox          - TODO/FIXME tracking is a workflow choice, not a gate
 #   nestif, funlen, gocognit - one complexity family only (cyclop)
-# Opt-in when the codebase needs them: testpackage, depguard, forbidigo.
+# Opt-in when the codebase needs them: testpackage, depguard, forbidigo,
+# sloglint (projects that log with log/slog).
+#
+# No std-error-handling exclusion preset: unchecked Close, Flush and
+# os.Remove are reported. Ignore one deliberately with
+# //nolint:errcheck // <reason>.
 
 version: "2"
 
@@ -34,14 +42,13 @@ linters:
     - errcheck
     - errorlint
     - errname
-    - err113
     - nilerr
     - nilnil
     # Interfaces: small, consumer-side, concrete returns
     - ireturn
     - interfacebloat
-    # Docs and naming (revive is curated to doc-comment rules only;
-    # staticcheck already covers identifier style, so no double-reporting)
+    # Docs and naming (revive is curated: doc comments, guard clauses and
+    # initialism case via var-naming)
     - revive
     # Hygiene: spelling, comments, whitespace, builtins
     - misspell
@@ -53,8 +60,13 @@ linters:
     # Complexity: one family, explicit threshold (a team choice, not a law)
     - cyclop
     - dupl
+    # Context: not stored in structs, passed to outbound calls, not grown in loops
+    - containedctx
+    - noctx
+    - fatcontext
     # Tests
     - thelper
+    - usetesting
     # Modernization and micro-performance (honor the go directive)
     - modernize
     - perfsprint
@@ -62,6 +74,8 @@ linters:
     - copyloopvar
     - usestdlibvars
     - tagalign
+    # Units: no duration multiplied by a duration
+    - durationcheck
     # Resources: never leak a body, row, or connection
     - bodyclose
     - rowserrcheck
@@ -79,12 +93,26 @@ linters:
     errcheck:
       check-type-assertions: true
       check-blank: true
+      # errcheck already ignores fmt.Print* and writes to os.Stderr,
+      # bytes.Buffer and strings.Builder; add stdout to match
+      exclude-functions:
+        - fmt.Fprint(os.Stdout)
+        - fmt.Fprintf(os.Stdout)
+        - fmt.Fprintln(os.Stdout)
+    errorlint:
+      # %v is the house form for annotating without exposing a cause
+      errorf: false
+    nolintlint:
+      # every //nolint names its linter and gives a reason
+      require-specific: true
+      require-explanation: true
     revive:
       enable-all-rules: false
       rules:
         - name: exported
         - name: package-comments
         - name: indent-error-flow
+        - name: var-naming
     cyclop:
       max-complexity: 15
     interfacebloat:
@@ -96,7 +124,6 @@ linters:
     # it follows the `// Code generated ... DO NOT EDIT.` convention
     generated: strict
     presets:
-      - std-error-handling
       - common-false-positives
 
 formatters:

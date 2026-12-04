@@ -7,7 +7,7 @@ Ported from ast-grep/agent-skill (MIT). See Attribution below. Companion to the 
 ## Layout
 
 - `SKILL.md`: the skill: when to use it, the argument guide (`--items`, `--view`, `--match`, `--type`, `--pub-members`, `--json=stream`), and the limits (local syntax only: no reference resolution, type inference, or call graphs)
-- `agents/openai.yaml`: Codex UI metadata (`display_name`, `short_description`); other harnesses ignore it
+- `agents/openai.yaml`: Codex interface metadata
 
 ## Usage
 

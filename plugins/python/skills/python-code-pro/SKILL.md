@@ -1,41 +1,25 @@
 ---
-name: "python-code-pro"
-description: "Write, edit, update, or review Python code to a consistent professional standard: ruff-clean (curated rule set), ruff-formatted, mypy-strict for project code, stdlib-first for one-off scripts. Use whenever creating, editing, updating, or linting .py files."
-compatibility: "Requires ruff on PATH (uv tool install ruff); mypy for the project typecheck"
+name: python-code-pro
+description: >-
+  Writes, edits, and reviews Python code using the target repository’s standards. Provides Ruff, Pyrefly, pytest, and standalone-script defaults when establishing a new project. Supports mypy as an alternative.
+compatibility: "Helpers require Bash, Python 3.11+ and Ruff on PATH. Type checks require the selected checker on PATH (Pyrefly or mypy)."
 ---
 
 # Python Code Pro
 
-## Purpose
-Produce Python that is correct, readable, and consistently styled: ruff-clean
-under the curated rule set in `assets/pyproject.toml`, ruff-formatted,
-mypy-strict for project code, stdlib-first for one-off scripts, with explicit
-error handling and no dead weight. Guiding philosophy is the Zen of Python
-(PEP 20): clarity and maintainability over cleverness.
+## Follow the repository first
+
+**Existing codebase standards always take precedence over this skill’s defaults, generic best practices, and external style guides.** Before editing or reviewing, read the repository and directory instructions, inspect its configuration and CI commands, and find a nearby implementation and test that solve a similar problem.
+
+Keep the change in the established module or layer. Reuse existing APIs, helpers, and dependencies before introducing an abstraction or package. Follow the project’s Python version, naming, formatter, import order, type checker, and test layout. For example, a repository that uses Black and mypy should continue to use its Black and mypy commands. Apply the defaults below where the repository leaves a decision open.
 
 ## Workflow
-1. **Classify the target.** Project or one-off script?
-   - Project (dependencies, tests, a `pyproject.toml`): install the shared
-     config with `scripts/init-config` (substitutes `__PROJECT_NAME__` /
-     `__SOURCE_DIR__`; never overwrites without `--force`). Conventional
-     layout is `src/<package>/` + `tests/` (`--src-dir` overrides). Full
-     standard: mypy strict, docstrings, annotations, tests. Lock dependencies
-     (`uv lock`) and commit the lockfile for reproducible builds; refresh it
-     periodically to pick up security fixes.
-   - One-off script (single file, does one job): scaffold with
-     `scripts/new-script`, which also writes a script-profile `pyproject.toml`
-     next to the script (same curated ruff rules with D/ANN/T201 relaxed;
-     mypy strict except the annotation requirements, mirroring the ANN
-     relaxation) unless a ruff config is already discoverable in that
-     directory or its parents, or `--no-config` is given. Plain
-     `scripts/check` then enforces the standard with no flags; `--script`
-     remains for ad-hoc checks with no config file. Stdlib is preferred but
-     not mandatory — if the stdlib can't do the job without reinventing the
-     wheel, ask the user whether a third-party dependency (e.g. requests,
-     httpx) is acceptable before adding one.
-   - Shell stays the default for glue under ~100 lines; port to Python past
-     that instead of stretching bash (see `shell-script-pro`).
-2. **Write to the standard.** Headlines: `from __future__ import annotations`;
+
+1. **Choose the project or script workflow.**
+   - Existing project: use its documented development environment, lockfile, and check commands. For a review, use the read-only variants.
+   - New project: `scripts/init-config` installs the bundled settings. The default layout uses `src/<package>/` with tests in `test/`, `tests/`, or alongside the source. Set `--src-dir` for a different source root. The template declares Pyrefly in the development group and mypy in an optional group. With uv, use `uv lock` and commit the lockfile.
+   - New one-off script: `scripts/new-script` scaffolds a CLI and script profile. Use `--no-config` when adding it to a repository that already specifies its tooling. The script defaults relax Ruff’s D, ANN, and T201 rules. Prefer the standard library and dependencies already available in the target project.
+2. **Apply the project’s coding conventions.** The bundled project profile uses `from __future__ import annotations`;
    `pathlib.Path` over `os.path` (banned); type hints on all public
    functions (project); Google-style docstrings on public modules, classes,
    functions (project); logging, not `print` — libraries never print,
@@ -53,49 +37,46 @@ error handling and no dead weight. Guiding philosophy is the Zen of Python
    layer on top of PEP 8).
    argparse CLIs with `--help`; `main() -> int` + `sys.exit(main())`;
    stdout is the script's real output, diagnostics go to stderr via logging.
-3. **Lint.** Run `scripts/check` (ruff check; `--script` relaxes
-   `D,ANN,T201`). Fix every finding. A `noqa` is allowed only as
+3. **Lint.** Run the repository’s lint command. For the bundled profile use `scripts/check`. Fix every finding. In the bundled profile, write a justified suppression as
    `# noqa: RULE  # <reason>` with a real reason; blanket `noqa` is banned
    (`PGH`). Never invent a rule code — look it up in the ruff docs.
-4. **Format.** Run `scripts/fmt` (`ruff check --fix` + `ruff format`),
-   honoring the project's `pyproject.toml`. Never hand-format around its
-   output.
-5. **Typecheck.** Project code: mypy strict — `scripts/check` runs it when
-   `[tool.mypy]` is configured and mypy is installed. Fix every error; a
-   `type: ignore` needs the specific error code (`warn_unused_configs` will
-   flag stale ones).
-6. **Test.** Project code: pytest, coverage gate at 90% per the template.
+4. **Format.** Use the repository’s formatter and scope it to the edited files. The bundled Ruff workflow uses `scripts/fmt`.
+5. **Typecheck.** Use the checker and command required by the repository. The bundled `scripts/check` uses the nearest Pyrefly or mypy configuration for each target. At the same level it prefers Pyrefly and falls back to a configured, installed mypy if Pyrefly is unavailable. With neither configuration, auto mode reports a skip. A failed check is reported by the checker that ran. Use `--pyrefly` or `--mypy` to select one explicitly. Use `--no-typecheck` when running a separate project typing command.
+6. **Test.** Run the project’s test command. For the bundled profile, run pytest from the project root. The template collects from
+   the source directory, `test/`, and `tests/`, with a 90% gate on application source.
    Scripts: smoke-run with representative inputs, including `--help` and
    failure cases (missing args, bad paths).
 7. **Report** per the Output Contract.
 
 ### Review mode
-When asked to review (not change) code: run `scripts/check` on it, walk the
-Output Contract as a checklist against the untouched files, and report
+
+When reviewing code, run the repository’s read-only checks or use `scripts/check` for the bundled profile. Evaluate findings against local requirements and report
 findings ordered by severity (correctness/safety first, then typing, then
 style), each with a `file:line` reference and the concrete fix. Do not edit
 the files. If the code is vendored third-party, say so and don't apply the
 standard to it.
 
 ## Output Contract
+
 - Path(s) of every file created or changed.
-- ruff check result: clean, or each remaining rule listed with its
+- Project lint result: clean, or each remaining rule listed with its
   justification.
-- ruff format: applied; any region intentionally left unformatted and why.
-- mypy: strict clean for project code, or each remaining error justified.
-- Typing/docstring audit: public functions annotated and documented.
+- Formatter used and files checked or formatted.
+- Type checker and command used, outcome, and any check skipped.
+- Typing and documentation findings against repository conventions.
 - Error handling: no bare excepts; failure paths return/exit non-zero.
 - Security: no hardcoded secrets; no secrets, tokens, PII, or key-bearing
   URLs in logs or output.
-- Testing: smoke-run cases covered; pytest results + coverage for projects.
+- Testing: smoke-run cases covered; project test and coverage results.
 - Short changelog: what changed and what it was tested with.
 
 ## Tooling
+
 - `ruff check` — lint under the curated rule set (`pyproject.toml`).
 - `ruff format` — the formatter; never fight it.
 - `ruff rule <CODE>` — look up what a rule means before suppressing it.
-- `mypy --strict` — typecheck for project code.
-- `ty` — Astral's type checker, in dev deps as a second opinion.
+- `pyrefly check` — default project checker in the template, with the strict preset.
+- `scripts/check --mypy` — use the mypy alternative. With the project template, `uv sync --group mypy` installs that group.
 - `pytest` (+ `pytest-cov`, `--cov-fail-under=90`) — tests.
 - `uv` — dependency and tool management (`uv tool install ruff`).
 - `uv lock` — reproducible builds; commit `uv.lock`, refresh it to pick up
@@ -104,23 +85,18 @@ standard to it.
   runs the same ruff check the skill runs (`pre-commit install`).
 - `assets/pyproject-script.toml` — slim config for one-off scripts, written
   by `scripts/new-script`; same ruff select as the project template, D/ANN/T201
-  relaxed, mypy strict minus annotation requirements.
+  relaxed, plus Pyrefly and optional mypy settings for scripts.
 - `assets/.editorconfig` — editor whitespace/indent defaults, installed by
   `scripts/init-config`.
-- `assets/pyrightconfig.json` — editor-only Pylance/pyright config in strict
-  mode mirroring mypy strict, installed by `scripts/init-config`. Not a gate:
-  if pyright and mypy disagree, mypy wins.
+- `assets/pyrightconfig.json` — editor settings for Pylance or Pyright when scaffolding a new project.
 
 ## Operating Rules
-1. No file is done until `scripts/check` is clean or every remaining finding
-   carries an inline, reasoned suppression.
-2. Always run `scripts/fmt` last; never commit hand formatting that
-   contradicts it.
-3. When editing, match the file's existing style; do a full restyle only on
-   request.
+
+1. Run the repository’s required checks before calling the change complete. Report any outstanding findings.
+2. Use the repository’s formatter and check the final diff for unrelated formatting changes.
+3. Match nearby code. Use the skill’s reference guides for questions the repository leaves open.
 4. Never invent a ruff rule code — check `ruff rule` / the docs.
-5. One-off scripts prefer stdlib; reach for third-party only when the stdlib
-   would mean reinventing the wheel — and ask the user first.
+5. Prefer the standard library for standalone scripts. In an existing project, reuse its dependencies and follow its dependency policy.
 6. Security: never hardcode secrets, API keys, or passwords — use environment
    variables or a secrets manager, keep `.env` out of git. Never log secrets,
    tokens, PII, or URLs containing keys. Validate and sanitize external
@@ -131,9 +107,24 @@ standard to it.
    in `references/`.
 
 ## Sources
+
 - The Zen of Python (PEP 20) — https://peps.python.org/pep-0020/
+- PEP 8 — https://peps.python.org/pep-0008/
+- Google Python Style Guide — https://google.github.io/styleguide/pyguide.html
+- uv - https://docs.astral.sh/uv/
 - Ruff — https://docs.astral.sh/ruff/ ; rules — https://docs.astral.sh/ruff/rules/
+- [Pyrefly configuration and project discovery](https://pyrefly.org/en/docs/configuration/)
 - mypy — https://mypy.readthedocs.io/
 - ty — https://docs.astral.sh/ty/
-- Google Python Style Guide — https://google.github.io/styleguide/pyguide.html
-- PEP 8 — https://peps.python.org/pep-0008/
+- pyright - https://github.com/Microsoft/pyright
+- pycodestyle - https://pycodestyle.pycqa.org/en/latest/
+- Rope - https://github.com/python-rope/rope
+- Mccabe - https://github.com/PyCQA/mccabe
+- Bandit - https://bandit.readthedocs.io/en/latest/index.html
+- IceCream - https://github.com/gruns/icecream
+- pytest - https://github.com/pytest-dev/pytest
+- pytest-asyncio - https://github.com/pytest-dev/pytest-asyncio
+- pytest-cov - https://github.com/pytest-dev/pytest-cov
+- pytest-mock - https://github.com/pytest-dev/pytest-mock
+- nox - https://github.com/wntrblm/nox
+- tox - https://github.com/tox-dev/tox

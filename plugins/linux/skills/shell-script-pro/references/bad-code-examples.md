@@ -126,7 +126,9 @@ case $version in 2.*) :;; 2.6.*) # Shadowed case branches
 
 ## Portability
 
-ShellCheck will warn when using features not supported by the shebang. For example, if you set the shebang to `#!/bin/sh`, ShellCheck will warn about portability issues similar to `checkbashisms`:
+ShellCheck will warn when using features not supported by the shebang. 
+For example, if you set the shebang to `#!/bin/sh`, ShellCheck will 
+warn about portability issues similar to `checkbashisms`:
 
 ```sh
 echo {1..$n}                     # Works in ksh, but not bash/dash/sh
@@ -164,3 +166,4 @@ alias ls='ls -l'; ls foo          # Alias used before it takes effect
 for x; do for x; do               # Nested loop uses same variable
 while getopts "a" f; do case $f in "b") # Unhandled getopts flags
 ```
+

@@ -13,7 +13,7 @@ Full guide: <https://google.github.io/styleguide/shellguide.html>
 - Libraries: must end in `.sh`, must not be executable.
 - Order: shebang, `set` options, file header comment, `source` includes, constants, functions, `main "$@"` last. Every file starts with a top-level comment describing its contents (copyright and author lines are optional).
 - A script with at least one function besides `main` must have a `main`; put it as the bottom-most function, and make the last non-comment line `main "$@"`. Short linear scripts skip it.
-- `set -euo pipefail` near the top. Use `set` (not shebang flags) so `bash script` invocation keeps working.
+- Enable `set -euo pipefail` before doing work: near the top, or inside `main` for sourceable executables. Use `set`, not shebang flags.
 
 ## Portability
 
@@ -68,7 +68,7 @@ Google Shell Style Guide, "Variable Names", "Constants, Environment Variables, a
 
 - Functions below constants and all should be together. No executable code between function definitions.
 - Never name a function after a shell built-in, such as test, help, echo, read, wait, cd, or type.
-- Non-trivial or library functions get a header comment: description, `Globals:`, `Arguments:`, `Outputs:`, `Returns:`.
+- Give every function a usage comment: purpose, argument count and meanings, stdout/stderr output, and return statuses or process exits. Include `Globals:` for shared state. Compact comments are sufficient for small wrappers.
 - Scripts long enough for one extra function need a `main`; the last non-comment line is `main "$@"`. Short linear scripts skip it.
 - Check return values (`if ! cmd; then ...` / `$?` / `PIPESTATUS`); give informative errors on stderr and non-zero exits.
 - No `eval`. No aliases in scripts — use functions.
@@ -76,27 +76,47 @@ Google Shell Style Guide, "Variable Names", "Constants, Environment Variables, a
 
 ## Function design
 
-- **One job per function** (Single Responsibility). A function does one specific thing; if it needs "and" in its description or you struggle to give it a short, clear verb-first name, split it. Parse options, validate input, do the work, and report in separate functions, with `main` as the thin coordinator.
+- **One responsibility.** Give each function one job. Separate concerns that change for different reasons, such as parsing settings and sending a report. A coordinator's job is to order those steps. Input checks and error handling for one operation belong with that operation.
+- **One level of abstraction.** A workflow function calls named steps, such as `load_settings` and `send_report`. Put file parsing, formatting, and command details inside those helpers. Do not alternate workflow calls with their implementation details.
+- **A complete usage contract.** Document the accepted argument count: exact, a range, or a variable count with a minimum. Describe each parameter, optional defaults, stdout, stderr, and status codes. Distinguish `return N` from `exit N`. State `None` when a function takes no arguments or produces no output.
+- **Meaningful parameter names.** Bind semantic positional parameters to local variables at the start, after argument-count checks: `local config_file="$1"`. Use the named variables in the body. Argument validation, option parsing, and forwarding `"$@"` are exceptions. For a list processed in a loop, give the loop variable a meaningful name.
 - **Separate output from status.** Data goes out on stdout (`printf '%s\n' "${value}"`, captured with `$( )`); success or failure goes out through `return` (an integer 0-255, read as `$?`). Never smuggle a string through `return`, and never signal failure by printing a magic string. Diagnostics go to stderr, never stdout.
 - **Scope every variable with `local`** (declared separately from command-substitution assignment). An undeclared assignment inside a function leaks into the global scope and silently couples functions together. Only constants and intentional script-wide settings are global.
 - **Portable output:** prefer `printf '%s\n'` to `echo` for variable data (`echo` mishandles `-n`, `-e`, and backslashes differently across shells); `echo` is fine for fixed text. POSIX sh has no `local`: see `references/portable-shell.md` for the substitute.
 
 ```bash
-# Data on stdout, status via return: the caller composes the two.
+#######################################
+# Find a readable app.conf in the given directory.
+# Arguments:
+#   Exactly 1: $1 - directory to search.
+# Outputs:
+#   Stdout: config file path and a newline on success.
+#   Stderr: None.
+# Returns:
+#   0 if found; 1 if absent, unreadable, or output fails; 2 for wrong count.
+#######################################
 find_config() {
-  local dir="$1"
-  local candidate="${dir}/app.conf"
+  (($# == 1)) || return 2
+  local search_directory="$1"
+  local candidate="${search_directory}/app.conf"
 
   [[ -r ${candidate} ]] || return 1
-  printf '%s\n' "${candidate}"
+  printf '%s\n' "${candidate}" || return 1
+  return 0
 }
 
 if config="$(find_config "${HOME}")"; then
-  load_config "${config}"
+  load_config "${config}" APP_ENDPOINT APP_PORT
 else
   warn 'no config found, using defaults'
 fi
 ```
+
+Function design references:
+
+- [Single-responsibility principle](https://en.wikipedia.org/wiki/Single-responsibility_principle)
+- [Separation of concerns](https://en.wikipedia.org/wiki/Separation_of_concerns)
+- [Do not mix levels of abstraction](https://www.sivalabs.in/blog/clean-code-dont-mix-different-levels-of-abstractions/)
 
 ## Arrays and loops
 
@@ -126,8 +146,8 @@ fi
 
 ## Error handling
 
-- `set -euo pipefail` at the top of every executable. It's a backstop, not a strategy — check return values explicitly: `if ! cmd; then err "..."; return 1; fi`.
-- `cd` with a guard, always: `cd "${dir}" || { err "cannot cd to '${dir}'"; exit 1; }`.
+- Enable `set -euo pipefail` before work (inside `main` for sourceable executables). Still check return values explicitly: `if ! cmd; then error "..."; return 1; fi`.
+- `cd` with a guard, always: `cd "${dir}" || { error "cannot cd to '${dir}'"; exit 1; }`.
 - Guard destructive commands against empty variables: `rm -rf "${dir:?}/"`.
 - Clean up temp artifacts with `trap`: `tmp_dir="$(mktemp -d)"; trap cleanup EXIT`. Prefer a `cleanup()` function over inline trap strings (quoting inside traps is fragile).
 - Validate inputs early (fail fast): argument counts, required commands via `command -v`, preconditions before doing work.
@@ -143,8 +163,8 @@ fi
 - `DEBUG` gated behind a flag (`VERBOSE=true` / `-v`), off by default. `QUIET=true` silences `INFO`.
 - Fatal errors: `die [--status=N] message` logs at ERROR level and exits (default status 1). Cleanup of temp files and leftover background jobs belongs in the `EXIT` trap, not in `die`.
 - Colors only when stderr is a terminal (`-t 2`) and `NO_COLOR` is unset (<https://no-color.org>). Decide once at startup and leave the escape variables empty otherwise, so the logger needs no per-call branching. Color the level tag only.
-- One line per event; include what failed and the relevant values: `err "cannot read '${file}': permission denied"`.
-- The logger family is `info` / `warn` / `err` / `debug` / `die` (Google's `err` plus the other levels); `scripts/init-script.sh` ships it. Use it instead of bare `echo` for diagnostics.
+- One line per event; include what failed and the relevant values: `error "cannot read '${file}': permission denied"`.
+- The logger family is `info` / `warn` / `error` / `debug` / `die`; `scripts/init-script.sh` ships it. Use it instead of bare `echo` for diagnostics.
 
 ## Bash Pit falls (mywiki.wooledge.org/BashPitfalls)
 

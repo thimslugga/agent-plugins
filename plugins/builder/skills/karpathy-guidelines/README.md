@@ -28,8 +28,7 @@ on LLM coding pitfalls.
 
 - `SKILL.md`: the skill (frontmatter plus the four principles, closing
   checklist, and precedence rule).
-- `agents/openai.yaml`: Codex UI metadata (`display_name`,
-  `short_description`). Other harnesses ignore it.
+- `agents/openai.yaml`: Codex/OpenAI UI metadata.
 
 No scripts or references: like `ponytail`, this is a behavioral skill, and a
 checker for "did you touch only what you must" would be speculative tooling.

@@ -1,3 +1,0 @@
-interface:
-  display_name: "Git Workflow"
-  short_description: "Git commits, worktrees, history, recovery, and pull requests"

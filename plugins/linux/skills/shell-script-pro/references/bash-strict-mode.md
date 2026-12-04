@@ -7,6 +7,10 @@ timestamped fatal error.
 
 ## Script header
 
+For a [sourceable executable](scaffolding.md#sourceable-executables), put
+these settings in `main` or in `setup_runtime` called only by `main`.
+Sourcing the helpers must leave the caller's options and traps unchanged.
+
 ```bash
 set -euo pipefail
 set -o errtrace # ERR trap fires inside functions and subshells too
@@ -97,7 +101,7 @@ End the script with a bare `main "$@"`. Two reasons:
    quietly (the error was already logged). Genuine failures arrive as the
    failing command text and get the full `die` treatment. Verified: an
    unchecked `out="$(false)"` inside `main` produces exactly one ERROR line
-   with the right line number, while `return 1` after `err` exits 1
+   with the right line number, while `return 1` after `error` exits 1
    with no duplicate report.
 
 `die` (shipped in the `scripts/init-script.sh` template) logs the message at
@@ -113,7 +117,7 @@ die() {
     shift
   fi
 
-  err "$@"
+  error "$@"
   exit "${status}"
 }
 ```

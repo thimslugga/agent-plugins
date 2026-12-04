@@ -1,9 +1,6 @@
 # Framework conventions
 
-PEP 8 and this skill's standard are the base. When working inside a
-framework, its idioms layer on top — match the codebase you're in, not just
-the generic rules. Django is the worked example; apply the same principle
-(learn the framework's idioms first) to Flask, FastAPI, and others.
+Follow the repository’s existing use of its framework, including how it organizes modules, names components, and handles validation. Use the framework documentation and the Django examples below for decisions the repository leaves open.
 
 ## Django
 

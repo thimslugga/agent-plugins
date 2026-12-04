@@ -6,11 +6,14 @@ Push the branch first, then create the PR in one command:
 
 ```bash
 git push -u origin feature/oauth-refresh-token
-gh pr create --title "feat: add OAuth refresh token rotation" --body "...
-"
+gh pr create --title "feat: add OAuth refresh token rotation" --body-file pr-body.md
 ```
 
-**Title rule:** the title says what the PR does. It shows up in the PR
+Use `--body-file` (or `--body-file -` with a heredoc) so quotes and newlines
+survive the shell. Run this only when the user asks for a PR.
+
+**Title rule:** with squash merge the PR title becomes the commit message on
+trunk, so write it as a valid Conventional Commit. The title says what the PR does. It shows up in the PR
 listing and in email notifications, so a vague title gets skipped. Do not
 title it after the issue number ("fix for issue #1234" tells nobody what
 changed). Put `Fixes #123` or `Closes #123` in the body instead; GitHub
@@ -27,7 +30,7 @@ gh pr status                          # your PRs across repos
 gh pr view                            # the PR for the current branch
 gh pr checkout 42                     # check out someone else's PR locally
 gh pr diff                            # diff of the current branch's PR
-gh pr review --approve
+gh pr review --approve                # only if the user asks you to approve
 gh pr review --request-changes --body "Please fix the error handling"
 ```
 
@@ -39,12 +42,9 @@ When review feedback arrives:
 2. Commit with a conventional message (`fix: address review comments` is fine;
    the squash on merge collapses them).
 3. `git push`. The commits attach to the open PR automatically.
-4. Leave a comment on the PR (`gh pr comment <n> --body "..."`) saying it is
-   ready for re-review. Push notifications are noisy and often disabled; a
+4. If the user wants it, leave a comment on the PR
+   (`gh pr comment <n> --body "..."`) saying it is ready for re-review. Push notifications are noisy and often disabled; a
    comment is the reliable signal.
-
-Progress-report comments (starting, progress, completed, blockers) on the PR
-keep async collaborators informed without a separate channel.
 
 ## Merge
 
@@ -63,9 +63,11 @@ squash plus branch deletion is the usual default.
 
 ```bash
 git checkout main
-git pull --rebase
-git branch -d feature/oauth-refresh-token
-git remote prune origin
+git pull --ff-only
+git fetch --prune
 ```
+
+`--delete-branch` already removed the local branch. A squash-merged branch is
+not an ancestor of trunk, so `git branch -d` would refuse it anyway.
 
 Then verify the merge landed: `git log --oneline -5`.

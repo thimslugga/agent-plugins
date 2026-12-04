@@ -33,10 +33,9 @@ closers, sidebars, and hedging.
 
 - `SKILL.md`: the whole skill. Front matter carries
   `disable-model-invocation: true`, so it never applies until invoked.
-- `agents/openai.yaml`: Codex UI metadata (`display_name`,
-  `short_description`, `default_prompt`), with
-  `allow_implicit_invocation: false` to preserve the opt-in posture.
-  Other harnesses ignore it.
+- `agents/openai.yaml`: display name and short description for
+  OpenAI-compatible agents, with `allow_implicit_invocation: false` to
+  preserve the opt-in posture.
 - `agents/gemini.toml`: Gemini CLI custom-command definition (`/i-have-adhd`).
 - `LICENSE`: MIT (Ayoub Ghriss). See Attribution below.
 

@@ -1,37 +1,61 @@
-# browser39-websearch
+# browser39 skill
 
-Agent skill for searching and fetching the web through the browser39 headless-browser MCP server.
+Agent guidance for installing, configuring, and using browser39 through MCP,
+CLI, and JSONL. It covers focused Markdown extraction, search recovery, DOM/forms,
+sessions, and Python/TypeScript/Rust agent integrations.
 
-browser39 is a single ~52MB Rust binary (embedded V8, no external browser) exposing 29 MCP tools: search, fetch, click, fill, DOM queries, cookies, sessions, and config management. This skill pairs the binary with a usage strategy: CAPTCHA-aware search engine rotation and token-efficient content preselection.
+## Start here
 
-## Layout
+Load [SKILL.md](SKILL.md) through your agent's skill loader. Its task table routes
+to the detailed references:
 
-- `SKILL.md` — the skill contract: usage strategy plus an Installation section.
-- `scripts/install-browser39` — installs the browser39 binary (latest GitHub release for your OS/arch) into `~/.local/bin`. Flags: `--version`, `--dir`, `--force`, `--dry-run`.
-- `agents/openai.yaml` — Codex UI metadata.
+- [Installation](references/installation.md): skill loading, binary installation,
+  npm/Cargo/source alternatives, and Claude Code/Desktop registration.
+- [Configuration](references/configuration.md): file selection, search, sessions,
+  auth, cookies, localStorage, headers, redaction, and MCP configuration tools.
+- [Browsing](references/browsing.md): section extraction, selectors, DOM queries,
+  forms, and search-engine fallback.
+- [Transports](references/transports.md): mode selection and MCP tools/resources.
+- [Watch](references/watch.md): JSONL startup, append-only files, protocol,
+  readiness, retries, rotation, and shutdown.
+- [Integrations](references/integrations.md): complete bundled
+  [Python](assets/integrations/browser39_tools.py),
+  [TypeScript](assets/integrations/browser39_tools.ts), and
+  [Rust](assets/integrations/browser39_tools.rs) watch wrappers and adaptation notes.
+- [Rust library](references/rust-library.md): direct embedding with a complete
+  application example, dependencies, configuration, persistence, and redaction.
 
-## Usage
+Run `./scripts/install-browser39` from this folder to install the binary.
+It does not register an MCP server. See the installation reference for setup.
+[assets/config.toml](assets/config.toml) is an optional starting template; it does
+not change an active configuration until selected or copied into place.
 
-1. Install: `./scripts/install-browser39`
-2. Verify: `browser39 --version`
-3. Register in your MCP client: `{"mcpServers": {"browser39": {"command": "browser39", "args": ["mcp"]}}}`
-4. Load this skill whenever using browser39's MCP tools for web search/fetch.
+## Validation
 
-## Harness notes
+The skill targets upstream commit `a0182503031a1bee83c99af8ff531cdabc670bb5` and
+CLI 2.0.0. The references identify source-verified behavior where upstream docs
+conflict. Inspect the installed CLI and tool schemas for other releases.
 
-- Requires shell and network access.
-- The installer needs only `curl` on PATH: no Rust, npm, or browser. `BROWSER39_INSTALL_DIR` overrides the install dir, like `--dir`.
-- `SKILL.md` is the usage contract: engine rotation on CAPTCHA signals, two-step section-preselection fetches, DOM queries for single values.
+```bash
+uv run --script ../agent-skills-creator/scripts/quick_validate.py .
+bash -n scripts/install-browser39 tests/fixtures/mock-command
+shellcheck -x -S style -o all scripts/install-browser39 tests/fixtures/mock-command tests/install-browser39.bats
+shfmt -i 2 -ci -bn -s -d scripts/install-browser39 tests/fixtures/mock-command tests/install-browser39.bats
+bats tests/install-browser39.bats
+./scripts/install-browser39 --dry-run
+```
 
-## Testing
+The Bats suite requires bats-core 1.7+ and uses isolated directories and mock
+downloads. The installer requires Bash 3.2+, curl, and standard system utilities.
+A latest-release dry run contacts GitHub without installing a binary.
 
-- `bash -n scripts/install-browser39`
-- `shellcheck -S warning scripts/install-browser39`
-- `shfmt -d scripts/install-browser39`
-- `./scripts/install-browser39 --dry-run`
-- Full run into a temp dir: `./scripts/install-browser39 --dir /tmp/b39-test`, then `/tmp/b39-test/browser39 --version`
+## Sources and attribution
 
-## Attribution
-
-- The browser39 binary: [alejandroqh/browser39](https://github.com/alejandroqh/browser39) (GitHub releases, fetched by `scripts/install-browser39`).
-- The skill itself (`SKILL.md`, `license: MIT`, `version: 1.1.0`), `scripts/install-browser39`, `README.md`, and `agents/openai.yaml` are original to this install; there is no upstream skill.
+The user-facing instructions cite the upstream README, installation guides,
+configuration and selector references, transport skill docs, and language
+examples. Browser39 source is [Apache-2.0 licensed](https://github.com/alejandroqh/browser39/blob/main/LICENSE).
+The bundled integration sources retain that
+[license](assets/integrations/LICENSE); their
+[manifest](assets/integrations/UPSTREAM.json) records exact source hashes.
+They are unmodified vendor examples, excluded from local style formatting.
+This local skill's instructions retain their MIT frontmatter license.

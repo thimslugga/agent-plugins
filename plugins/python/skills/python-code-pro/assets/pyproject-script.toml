@@ -3,13 +3,16 @@
 # Written next to single-file scripts by scripts/new-script (skipped when a
 # ruff config is already discoverable in the directory or its parents, or
 # with --no-config). Lets plain `scripts/check` enforce the shared standard
-# with no flags: ruff/mypy/ty pick this file up automatically.
+# with no flags: Ruff and the selected type checker read this file.
 #
 # Same curated ruff rule set as the project template — keep the `select`
 # list in sync with assets/pyproject.toml. Script-appropriate relaxations:
 #   D    docstrings not required on every function
-#   ANN  annotations not forced (mypy still strictly checks what IS annotated)
+#   ANN  annotations not forced (the checker still checks annotated code)
 #   T201 print() allowed (a script's stdout is its real output)
+
+[dependency-groups]
+dev = ["pyrefly>=1.2,<2"]
 
 [tool.ruff]
 line-length = 100
@@ -68,11 +71,14 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 [tool.ruff.lint.mccabe]
 max-complexity = 12
 
+[tool.pyrefly]
+preset = "default"
+
+[tool.mypy]
 # mypy is strict except the annotation *requirements* are off, mirroring the
 # ANN relaxation above: annotated code is checked hard, untyped helpers are
 # not forced to annotate. scripts/check runs mypy config-driven (no --strict
 # override) so these settings are honored.
-[tool.mypy]
 strict = true
 disallow_untyped_defs = false
 disallow_incomplete_defs = false

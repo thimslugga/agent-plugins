@@ -6,6 +6,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/lint-config.sh
+source "$SCRIPT_DIR/lib/lint-config.sh"
 ASSETS_DIR="$(cd -- "$SCRIPT_DIR/../assets" && pwd)"
 
 usage() {
@@ -13,7 +15,8 @@ usage() {
 Usage: init-config [--force]
 
 Installs .golangci.yml (curated golangci-lint config) and .editorconfig
-from the skill assets into the current directory.
+from the skill assets into the current directory. Preserves lint configuration
+found here or in a parent directory unless --force is given.
 
   --force     overwrite existing files
 EOF
@@ -57,7 +60,11 @@ install_one() {
   echo "wrote $dest"
 }
 
-install_one "$ASSETS_DIR/.golangci.yml" ".golangci.yml"
+if [[ $force -eq 0 ]] && existing_config=$(find_config_upwards "$(pwd -P)"); then
+  echo "skip: using $existing_config"
+else
+  install_one "$ASSETS_DIR/.golangci.yml" ".golangci.yml"
+fi
 install_one "$ASSETS_DIR/.editorconfig" ".editorconfig"
 
 # Best-effort YAML validation when PyYAML is available; golangci-lint

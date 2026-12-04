@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+
 # SessionStart hook: injects the full i-have-adhd ruleset when the user has
 # opted in by creating $CLAUDE_CONFIG_DIR/.i-have-adhd-always (default ~/.claude).
 # Never blocks session start: any failure exits 0.

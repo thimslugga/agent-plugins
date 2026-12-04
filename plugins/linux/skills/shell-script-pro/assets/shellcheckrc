@@ -2,7 +2,9 @@
 
 # Default dialect when it cannot be detected from the shebang or extension.
 shell=bash
-#shell=
+#shell=dash
+#shell=sh
+#shell=ksh
 
 # Only report findings at this severity or above: error, warning, info, style.
 # The Shell Script Pro bar is "clean at style" (everything, plus enable=all).
@@ -23,7 +25,8 @@ source-path=SCRIPTDIR
 #   disable=require-variable-braces
 enable=all
 
-# --- Disabled checks (each with a reason) ---
+# Disabled checks (each with a reason)
+
 # SC1091: don't warn about sourced files ShellCheck can't find or open;
 # unresolved sources are common in install scripts and vendored trees.
 disable=SC1091

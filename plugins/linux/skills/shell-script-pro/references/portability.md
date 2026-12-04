@@ -1,4 +1,4 @@
-# Portability
+# Shell Script Portability
 
 Decide the target before writing, because the target decides the syntax.
 
@@ -11,8 +11,8 @@ historical Autoconf workarounds from current POSIX requirements.
 This skill's rule: `#!/usr/bin/env bash` when macOS is in scope,
 `#!/bin/bash` for Linux-only scripts. (Google's guide prefers `#!/bin/bash`
 everywhere; we diverge because macOS ships bash 3.2 at `/bin/bash`, which
-lacks associative arrays, `mapfile`, and other 4.0+ features this skill's
-template relies on.)
+lacks associative arrays, `mapfile`, and other 4.0+ features some scripts
+need.)
 
 | Shebang | Use when | Cost |
 | --- | --- | --- |
@@ -30,10 +30,13 @@ file, and execute the test suite under `dash` (see `references/dash-and-posh.md`
 ## Bash version gates
 
 ```bash
-if (( BASH_VERSINFO[0] < 4 )); then
-  die "bash 4 or newer required, found ${BASH_VERSION}"
-fi
+require_bash_version 4 3 # Example: this script uses namerefs.
 ```
+
+The [executable scaffolds](scaffolding.md) provide this helper. It returns 0
+when the current Bash meets the requirement; otherwise it logs the required
+and actual versions and exits 2. Both templates use a 3.2 baseline; raise it
+to match the script's features rather than requiring a newer Bash everywhere.
 
 | Needs | Introduced in |
 | --- | --- |

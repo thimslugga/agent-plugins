@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-#
+set -euo pipefail
+
 # install-hooks.sh - install the i-have-adhd always-on hooks for supported agents.
 #
 # What it does:
@@ -19,17 +20,19 @@
 #   ./scripts/install-hooks.sh --agent codex
 #   ./scripts/install-hooks.sh --uninstall
 
-set -euo pipefail
-
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
+
 SKILL_DIR="$(dirname -- "$SCRIPT_DIR")"
 readonly SKILL_DIR
+
 readonly SKILL_NAME="i-have-adhd"
+
 readonly HOOKS_DIR="$SKILL_DIR/hooks"
 readonly HOOK_MATCHER="startup|resume|clear|compact"
 readonly HOOK_STATUS="Checking i-have-adhd always-on flag..."
 readonly HOOK_TIMEOUT=30
+
 readonly AGENTS_SNIPPET_START="<!-- i-have-adhd always-on: start -->"
 readonly AGENTS_SNIPPET_END="<!-- i-have-adhd always-on: end -->"
 

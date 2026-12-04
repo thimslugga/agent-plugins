@@ -13,6 +13,7 @@ description: >-
   custom or human rather than AI-generated, or mentions AI slop, looks AI-made,
   generic, vibe-coded, Tailwind, or shadcn. Trigger even if they never say vibe-coded.
 compatibility: "Requires Python 3.10+ (stdlib only, no dependencies)"
+allowed-tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 
 # unslop-ui

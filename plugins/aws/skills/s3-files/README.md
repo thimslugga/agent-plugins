@@ -3,11 +3,6 @@
 Agent skill for sharing files through Amazon S3 with time-limited pre-signed
 URLs. No bucket ever needs to be public.
 
-Derived from the `s3-files` sample in
-[aws-samples/sample-OpenClaw-on-AWS-with-Bedrock](https://github.com/aws-samples/sample-OpenClaw-on-AWS-with-Bedrock)
-(MIT-0), then reviewed for bugs and refactored to the open Agent Skills spec.
-See Attribution for the full list of fixes.
-
 ## What it does
 
 - `scripts/upload.js` — upload a local file, get a download link

@@ -18,7 +18,7 @@
 
 ## Namespacing and prefixes
 
-Bash has no native namespaces. Standalone scripts use plain function names such as `err()`, `cleanup()`, and `main()`.
+Bash has no native namespaces. Standalone scripts use plain function names such as `error()`, `cleanup()`, and `main()`.
 Do not prefix these functions with the script name, regardless of script size.
 Libraries may prefix functions with the library or package name, using `::` as the delimiter, to avoid collisions when sourced.
 
@@ -32,7 +32,7 @@ Avoid colon-delimited names in interactive completion functions; they do not wor
 
 ```bash
 # Standalone script
-err() {
+error() {
   printf '%s\n' "$*" >&2
 }
 
@@ -43,6 +43,9 @@ mypackage::my_func() {
 ```
 
 ## Preferred names
+
+For responsibilities, abstraction levels, usage comments, and parameter names,
+see [Function design](style-cheatsheet.md#function-design).
 
 Before inventing a name, check the curated lists: `references/function-names.txt`
 for functions, `references/variable-names.txt` for constants and variables.

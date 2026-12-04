@@ -36,7 +36,7 @@ Conventions
  11. log                   Generic timestamped log line
  12. info                  Informational message
  13. warn                  Warning message (to stderr)
- 14. err                   Error message (to stderr; Google's name)
+ 14. error                 Error message (to stderr)
  15. debug                 Message shown only when DEBUG/VERBOSE is set
  16. die                   Print error and exit non-zero
  17. setup_colors          Enable ANSI colors once at startup (tty, NO_COLOR)
@@ -119,7 +119,7 @@ Conventions
  82. elapsed_time          Human-readable duration since START_TIME
 
 [ Configuration & environment ]
- 83. load_config           Source/parse a config file
+ 83. load_config           Parse an allowlisted KEY=value file
  84. load_env              Load KEY=VALUE pairs from a .env file
  85. get_config            Read a config value with default
  86. set_config            Write/update a config value

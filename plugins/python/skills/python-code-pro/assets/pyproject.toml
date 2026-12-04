@@ -5,8 +5,8 @@
 #   __PROJECT_NAME__  distribution name, e.g. "my-tool"
 #   __SOURCE_DIR__    top-level source directory, e.g. "src"
 #
-# Everything else is the shared standard: ruff (lint + format), ty, mypy
-# strict. Base adapted from a real project config; project-specific choices
+# Defaults for new projects: Ruff and Pyrefly, with mypy as an alternative.
+# Base adapted from a real project config; project-specific choices
 # were parameterized or demoted to commented examples.
 
 [project]
@@ -17,12 +17,13 @@ requires-python = ">=3.12"
 [dependency-groups]
 dev = [
     "ruff",
-    "ty",
-    "mypy",
+    "pyrefly>=1.2,<2",
     "pytest",
     "pytest-asyncio",
     "pytest-cov",
 ]
+
+mypy = ["mypy"]
 
 [tool.uv]
 exclude-newer = "3 days"
@@ -35,7 +36,7 @@ line-length = 100
 indent-width = 4
 # target-version is inferred from [project].requires-python; set it here only if you don't declare that.
 #target-version = "py312"
-include = ["pyproject.toml", "__SOURCE_DIR__/**/*.py"]
+include = ["pyproject.toml", "__SOURCE_DIR__/**/*.py", "test/**/*.py", "tests/**/*.py"]
 exclude = [
     ".bzr",
     ".direnv",
@@ -130,7 +131,9 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 #isort = { combine-as-imports = true, known-first-party = ["mypackage"] }
 
 [tool.ruff.lint.per-file-ignores]
-"__SOURCE_DIR__/test_*.py" = ["S101", "ANN", "D", "ARG", "PLR2004"]
+"test/**/*.py" = ["S101", "ANN", "D", "ARG", "PLR2004"]
+"tests/**/*.py" = ["S101", "ANN", "D", "ARG", "PLR2004"]
+"__SOURCE_DIR__/**/test_*.py" = ["S101", "ANN", "D", "ARG", "PLR2004"]
 "**/cli.py" = ["T201"]   # CLIs may print
 
 [tool.ruff.lint.pydocstyle]
@@ -164,8 +167,11 @@ line-ending = "auto"
 docstring-code-format = false
 docstring-code-line-length = "dynamic"
 
-[tool.ty.rules]
-index-out-of-bounds = "ignore"
+[tool.pyrefly]
+preset = "strict"
+python-version = "3.12"
+search-path = ["__SOURCE_DIR__"]
+# Default file discovery includes Python sources in both test/ and tests/.
 
 # See https://mypy.readthedocs.io/en/latest/config_file.html for more mypy options.
 [tool.mypy]
@@ -190,18 +196,18 @@ markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
 ]
 asyncio_mode = "strict"
-testpaths = ["__SOURCE_DIR__"]
+testpaths = ["__SOURCE_DIR__", "test", "tests"]
 python_files = "test_*.py"
 python_classes = "Test*"
 python_functions = "test_*"
-addopts = "--cov=__SOURCE_DIR__ --cov-report=term-missing --cov-fail-under=90 -m 'not e2e'"
+addopts = ["--cov=__SOURCE_DIR__", "--cov-report=term-missing", "--cov-fail-under=90", "-m", "not e2e"]
 # Expected warnings you don't want failing the suite, e.g.:
 #filterwarnings = [
 #    "ignore:some warning you expect:RuntimeWarning",
 #]
 
 [tool.coverage.run]
-omit = ["__SOURCE_DIR__/test_*.py"]
+omit = ["__SOURCE_DIR__/**/test_*.py", "test/*", "tests/*"]
 
 [tool.coverage.report]
 exclude_also = [

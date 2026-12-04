@@ -9,11 +9,10 @@
 # keep the two in sync. Script-appropriate relaxations:
 #   govet        default analyzers only (no enable-all: lighter, fewer surprises)
 #   errcheck     defaults (blank identifiers and type assertions not flagged)
-#   err113       off: one-shot programs may use errors.New / fmt.Errorf freely
 #   ireturn      off: scripts rarely define interfaces
 #   unparam      off: flag callbacks and handlers often ignore params
 #   dupl         off: a little repetition is fine in a 100-line program
-#   thelper      off: scripts rarely have tests
+#   thelper, usetesting off: scripts rarely have tests
 #   rowserrcheck, sqlclosecheck off: no SQL in one-shot programs (bodyclose kept)
 
 version: "2"
@@ -44,21 +43,35 @@ linters:
     - intrange
     - usestdlibvars
     - copyloopvar
+    - durationcheck
+    - containedctx
+    - noctx
+    - fatcontext
     - bodyclose
     - nolintlint
   settings:
+    errcheck:
+      exclude-functions:
+        - fmt.Fprint(os.Stdout)
+        - fmt.Fprintf(os.Stdout)
+        - fmt.Fprintln(os.Stdout)
+    errorlint:
+      errorf: false
+    nolintlint:
+      require-specific: true
+      require-explanation: true
     revive:
       enable-all-rules: false
       rules:
         - name: exported
         - name: package-comments
         - name: indent-error-flow
+        - name: var-naming
     cyclop:
       max-complexity: 15
   exclusions:
     generated: lax
     presets:
-      - std-error-handling
       - common-false-positives
 
 formatters:

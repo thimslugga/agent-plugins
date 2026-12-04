@@ -18,10 +18,10 @@ agent grind on the work until it beats a real reference.
 2. **Set the bar.** If the user supplied a reference, use it. If not,
    offer 2 or 3 candidate bars, one line each, and stop. Wait for the
    pick; do not write the prompt yet.
-3. **Write the prompt.** One block, paste-ready, around 120 to 180
+3. **Write the prompt.** One block, paste-ready, around 150 to 210
    words, no preamble, no headings inside it, no narration after it.
-4. **Offer to run it.** One flat line under the prompt: "I can run this
-   here." Not a question.
+4. **Offer to run it.** Under the prompt: a one-line cost warning, then
+   "I can run this here." Not a question.
 
 The bar is the whole trick. It must be named (a specific thing, not a
 category), fetchable (the critic can actually obtain it), and comparable
@@ -35,17 +35,18 @@ The generated prompt keeps a harsh critic honest: separate agent, fresh
 context, blind A/B against the bar, names the single biggest remaining
 gap. Exit only when ours wins blind or the user stops the run, never
 after a fixed round count. Minimal wins: no architecture, no file
-layout, no decomposition, no round count, no stack choice unless the
+layout, no list of pieces, no round count, no stack choice unless the
 user demanded them.
 
 ## Layout
 
-- `SKILL.md`: the whole skill. Faithful to upstream, including the
-  Portability section for non-Claude-Code agents.
-- `agents/openai.yaml`: Codex UI metadata (`display_name`,
-  `short_description`, `default_prompt`). Other harnesses ignore it.
-- `LICENSE` note: the upstream repo is licensed CC BY 4.0; the zip the
-  user supplied contained only `SKILL.md`. See Attribution below.
+- `SKILL.md`: the whole skill, upstream plus the local changes listed
+  under Attribution, including the Portability section for
+  non-Claude-Code agents.
+- `agents/openai.yaml`: display name and short description for
+  OpenAI-compatible agents.
+- No `LICENSE` file is shipped; the upstream repo is licensed CC BY 4.0.
+  See Attribution below.
 
 ## Usage
 
@@ -81,7 +82,7 @@ Code features. How the loop runs elsewhere:
 No tests ship with the skill; it is a single-file prompt-authoring
 skill. The sanity check after any edit: generate a prompt for a
 concrete goal (e.g. "landing page for my running brand") and verify
-the output is one 120-to-180-word block with a baked-in,
+the output is one 150-to-210-word block with a baked-in,
 named-and-fetchable bar, blind critic comparison, and no
 over-specification.
 
@@ -94,5 +95,36 @@ over-specification.
 - License: Creative Commons Attribution 4.0 International (CC BY 4.0).
   The user-supplied zip contained only `SKILL.md`; the license file
   lives in the upstream repo.
-- Changes: `SKILL.md` is unchanged from upstream. Added `README.md` and
-  `agents/openai.yaml`.
+- Changes: added `README.md` and `agents/openai.yaml`. `SKILL.md` was
+  identical to upstream `main` (checked 2026-11-09) and has since been
+  modified locally (see below).
+
+### Local changes to SKILL.md
+
+Changes from a review of the upstream skill. Re-apply or drop them when
+syncing with upstream.
+
+- **Stronger exit.** Ours must win twice in a row with the order
+  swapped, not once, and then the whole is compared against the bar, not
+  only the parts. The template also tells the critic to shuffle the
+  order and judge on substance.
+- **Stall exit.** Three rounds with no new gap stops the run and asks
+  the user. This is not a round count; the "never a round count" rule
+  stands, with stall as the only other exit.
+- **Cost warning.** Step 4 adds a one-line note that the loop is
+  open-ended and runs many agents.
+- **No-public-bar fallback.** The bar section covers goals with no
+  public reference (user-supplied example, shared competitor output,
+  prior work, or an agreed rubric), and warns that famous bars are
+  recognisable even when labels are stripped.
+- **Headless step 2.** If the skill cannot ask, it picks the hardest
+  reachable bar and states it.
+- **Examples match the rules.** Removed the lists of pieces that
+  contradicted "no decomposition"; tool names are allowed when the bar
+  needs them (a browser for visual goals). Length range is now 150 to
+  210 words to fit the additions.
+- **Portability fix.** The swap now names the last three lines, so the
+  Claude-only `/loop` paragraph is replaced too.
+- **Description.** Dropped the "loop until it beats X" trigger, which
+  overlapped the built-in `loop` skill, and added a "not for" line.
+- **Removed** the no-op "restate the goal in your head" step text.

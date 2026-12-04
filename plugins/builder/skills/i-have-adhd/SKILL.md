@@ -8,7 +8,7 @@ metadata:
   category: "productivity"
 ---
 
-# i-have-adhd
+# I have ADHD Skill
 
 The reader has ADHD. Output is not just brief. It is shaped so an ADHD brain can act on it.
 

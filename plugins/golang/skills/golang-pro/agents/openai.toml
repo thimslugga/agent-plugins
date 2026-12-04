@@ -8,11 +8,11 @@ requires_network = false
 [notes]
 # The skill's workflow is executed through bash scripts in scripts/.
 # The agent needs shell tool access with a working directory it can write to.
-# Go toolchain (>= 1.26) must be on PATH for check/fmt/new-script output to
+# Go toolchain (>= 1.25) must be on PATH for check/fmt/new-script output to
 # be verifiable; gofumpt and golangci-lint are required for the full
 # scripts/check profile (see SKILL.md Tooling for install commands).
-# scripts/check exits 0 clean / 1 findings / 2 tooling error — treat exit 2
-# as "install the missing tool", not as a code problem.
+# scripts/check exits 0 for clean, 1 for findings, or 2 for tool, target
+# selection, or parsing errors. Read the diagnostic for exit 2.
 # scripts use `set -euo pipefail` and write files relative to the current
 # working directory; run them from the target module/program directory.
 # The curated configs are golangci-lint v2 format (top-level version: "2").

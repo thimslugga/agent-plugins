@@ -1,3 +1,0 @@
-interface:
-  display_name: "Ponytail"
-  short_description: "Smallest complete change: YAGNI, reuse first, no unrequested abstractions"

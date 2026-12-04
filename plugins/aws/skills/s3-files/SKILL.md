@@ -4,14 +4,12 @@ description: Share files through Amazon S3 without public buckets. Upload a loca
 license: MIT-0
 compatibility: Node.js >= 18; AWS credentials with s3:PutObject and s3:GetObject on the configured bucket
 metadata:
-  upstream: aws-samples/sample-OpenClaw-on-AWS-with-Bedrock (skills/s3-files-skill), refactored
   version: "1.0.0"
 ---
 
 # s3-files
 
-Upload files to Amazon S3 and share them with time-limited pre-signed URLs.
-No bucket ever needs to be public.
+Upload files to Amazon S3 and share them with time-limited pre-signed URLs. No bucket needs to be made public.
 
 ## Setup
 

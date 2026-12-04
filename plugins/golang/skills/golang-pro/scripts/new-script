@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
 # new-script: scaffold an idiomatic Go one-shot program (package main,
 # run() error pattern, flag, slog) plus a script-profile .golangci.yml so
 # plain `scripts/check` enforces the standard with no flags.
-set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/lint-config.sh
+source "$SCRIPT_DIR/lib/lint-config.sh"
 ASSETS_DIR="$(cd -- "$SCRIPT_DIR/../assets" && pwd)"
 
 usage() {
@@ -27,6 +30,7 @@ EOF
 to_stdout=0
 write_config=1
 name=""
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --stdout)
@@ -78,14 +82,23 @@ template() {
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"log/slog"
 	"os"
 )
 
+var errUsage = errors.New("invalid command-line usage")
+
 func main() {
-	if err := run(os.Args[1:]); err != nil {
+	err := run(os.Args[1:])
+	switch {
+	case err == nil:
+		return
+	case errors.Is(err, errUsage):
+		os.Exit(2)
+	default:
 		slog.Error("fatal", "err", err)
 		os.Exit(1)
 	}
@@ -95,7 +108,10 @@ func run(args []string) error {
 	fs := flag.NewFlagSet("$cmd", flag.ContinueOnError)
 	verbose := fs.Bool("verbose", false, "enable debug logging")
 	if err := fs.Parse(args); err != nil {
-		return err
+		if errors.Is(err, flag.ErrHelp) {
+			return nil
+		}
+		return errUsage
 	}
 
 	level := slog.LevelInfo
@@ -109,22 +125,6 @@ func run(args []string) error {
 	return nil
 }
 EOF
-}
-
-# Walk up from $1 looking for an existing golangci-lint config; print the hit.
-find_config_upwards() {
-  local dir="$1"
-  local cfg
-  while true; do
-    for cfg in .golangci.yml .golangci.yaml .golangci.toml .golangci.json; do
-      if [[ -e "$dir/$cfg" ]]; then
-        printf '%s\n' "$dir/$cfg"
-        return 0
-      fi
-    done
-    [[ $dir == "/" ]] && return 1
-    dir="$(dirname -- "$dir")"
-  done
 }
 
 if [[ $to_stdout -eq 1 ]]; then

@@ -3,7 +3,7 @@ id: "<NNNN>"
 title: "<active verb phrase, e.g. 'Migrate to SQLite cache'>"
 status: <proposed | accepted | rejected | deprecated | superseded>
 date: "<YYYY-MM-DD>"
-deciders: [<name>, <name>]
+deciders: ["<person's name or personal handle>"]
 tags: [<area>, <area>]
 supersedes: []
 superseded_by: []

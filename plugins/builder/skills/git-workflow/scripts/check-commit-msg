@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """Validate a git commit message against Conventional Commits 1.0.0.
 
 Usage:
@@ -8,9 +9,13 @@ Usage:
 
 Exit 0 when the message is spec-compliant, 1 otherwise. Warnings (unknown
 type, long subject) go to stderr but do not fail; only spec violations fail.
+Messages that git generates (merge, revert, fixup!/squash!/amend!) are
+accepted unchanged.
 
-Install as a hook to enforce the format:
-    cp scripts/check-commit-msg .git/hooks/commit-msg
+Optional hook install (only when the user asks for it; symlink so it stays
+current, and skip if the repo uses core.hooksPath, husky, lefthook or
+pre-commit):
+    ln -s "$(realpath scripts/check-commit-msg)" .git/hooks/commit-msg
 """
 
 from __future__ import annotations
@@ -42,7 +47,9 @@ KNOWN_TYPES = frozenset(
 SUBJECT_RE = re.compile(
     r"^(?P<type>[A-Za-z]+)(?P<scope>\([^()\s]+\))?(?P<breaking>!)?: (?P<desc>.+)$"
 )
-FOOTER_TOKEN_RE = re.compile(r"^(?P<token>[A-Za-z-]+|BREAKING CHANGE)(?P<sep>: | #)")
+# Subjects git writes itself; a commit-msg hook must not reject them.
+GIT_GENERATED_RE = re.compile(r'^(Merge |Revert "|(fixup|squash|amend)! )')
+SCISSORS = "# ------------------------ >8 ------------------------"
 
 
 def _warn(msg: str) -> None:
@@ -57,6 +64,8 @@ def validate(message: str) -> list[str]:
         return ["empty commit message"]
 
     subject = lines[0]
+    if GIT_GENERATED_RE.match(subject):
+        return []
     match = SUBJECT_RE.match(subject)
     if not match:
         return [
@@ -66,8 +75,6 @@ def validate(message: str) -> list[str]:
 
     commit_type = match.group("type")
     desc = match.group("desc")
-    if not desc.strip():
-        errors.append("description must not be empty")
     if desc != desc.strip():
         errors.append("description must not have leading/trailing whitespace")
     if desc.rstrip().endswith("."):
@@ -85,23 +92,6 @@ def validate(message: str) -> list[str]:
     # Body must begin one blank line after the description.
     if len(lines) > 1 and lines[1].strip():
         errors.append("body must begin one blank line after the description")
-
-    # Footers, if present, follow one blank line after the body.
-    in_footer = False
-    for i, line in enumerate(lines[1:], start=1):
-        if not line.strip():
-            in_footer = False
-            continue
-        if FOOTER_TOKEN_RE.match(line):
-            in_footer = True
-            continue
-        if in_footer:
-            # Continuation of a multi-line footer value is allowed.
-            continue
-        if i > 1 and not lines[i - 1].strip():
-            # First non-blank line after a blank line that is not a valid
-            # footer token is the start of the body; that's fine.
-            continue
 
     # A lowercase 'breaking change' footer token is a spec violation.
     for line in lines:
@@ -137,7 +127,9 @@ def main(argv: list[str] | None = None) -> int:
     else:
         parser.error("provide a message file, --message, or pipe the message on stdin")
 
-    # Strip git's comment lines (commit-msg hook files contain them).
+    # Drop everything below git's scissors line (commit.verbose appends the
+    # diff there), then strip git's comment lines.
+    message = message.split(SCISSORS)[0]
     message = "\n".join(
         line for line in message.split("\n") if not line.startswith("#")
     )

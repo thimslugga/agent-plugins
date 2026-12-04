@@ -7,7 +7,7 @@ Ported from Ataraxy-Labs/sem (MIT OR Apache-2.0). See Attribution below.
 ## Layout
 
 - `SKILL.md`: the skill: the four questions and their verbs, MCP-first guidance, the full CLI reference, how to draw the blast radius in a reply, the install check
-- `agents/openai.yaml`: Codex UI metadata (`display_name`, `short_description`); other harnesses ignore it
+- `agents/openai.yaml`: Codex interface metadata
 
 ## Usage
 

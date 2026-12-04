@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for scripts/check-commit-msg. Run: python3 -m unittest discover -s tests"""
+"""Tests for scripts/check-commit-msg. Run: python3 -m unittest discover -s scripts/tests"""
 
 import importlib.machinery
 import importlib.util
@@ -84,6 +84,28 @@ class ValidateTest(unittest.TestCase):
     def test_lowercase_breaking_change_footer(self):
         errors = validate("feat: change thing\n\nbreaking change: stuff breaks")
         self.assertTrue(any("uppercase" in e for e in errors))
+
+
+class GitGeneratedTest(unittest.TestCase):
+    def test_git_generated_subjects_pass(self):
+        for msg in (
+            'Revert "feat: add thing"',
+            "Merge branch 'main' into feature/x",
+            "fixup! feat: add thing",
+            "squash! feat: add thing",
+            "amend! feat: add thing",
+        ):
+            self.assertEqual(validate(msg), [], msg)
+
+    def test_scissors_diff_ignored(self):
+        msg = (
+            "feat: add thing\n"
+            "# ------------------------ >8 ------------------------\n"
+            "diff --git a/x b/x\n"
+            "+not a body line\n"
+        )
+        code = _mod.main(["--message", msg])
+        self.assertEqual(code, 0)
 
 
 class MainTest(unittest.TestCase):

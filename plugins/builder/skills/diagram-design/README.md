@@ -68,8 +68,6 @@ plus Chromium; see `references/export.md`.
 
 ## Testing
 
-- At install (2026-10-09), `SKILL.md` frontmatter parsed with `name`,
-  `description`, `license: MIT`, and payload version 2.6.
 - `python3 -m py_compile scripts/*.py` — all five scripts compile.
 - `python3 scripts/self_check.py assets/example-flowchart.html` — passes (`OK`).
 - All 60 `references/*.md` links from `SKILL.md` resolve.

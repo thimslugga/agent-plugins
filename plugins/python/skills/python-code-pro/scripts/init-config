@@ -1,114 +1,98 @@
-#!/usr/bin/env bash
-# init-config: install the shared Python standard into a project:
-# assets/pyproject.toml -> ./pyproject.toml,
-# assets/pre-commit-config.yaml -> ./.pre-commit-config.yaml,
-# assets/pyrightconfig.json -> ./pyrightconfig.json (editor-only), and
-# assets/.editorconfig -> ./.editorconfig,
-# with __PROJECT_NAME__ / __SOURCE_DIR__ substituted. Never overwrites
-# without --force.
-set -euo pipefail
+#!/usr/bin/env python3
+"""Install the python-code-pro project configuration in the current directory."""
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-ASSETS_DIR="$(cd -- "$SCRIPT_DIR/../assets" && pwd)"
+from __future__ import annotations
 
-usage() {
-  cat <<'EOF'
-Usage: init-config [--name <project-name>] [--src-dir <dir>] [--force]
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import sys
+from tempfile import TemporaryDirectory
+import tomllib
 
-Installs pyproject.toml, .pre-commit-config.yaml, pyrightconfig.json
-(editor-only Pylance/pyright config), and .editorconfig from the skill assets.
-Placeholders substituted: __PROJECT_NAME__, __SOURCE_DIR__.
-
-  --name      distribution name (default: current directory name, sanitized)
-  --src-dir   top-level source directory (default: src)
-  --force     overwrite existing files
-EOF
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+FILES = {
+    "pyproject.toml": "pyproject.toml",
+    ".pre-commit-config.yaml": "pre-commit-config.yaml",
+    "pyrightconfig.json": "pyrightconfig.json",
+    ".editorconfig": ".editorconfig",
 }
 
-name=""
-src_dir="src"
-force=0
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --name)
-      name="$2"
-      shift 2
-      ;;
-    --src-dir)
-      src_dir="$2"
-      shift 2
-      ;;
-    --force)
-      force=1
-      shift
-      ;;
-    -h | --help)
-      usage
-      exit 0
-      ;;
-    --)
-      shift
-      break
-      ;;
-    -*)
-      echo "error: unknown flag $1" >&2
-      usage >&2
-      exit 2
-      ;;
-    *)
-      echo "error: unexpected argument $1" >&2
-      usage >&2
-      exit 2
-      ;;
-  esac
-done
 
-if [[ -z $name ]]; then
-  name="$(basename -- "$PWD")"
-  name="$(printf '%s' "$name" | tr '[:upper:]_ ' '[:lower:]--' | tr -cd '[:lower:][:digit:]-')"
-  [[ -n $name ]] || {
-    echo "error: could not derive a name, pass --name" >&2
-    exit 2
-  }
-fi
+def validate(name: str, content: str) -> None:
+    """Parse generated TOML and the editor's JSON with full-line comments."""
+    if name == "pyproject.toml":
+        tomllib.loads(content)
+    elif name == "pyrightconfig.json":
+        json.loads(re.sub(r"(?m)^\s*//.*$", "", content))
 
-install_one() {
-  local src="$1" dest="$2"
-  if [[ -e $dest && $force -eq 0 ]]; then
-    echo "skip: $dest exists (use --force to overwrite)"
+
+def install(name: str, source: str, force: bool) -> None:
+    """Stage and validate the templates before publishing any of them."""
+    if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?", name):
+        message = f"invalid distribution name: {name!r}"
+        raise ValueError(message)
+    if not source or not source.isprintable():
+        message = "expected a nonempty source directory without control characters"
+        raise ValueError(message)
+    values = {"__PROJECT_NAME__": name, "__SOURCE_DIR__": source}
+    with TemporaryDirectory(dir=".") as temporary:
+        stage = Path(temporary)
+        pending = []
+        for filename, asset in FILES.items():
+            dest = Path(filename)
+            exists = dest.is_symlink() or dest.exists()
+            if exists and not force:
+                if filename == "pyproject.toml":
+                    validate(filename, dest.read_text(encoding="utf-8"))
+                print(f"skip: {dest} exists (use --force to overwrite)")
+                continue
+            if exists and not dest.is_file() and not dest.is_symlink():
+                message = f"expected a file at {dest}"
+                raise ValueError(message)
+            template = (ASSETS / asset).read_text(encoding="utf-8")
+            # The placeholders occur inside double-quoted TOML/JSON strings or comments.
+            content = re.sub(
+                r"__PROJECT_NAME__|__SOURCE_DIR__",
+                lambda match: json.dumps(values[match[0]], ensure_ascii=False)[1:-1],
+                template,
+            )
+            validate(filename, content)
+            staged = stage / filename
+            staged.write_text(content, encoding="utf-8")
+            if dest.is_file():
+                staged.chmod(dest.stat().st_mode & 0o777)
+            pending.append((staged, dest))
+        for staged, dest in pending:
+            if force:
+                staged.replace(dest)
+            else:
+                os.link(staged, dest)  # Atomic create without overwriting a concurrent install.
+            print(f"wrote {dest}")
+
+
+def main() -> int:
+    """Parse the initializer options and install the selected templates."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--name", help="distribution name (defaults to the directory name)")
+    parser.add_argument("--src-dir", default="src", help="source directory (default: src)")
+    parser.add_argument("--force", action="store_true", help="overwrite existing files")
+    args = parser.parse_args()
+    name = args.name
+    if name is None:
+        name = re.sub(
+            r"[^a-z0-9-]", "", Path.cwd().name.lower().replace("_", "-").replace(" ", "-")
+        )
+    try:
+        install(name, args.src_dir, args.force)
+    except (OSError, ValueError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    print(f"init-config: done (name={name} src-dir={args.src_dir})")
     return 0
-  fi
-  sed -e "s/__PROJECT_NAME__/${name}/g" -e "s#__SOURCE_DIR__#${src_dir}#g" \
-    "$src" >"$dest"
-  echo "wrote $dest"
-}
 
-pyright_existed=0
-[[ -e pyrightconfig.json ]] && pyright_existed=1
 
-install_one "$ASSETS_DIR/pyproject.toml" "pyproject.toml"
-install_one "$ASSETS_DIR/pre-commit-config.yaml" ".pre-commit-config.yaml"
-install_one "$ASSETS_DIR/pyrightconfig.json" "pyrightconfig.json"
-install_one "$ASSETS_DIR/.editorconfig" ".editorconfig"
-
-if ! python3 -c "import tomllib,sys; tomllib.load(open('pyproject.toml','rb'))" 2>/dev/null; then
-  echo "error: generated pyproject.toml is not valid TOML" >&2
-  exit 1
-fi
-if [[ $pyright_existed -eq 0 && -e pyrightconfig.json ]]; then
-  # pyrightconfig.json is JSONC (// comments allowed); strip full-line
-  # comments before validating.
-  if ! python3 -c '
-import json, re
-text = open("pyrightconfig.json", encoding="utf-8").read()
-json.loads(re.sub(r"(?m)^\s*//.*$", "", text))
-' 2>/dev/null; then
-    echo "error: generated pyrightconfig.json is not valid JSON" >&2
-    exit 1
-  fi
-fi
-if grep -qE '__PROJECT_NAME__|__SOURCE_DIR__' pyproject.toml .pre-commit-config.yaml pyrightconfig.json .editorconfig 2>/dev/null; then
-  echo "error: unreplaced placeholders remain" >&2
-  exit 1
-fi
-echo "init-config: done (name=$name src-dir=$src_dir)"
+if __name__ == "__main__":
+    sys.exit(main())

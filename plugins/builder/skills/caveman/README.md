@@ -80,10 +80,9 @@ replaces.
   Customized from upstream: the Classical-Chinese (`megacave` /
   `/caveman wenyan`) parts were removed (see Attribution below);
   everything else unchanged.
-- `agents/openai.yaml`: Codex UI metadata (`display_name`,
-  `short_description`, `default_prompt`), with
-  `allow_implicit_invocation: false` to keep the opt-in posture.
-  Other harnesses ignore it.
+- `agents/openai.yaml`: display name and short description for
+  OpenAI-compatible agents, with `allow_implicit_invocation: false` to
+  keep the opt-in posture.
 - `LICENSE`: Apache 2.0 (Julius Brussee).
 
 Not carried over from the repo: the `ultracave` sibling skill, the

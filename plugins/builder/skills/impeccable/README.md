@@ -1,58 +1,34 @@
-# impeccable
+# Impeccable, local edition
 
-Design guidance for AI coding agents: one skill, 24 design commands, and a deterministic detector for AI-generated frontend slop. Upstream: [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache 2.0). This is a faithful port of the upstream skill, built from source at v4.5.1 and adapted for this workspace. See Attribution below for provenance and the exact modifications.
+This suite adapts Impeccable skill 4.11.1 and engine 0.1.31 for offline frontend design reviews. It bundles a Linux x86-64 executable built with a dedicated local command dispatcher. It reads project files and writes reports in the project.
 
-## What it does
+## Run from the project
 
-- Gives the agent a shared design vocabulary with the user: `craft`, `shape`, `critique`, `audit`, `polish`, `bolder`, `quieter`, `distill`, `harden`, `onboard`, `animate`, `colorize`, `typeset`, `layout`, `delight`, `overdrive`, `clarify`, `adapt`, `optimize`, `live`, `generate`, `init`, `document`, `extract` (24 commands, all through the one skill).
-- Records durable product truth in `PRODUCT.md` (`init`) so later commands know audience, purpose, constraints, and voice without confusing them with visual direction.
-- Ships 59 deterministic detector rules (no LLM, no API key) that catch the classic AI-slop tells: purple gradients, Inter-everywhere, nested cards, gray text on colored backgrounds, bounce easing, low contrast, cramped touch targets, and more.
-
-## Layout
-
-- `SKILL.md` — the skill: description, setup, design principles, visitor modes, commands table. Invoke by reading it and following the workflow; there is no slash-command runner in this harness.
-- `reference/` — one playbook per command (`audit.md`, `polish.md`, `critique.md`, ...), plus platform guides (`ios.md`, `android.md`), `craft-floor.md` (quality floor and absolute bans, read immediately before any UI edit), `hooks.md`, and `degraded/` fallbacks for the subagents.
-- `scripts/impeccable` — POSIX launcher for the engine (plus `impeccable.cmd` for Windows shells). Runs the self-contained engine binary: the linux-x64 binary is bundled at `scripts/bin/linux-x64/`; on other platforms it downloads once into `~/.impeccable/bin/`.
-- `agents/openai.yaml` — Codex UI metadata.
-
-## Usage
-
-Run the setup step once per session from the user's project directory:
+Use the absolute path to this skill's launcher while keeping the current working directory in the project.
 
 ```sh
-~/workspace/skills/impeccable/scripts/impeccable context
+"$skill_dir/scripts/impeccable" context --target src
+"$skill_dir/scripts/impeccable" detect --json src
+"$skill_dir/scripts/impeccable" detect --list-rules
+"$skill_dir/scripts/impeccable" foundations .
 ```
 
-Then follow the SKILL.md workflow (load the command's reference playbook, inspect the target, read `reference/craft-floor.md` before editing). Standalone detector scans need no session setup:
+The detector has 62 rules. Local HTML uses its static HTML engine. Framework source gets source-level checks. For rendered states, use the [offline browser workflow](reference/live-setup.md). It starts an optional local dev server and a clean Chromium profile together inside a Linux network namespace with only loopback. It requires locally installed bubblewrap, Python Playwright and Chromium. The scanner itself needs none of those tools.
+
+On another platform, build the local executable for that platform or follow the manual workflow in [SKILL.md](SKILL.md). The launchers resolve only a sibling local-edition executable. Existing local project assets and recordings can be used directly.
+
+## Provenance and maintenance
+
+Upstream is [pbakaus/impeccable at skill-v4.11.1](https://github.com/pbakaus/impeccable/tree/2fc5e1459efbbf06d92c7306517c286bf12490cf). The playbooks derive from that release. The suite maintains its own routing, offline preview and inline review workflows. The local entry point links the static detector, HTML engine, file-based foundations and selected design-context functions. It calls the critique and audit stores directly. The detector patch removes the automatic dev-server HTTP probe and URL-scan suggestions. The suite also carries upstream's [license](LICENSE) and [third-party notice](NOTICE.md).
+
+To rebuild, use a **disposable local checkout** of that exact upstream commit with the Rust toolchain and locked dependencies available. Set `skill_dir` to this skill's absolute directory. From the checkout:
 
 ```sh
-~/workspace/skills/impeccable/scripts/impeccable detect src/
-~/workspace/skills/impeccable/scripts/impeccable detect index.html
-~/workspace/skills/impeccable/scripts/impeccable detect --json .
+git apply "$skill_dir/engine/local-detect.patch"
+mkdir -p crates/local-cli/src
+cp "$skill_dir/engine/Cargo.toml" crates/local-cli/
+cp "$skill_dir/engine/src/main.rs" crates/local-cli/src/
+cargo build --locked --offline --release -p impeccable-local
 ```
 
-The hook manifests (PostToolUse/Stop detector runs) are a Claude Code / Cursor / Codex / Copilot / Grok feature and are not installed here; run `detect` explicitly instead.
-
-## Harness notes
-
-- No `/impeccable` slash command: a request like "audit the landing page" or "make this bolder" is the trigger. `argument-hint` lists the 24 commands by category; pass the command name and target as plain text.
-- The frontmatter `allowed-tools` entries (`Bash(npx impeccable *)`, `Bash(scripts/impeccable *)`) are Claude Code permission patterns; treat them as "these shell commands are permitted", not literal tool names.
-- `pin`/`unpin` create harness slash-command shortcuts; they don't apply here, skip them.
-- The upstream subagents (asset-producer, documenter, finish-reviewer, manual-edit-applier) are not bundled; `reference/degraded/` carries an inline fallback for each.
-- Live mode (`live`, `generate`) needs a local dev server and a real Chrome/Chromium/Edge; verify one is installed before offering it. It never injects into production sites.
-- Image generation is not assumed: comp-first flows degrade to code-first when the harness has no image model.
-- URL scans in `detect` use the engine's bundled browser driver scripts, not the harness browser.
-- Keep `.impeccable/` working files out of git (see upstream's gitignore block).
-
-## Testing
-
-- `scripts/impeccable engine-probe` prints `impeccable-engine 0.1.12` (verified).
-- Detector smoke test: a fixture HTML with Inter, a purple gradient, and #999-on-#eee text produced exactly the expected three findings (`low-contrast`, `overused-font`, `ai-color-palette`).
-- `grep -rn "{{" SKILL.md reference/` returns no unresolved `{{placeholders}}` (all resolved at build time).
-- Every `reference/*.md` link target inside the skill resolves.
-
-## Attribution
-
-- Upstream: [pbakaus/impeccable](https://github.com/pbakaus/impeccable), built from source at v4.5.1.
-- License: Apache 2.0 (`LICENSE` kept).
-- Known differences from upstream: no slash-command surface; the upstream subagents are not bundled (`reference/degraded/` fallbacks instead); hook manifests are not installed; the linux-x64 engine binary is bundled. Added `README.md` and `agents/openai.yaml`. A complete modification list was never recorded.
+The artifact is `target/release/impeccable-local` (with `.exe` on Windows). Place it at `scripts/bin/<os>-<arch>/impeccable`, retaining the Windows extension. The bundled Linux x86-64 executable uses a static C runtime. To reproduce that configuration on a host with static libc and libm, set `RUSTFLAGS="-C target-feature=+crt-static"` and pass `--target x86_64-unknown-linux-gnu` to Cargo. The resulting executable is under `target/x86_64-unknown-linux-gnu/release/`. Verify `engine-probe`, the [regression tests](tests/test_local.py), and the [binary checksum](scripts/bin/SHA256SUMS) when updating.

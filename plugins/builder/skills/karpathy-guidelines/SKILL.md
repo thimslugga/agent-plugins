@@ -39,7 +39,7 @@ irreversible) or when confusion persists after investigation.
 simplify.
 
 This principle overlaps the `ponytail` skill, which covers it in depth
-(intensity levels, the six-step ladder, when not to be lazy). When both skills
+(intensity levels, the 7-rung ladder, when not to be lazy). When both skills
 are loaded, `ponytail` is the authority on simplicity; this section is the
 summary.
 

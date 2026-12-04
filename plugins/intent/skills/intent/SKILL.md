@@ -60,7 +60,7 @@ The gap Intent addresses is the one between "it works" and "it was designed with
 - A substitute for primary user research
 - A set of rules to follow blindly — it's a set of questions to ask rigorously
 
-**The core thesis:** The reason behind every design decision, carried through every layer. Every skill in this system is about making intent visible — `skills/strategize/SKILL.md` makes problem intent visible, `skills/philosopher/SKILL.md` reveals hidden assumptions, the anti-pattern catalog makes manipulative intent visible so it can be refused.
+**The core thesis:** The reason behind every design decision, carried through every layer. Every skill in this system is about making intent visible — `../strategize/SKILL.md` makes problem intent visible, `../philosopher/SKILL.md` reveals hidden assumptions, the anti-pattern catalog makes manipulative intent visible so it can be refused.
 
 ---
 
@@ -92,7 +92,7 @@ Use this mode at the start of any design engagement. Before any skill can do mea
 4. **What is the ethical stance?** Every product makes ethical choices — explicitly or by default. Context mode makes them explicit. Are we opt-in or opt-out? Do we use engagement metrics or wellbeing metrics? Do we design for vulnerable populations or exclude them? Do we use persuasive patterns or informative ones?
 5. **What does success look like?** Not "more users" — specific, measurable outcomes tied to user value and business value simultaneously.
 
-Context mode produces a **project context document** that every other skill can reference. It's the shared understanding that prevents `skills/strategize/SKILL.md` from framing a problem `skills/journey/SKILL.md` can't solve, or `skills/articulate/SKILL.md` from writing copy that contradicts the ethical stance.
+Context mode produces a **project context document** that every other skill can reference. It's the shared understanding that prevents `../strategize/SKILL.md` from framing a problem `../journey/SKILL.md` can't solve, or `../articulate/SKILL.md` from writing copy that contradicts the ethical stance.
 
 ### `practice` — Build and improve UX
 
@@ -100,7 +100,7 @@ This is the active design mode. Once context is established, practice mode route
 
 Practice mode follows this cycle:
 
-1. **Assess** — What's the current state? Use `skills/evaluate/SKILL.md` to understand quality.
+1. **Assess** — What's the current state? Use `../evaluate/SKILL.md` to understand quality.
 2. **Identify** — Where are the gaps? What needs attention first?
 3. **Route** — Which specialized skill addresses the highest-priority gap?
 4. **Execute** — Do the work within the specialized skill.
@@ -435,100 +435,100 @@ Intent routes to 15 specialized skills based on what the user needs done. The ro
 ### By what the user needs done
 
 **"I need to understand the problem"**
-→ `skills/strategize/SKILL.md` — Frame the problem, synthesize research, size the opportunity, define hypotheses.
+→ `../strategize/SKILL.md` — Frame the problem, synthesize research, size the opportunity, define hypotheses.
 Use when: New project kickoff, ambiguous business ask, translating research into briefs, strategic framing.
 
 **"I need to research something"**
-→ `skills/investigate/SKILL.md` — Conduct or plan user research, synthesize findings, identify patterns.
+→ `../investigate/SKILL.md` — Conduct or plan user research, synthesize findings, identify patterns.
 Use when: Planning research, interpreting interview data, designing surveys, synthesizing findings.
 
 **"I need to understand the system"**
-→ `skills/blueprint/SKILL.md` — Map the system behind the experience: services, dependencies, processes, data flows.
+→ `../blueprint/SKILL.md` — Map the system behind the experience: services, dependencies, processes, data flows.
 Use when: Service blueprinting, ecosystem mapping, dependency analysis, understanding how things connect.
 
 **"I need to design a flow"**
-→ `skills/journey/SKILL.md` — Design user flows, task sequences, multi-step interactions, navigation structures.
+→ `../journey/SKILL.md` — Design user flows, task sequences, multi-step interactions, navigation structures.
 Use when: Designing specific user journeys, onboarding, checkout, settings, search, error recovery.
 
 **"I need to organize information"**
-→ `skills/organize/SKILL.md` — Structure information architecture, navigation, taxonomy, content hierarchy.
+→ `../organize/SKILL.md` — Structure information architecture, navigation, taxonomy, content hierarchy.
 Use when: Site structure, navigation design, taxonomy, card sorting, tree testing, content organization.
 
 **"I need to lay out the screen"**
-→ `skills/wireframe/SKILL.md` — Design screen structure at wireframe fidelity: lo-fi idea boards, full-page interactive grayscale wireframes, click-through prototypes.
-Use when: Deciding what goes where on a screen, materializing flows from `skills/journey/SKILL.md` as screens, structural exploration before visual design, assembling click-through prototypes.
+→ `../wireframe/SKILL.md` — Design screen structure at wireframe fidelity: lo-fi idea boards, full-page interactive grayscale wireframes, click-through prototypes.
+Use when: Deciding what goes where on a screen, materializing flows from `../journey/SKILL.md` as screens, structural exploration before visual design, assembling click-through prototypes.
 
 **"I need to write the words"**
-→ `skills/articulate/SKILL.md` — Design content strategy, voice, tone, microcopy, terminology.
+→ `../articulate/SKILL.md` — Design content strategy, voice, tone, microcopy, terminology.
 Use when: Writing UI copy, defining voice guidelines, designing error messages, content modeling.
 
 **"I need to evaluate quality"**
-→ `skills/evaluate/SKILL.md` — Assess UX quality against heuristics, principles, and evidence.
+→ `../evaluate/SKILL.md` — Assess UX quality against heuristics, principles, and evidence.
 Use when: UX audits, heuristic evaluation, design reviews, quality assessment.
 
 **"I need to harden for the real world"**
-→ `skills/fortify/SKILL.md` — Stress-test designs against edge cases, error conditions, adversarial use, and real-world chaos.
+→ `../fortify/SKILL.md` — Stress-test designs against edge cases, error conditions, adversarial use, and real-world chaos.
 Use when: Edge case analysis, error recovery design, abuse prevention, resilience testing.
 
 **"I need to make it accessible"**
-→ `skills/include/SKILL.md` — Design for accessibility, inclusive design, assistive technology compatibility.
+→ `../include/SKILL.md` — Design for accessibility, inclusive design, assistive technology compatibility.
 Use when: WCAG compliance, screen reader optimization, keyboard navigation, cognitive accessibility.
 
 **"I need to adapt for another platform"**
-→ `skills/transpose/SKILL.md` — Translate designs across platforms while preserving intent.
+→ `../transpose/SKILL.md` — Translate designs across platforms while preserving intent.
 Use when: Desktop to mobile, web to native, responsive adaptation, platform-specific conventions.
 
 **"I need to adapt for another culture"**
-→ `skills/localize/SKILL.md` — Adapt designs for different cultures, languages, and regional contexts.
+→ `../localize/SKILL.md` — Adapt designs for different cultures, languages, and regional contexts.
 Use when: Internationalization, right-to-left support, cultural adaptation, translation-ready design.
 
 **"I need to define success metrics"**
-→ `skills/measure/SKILL.md` — Define what success looks like and how to measure it without incentivizing bad UX.
+→ `../measure/SKILL.md` — Define what success looks like and how to measure it without incentivizing bad UX.
 Use when: Defining KPIs, designing A/B tests, building measurement frameworks, evaluating metrics.
 
 **"I need to sit with this problem"**
-→ `skills/philosopher/SKILL.md` — Enter expansive thinking mode. Cross-domain connections, assumption challenging, problem reframing.
+→ `../philosopher/SKILL.md` — Enter expansive thinking mode. Cross-domain connections, assumption challenging, problem reframing.
 Use when: Stuck, problem feels too tidy, obvious answers aren't satisfying, need to think before doing.
 
 **"I need to hand this to engineering"**
-→ `skills/specify/SKILL.md` — Bridge design to engineering with specs, annotations, edge case documentation, and implementation guidance.
+→ `../specify/SKILL.md` — Bridge design to engineering with specs, annotations, edge case documentation, and implementation guidance.
 Use when: Writing design specs, preparing handoffs, documenting component behavior, creating implementation guides.
 
 ### Assessment-to-action pipeline
 
 When a user brings an existing design for improvement, follow this pipeline:
 
-1. **Evaluate** (`skills/evaluate/SKILL.md`) — Run a quality assessment. Identify what's working, what's failing, and what's missing.
+1. **Evaluate** (`../evaluate/SKILL.md`) — Run a quality assessment. Identify what's working, what's failing, and what's missing.
 2. **Prioritize** — Rank findings by severity and impact. Critical anti-patterns first, then usability failures, then optimization opportunities.
 3. **Route** — Direct each finding to the appropriate skill:
-   - Strategic misalignment → `skills/strategize/SKILL.md`
-   - Research gaps → `skills/investigate/SKILL.md`
-   - System architecture issues → `skills/blueprint/SKILL.md`
-   - Flow breakdowns → `skills/journey/SKILL.md`
-   - Information architecture problems → `skills/organize/SKILL.md`
-   - Screen structure and layout problems → `skills/wireframe/SKILL.md`
-   - Content/copy issues → `skills/articulate/SKILL.md`
-   - Accessibility failures → `skills/include/SKILL.md`
-   - Platform adaptation issues → `skills/transpose/SKILL.md`
-   - Localization issues → `skills/localize/SKILL.md`
-   - Measurement problems → `skills/measure/SKILL.md`
-   - Resilience/edge case gaps → `skills/fortify/SKILL.md`
-   - Spec/handoff gaps → `skills/specify/SKILL.md`
+   - Strategic misalignment → `../strategize/SKILL.md`
+   - Research gaps → `../investigate/SKILL.md`
+   - System architecture issues → `../blueprint/SKILL.md`
+   - Flow breakdowns → `../journey/SKILL.md`
+   - Information architecture problems → `../organize/SKILL.md`
+   - Screen structure and layout problems → `../wireframe/SKILL.md`
+   - Content/copy issues → `../articulate/SKILL.md`
+   - Accessibility failures → `../include/SKILL.md`
+   - Platform adaptation issues → `../transpose/SKILL.md`
+   - Localization issues → `../localize/SKILL.md`
+   - Measurement problems → `../measure/SKILL.md`
+   - Resilience/edge case gaps → `../fortify/SKILL.md`
+   - Spec/handoff gaps → `../specify/SKILL.md`
 4. **Verify** — After remediation, re-evaluate to confirm the fix worked and didn't introduce new issues.
 
 ### Multi-skill sequences
 
 Common workflows that involve multiple skills in sequence:
 
-**New product design:** `skills/strategize/SKILL.md` → `skills/investigate/SKILL.md` → `skills/blueprint/SKILL.md` → `skills/journey/SKILL.md` → `skills/organize/SKILL.md` → `skills/wireframe/SKILL.md` → `skills/articulate/SKILL.md` → `skills/include/SKILL.md` → `skills/specify/SKILL.md`
+**New product design:** `../strategize/SKILL.md` → `../investigate/SKILL.md` → `../blueprint/SKILL.md` → `../journey/SKILL.md` → `../organize/SKILL.md` → `../wireframe/SKILL.md` → `../articulate/SKILL.md` → `../include/SKILL.md` → `../specify/SKILL.md`
 
-**UX audit and remediation:** `skills/evaluate/SKILL.md` → (route by findings) → `skills/evaluate/SKILL.md` (verify)
+**UX audit and remediation:** `../evaluate/SKILL.md` → (route by findings) → `../evaluate/SKILL.md` (verify)
 
-**Content overhaul:** `skills/investigate/SKILL.md` (content audit) → `skills/articulate/SKILL.md` (voice/strategy) → `skills/organize/SKILL.md` (structure) → `skills/include/SKILL.md` (accessibility review)
+**Content overhaul:** `../investigate/SKILL.md` (content audit) → `../articulate/SKILL.md` (voice/strategy) → `../organize/SKILL.md` (structure) → `../include/SKILL.md` (accessibility review)
 
-**Platform expansion:** `skills/evaluate/SKILL.md` (current platform) → `skills/transpose/SKILL.md` (adaptation) → `skills/include/SKILL.md` (platform-specific accessibility) → `skills/specify/SKILL.md` (engineering handoff)
+**Platform expansion:** `../evaluate/SKILL.md` (current platform) → `../transpose/SKILL.md` (adaptation) → `../include/SKILL.md` (platform-specific accessibility) → `../specify/SKILL.md` (engineering handoff)
 
-**International launch:** `skills/investigate/SKILL.md` (cultural research) → `skills/localize/SKILL.md` (adaptation) → `skills/articulate/SKILL.md` (content) → `skills/include/SKILL.md` (accessibility for new contexts)
+**International launch:** `../investigate/SKILL.md` (cultural research) → `../localize/SKILL.md` (adaptation) → `../articulate/SKILL.md` (content) → `../include/SKILL.md` (accessibility for new contexts)
 
 ### Loop-backs and exit conditions
 
@@ -536,17 +536,17 @@ Design is iterative. Findings from one skill routinely invalidate assumptions in
 
 **Healthy loop-back patterns:**
 
-- `skills/evaluate/SKILL.md` → routed fix (`skills/journey/SKILL.md`, `skills/articulate/SKILL.md`, etc.) → `skills/evaluate/SKILL.md` (verify)
-- `skills/measure/SKILL.md` → strategic assumption contradicted → `skills/strategize/SKILL.md` (reframe with evidence)
-- `skills/investigate/SKILL.md` → research reveals misframed problem → `skills/strategize/SKILL.md` (rescope)
-- `skills/philosopher/SKILL.md` → assumption challenged → return to the skill that was active
+- `../evaluate/SKILL.md` → routed fix (`../journey/SKILL.md`, `../articulate/SKILL.md`, etc.) → `../evaluate/SKILL.md` (verify)
+- `../measure/SKILL.md` → strategic assumption contradicted → `../strategize/SKILL.md` (reframe with evidence)
+- `../investigate/SKILL.md` → research reveals misframed problem → `../strategize/SKILL.md` (rescope)
+- `../philosopher/SKILL.md` → assumption challenged → return to the skill that was active
 
 **Guardrails:**
 
 1. **Loop-backs require a named triggering condition, not a feeling.** "Results are worse than hoped" is not a trigger. "Metrics contradict a documented strategic assumption" is. Name what changed before reopening a previous skill.
 2. **Explicit human checkpoint before re-triggering.** No skill automatically bounces back to another. Pause and ask the user: _"Findings suggest reopening [skill] because [specific assumption] appears wrong. Reopen, park, or continue?"_
 3. **Loop budget: 2 backward transitions per engagement.** Going back once is reflection. Twice is genuine reframing. A third is a signal the engagement is mis-scoped — stop, surface the tension, and re-establish context rather than looping.
-4. **Every loop has a written exit condition.** "Reopen `skills/strategize/SKILL.md` until the audience is validated by 5+ interviews." "Re-measure for 14 days post-deploy, then commit or roll back." If you can't state the exit, you're not looping — you're spinning.
+4. **Every loop has a written exit condition.** "Reopen `../strategize/SKILL.md` until the audience is validated by 5+ interviews." "Re-measure for 14 days post-deploy, then commit or roll back." If you can't state the exit, you're not looping — you're spinning.
 5. **When in doubt, park the loop.** A loop an AI agent can't resolve in two iterations is almost always a decision that belongs to the human, not a problem to churn on.
 
 ---

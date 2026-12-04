@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "intent",
+  "version": "1.6.0",
+  "description": "Intent, a UX and design strategy system: research, strategy, flows, content, accessibility, ethics and measurement.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/intent",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/intent",
+  "license": "CC0-1.0",
+  "keywords": [
+    "ux",
+    "design",
+    "strategy",
+    "research",
+    "accessibility",
+    "ethics"
+  ]
+}

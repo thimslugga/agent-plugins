@@ -523,6 +523,25 @@ def _check_skill_front_matter(entry: Path, front: dict[str, object], report: Rep
         )
 
 
+def _check_nested_skills(entry: Path, report: Report) -> None:
+    """Report skills nested inside another skill.
+
+    Clients discover skills only as direct children of the plugin's skills/
+    directory, so a skill placed in a skill's own skills/ directory is never loaded.
+
+    Args:
+        entry: Skill directory under the plugin's skills/ directory.
+        report: Collector for errors and warnings.
+    """
+    nested = sorted(path.parent.name for path in (entry / "skills").glob("*/SKILL.md"))
+    if nested:
+        report.error(
+            f"skills/{entry.name}/skills",
+            f"skills cannot be nested inside a skill ({', '.join(nested)}); "
+            "move each one to the plugin's skills/ directory",
+        )
+
+
 def check_skills(root: Path, report: Report) -> int:
     """Validate every skill directory under skills/.
 
@@ -548,6 +567,7 @@ def check_skills(root: Path, report: Report) -> int:
             )
             continue
 
+        _check_nested_skills(entry, report)
         skill_md = entry / "SKILL.md"
         where = f"skills/{entry.name}/SKILL.md"
         if not skill_md.is_file():

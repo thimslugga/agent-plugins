@@ -64,6 +64,11 @@
       "category": "home-automation"
     },
     {
+      "name": "intent",
+      "source": "./plugins/intent",
+      "category": "design"
+    },
+    {
       "name": "linux",
       "source": "./plugins/linux",
       "category": "operations"

@@ -214,7 +214,7 @@ Measure user satisfaction, task completion, and effort alongside every business 
 
 ## When measurement points back to strategy
 
-Measurement is not only downstream of strategy. It can also reopen strategy when evidence contradicts a strategic assumption. The triggers below are specific to measurement; the general loop-back rules — human checkpoint, loop budget, written exit condition — live in `../SKILL.md` under "Loop-backs and exit conditions."
+Measurement is not only downstream of strategy. It can also reopen strategy when evidence contradicts a strategic assumption. The triggers below are specific to measurement; the general loop-back rules — human checkpoint, loop budget, written exit condition — live in `../intent/SKILL.md` under "Loop-backs and exit conditions."
 
 ### Triggers for reopening `../strategize/SKILL.md` from metrics
 

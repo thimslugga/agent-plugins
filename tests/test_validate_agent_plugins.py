@@ -247,6 +247,23 @@ def test_folded_line_cannot_override_skill_name(tmp_path: Path) -> None:
     assert skill_report(tmp_path).errors == []
 
 
+def test_nested_skills_are_rejected(tmp_path: Path) -> None:
+    body = f"description: {LONG_DESCRIPTION}\n"
+    write_skill(tmp_path, "outer", f"name: outer\n{body}")
+    write_skill(tmp_path / "skills" / "outer", "inner", f"name: inner\n{body}")
+    errors = skill_report(tmp_path).errors
+    assert [where for where, _ in errors] == ["skills/outer/skills"]
+    assert "inner" in errors[0][1]
+
+
+def test_skill_template_in_assets_is_not_a_nested_skill(tmp_path: Path) -> None:
+    write_skill(tmp_path, "outer", f"name: outer\ndescription: {LONG_DESCRIPTION}\n")
+    assets = tmp_path / "skills" / "outer" / "assets"
+    assets.mkdir()
+    (assets / "SKILL.md").write_text("---\nname: template\n---\n", encoding="utf-8")
+    assert skill_report(tmp_path).errors == []
+
+
 # --- load_json ------------------------------------------------------------------
 
 

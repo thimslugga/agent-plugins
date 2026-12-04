@@ -1,0 +1,48 @@
+# .dockerignore
+
+# Heavy build outputs.
+**/target/
+**/node_modules
+**/dist/
+**/.cache/
+bazel-*
+
+# Build / test side outputs.
+**/__pycache__/
+**/*.tsbuildinfo
+**/coverage/
+.nyc_output/
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+*.tmp
+
+# VCS, editors, IDEs.
+.git/
+.svn/
+.npm/
+**/.venv/
+**/venv/
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
+.zed/
+.claude/
+.remember/
+.worktrees/
+.codex/
+.kiro/
+.agents/
+.opencode/
+.pi/
+
+# Secrets. Should never be in an image regardless. Depth-agnostic: a bare
+# `.env` misses nested ones such as `python/robomp/.env`.
+**/.env
+**/.env.local

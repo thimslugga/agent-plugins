@@ -1,0 +1,94 @@
+# Hook entries for the structure gates. Merge the relevant ones into the
+# project's .pre-commit-config.yaml. Pin `rev` to the version the project uses.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.0
+    hooks:
+      - id: ruff
+        args: [--config, ruff.toml]
+
+  - repo: local
+    hooks:
+      - id: import-linter
+        name: import-linter (layer rules)
+        entry: lint-imports
+        language: python
+        additional_dependencies: [import-linter]
+        pass_filenames: false
+        types: [python]
+
+      - id: dependency-cruiser
+        name: dependency-cruiser (layer rules)
+        entry: npx depcruise src
+        language: system
+        pass_filenames: false
+        types_or: [ts, tsx, javascript]
+
+      - id: eslint-structure
+        name: eslint (structure rules)
+        entry: npx eslint
+        language: system
+        types_or: [ts, tsx, javascript]
+
+      - id: clippy-structure
+        name: cargo clippy (structure lints)
+        entry: cargo clippy --all-targets -- -D warnings
+        language: system
+        pass_filenames: false
+        types: [rust]
+
+      - id: golangci-structure
+        name: golangci-lint (structure linters)
+        entry: golangci-lint run
+        language: system
+        pass_filenames: false
+        types: [go]
+
+      - id: ast-grep
+        name: ast-grep (layer smells)
+        entry: ast-grep scan
+        language: system
+        pass_filenames: false
+
+      - id: oxlint-structure
+        name: oxlint (structure rules)
+        entry: npx oxlint -c .oxlintrc.json
+        language: system
+        types_or: [ts, tsx, javascript]
+
+      - id: html-eslint-structure
+        name: html-eslint (concern separation in markup)
+        entry: npx eslint
+        language: system
+        types: [html]
+
+      - id: stylelint-structure
+        name: stylelint (selector structure)
+        entry: npx stylelint
+        language: system
+        types_or: [css, scss]
+
+      - id: rubocop-structure
+        name: rubocop (Metrics cops)
+        entry: rubocop --only Metrics
+        language: system
+        types: [ruby]
+
+      - id: detekt-structure
+        name: detekt (complexity rules)
+        entry: detekt --config detekt.yml --input
+        language: system
+        pass_filenames: false
+        types: [kotlin]
+
+      - id: checkstyle-structure
+        name: checkstyle (structure modules)
+        entry: checkstyle -c checkstyle.xml
+        language: system
+        types: [java]
+
+      - id: clang-tidy-structure
+        name: clang-tidy (function size)
+        entry: clang-tidy -p build
+        language: system
+        types_or: [c, c++]

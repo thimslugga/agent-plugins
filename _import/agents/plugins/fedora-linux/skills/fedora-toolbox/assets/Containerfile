@@ -1,0 +1,22 @@
+# Example Toolbx image. Build:
+#   podman build --squash --tag localhost/mybox -f Containerfile .
+#   toolbox create --image localhost/mybox mybox
+ARG RELEASE=44
+FROM registry.fedoraproject.org/fedora-toolbox:${RELEASE}
+
+# Tools go in /usr/local/bin or /opt, never ~/.local/bin (shared with host).
+# host-spawn: lets this container run host commands.
+ARG HOST_SPAWN_VERSION=v1.6.2
+
+RUN \
+    dnf install -y \
+      git ripgrep fd-find jq tmux stow shellcheck shfmt \
+      wl-clipboard flatpak-xdg-utils \
+    && dnf clean all; \
+    arch="$(uname -m)" \
+    && curl -fsSL -o /usr/local/bin/host-spawn \
+       "https://github.com/1player/host-spawn/releases/download/${HOST_SPAWN_VERSION}/host-spawn-${arch}" \
+    && chmod +x /usr/local/bin/host-spawn
+
+# Required by Toolbx: no entry point, empty /home.
+ENTRYPOINT []

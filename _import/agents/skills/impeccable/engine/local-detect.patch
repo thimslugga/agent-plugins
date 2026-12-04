@@ -1,0 +1,102 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index b80d123..4d3cc77 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -775,6 +775,17 @@ dependencies = [
+  "ureq",
+ ]
+ 
++[[package]]
++name = "impeccable-local"
++version = "0.1.31"
++dependencies = [
++ "impeccable-common",
++ "impeccable-context",
++ "impeccable-detect",
++ "impeccable-foundations-scan",
++ "impeccable-html",
++]
++
+ [[package]]
+ name = "impeccable-mcp"
+ version = "0.1.31"
+diff --git a/crates/detect/src/cli.rs b/crates/detect/src/cli.rs
+index 58fb044..ef31fe6 100644
+--- a/crates/detect/src/cli.rs
++++ b/crates/detect/src/cli.rs
+@@ -18,7 +18,7 @@ use crate::detect_text::{detect_text, ext_from_file_path, TextOptions};
+ use crate::project_tokens::{may_need_tokens, ProjectTokens};
+ use crate::engines::{EngineError, Engines, ScanOptions};
+ use crate::file_system::{
+-    build_import_graph_reporting, detect_framework_config, is_port_listening, uses_html_engine,
++    build_import_graph_reporting, uses_html_engine,
+     walk_dir_reporting,
+ };
+ use crate::github_annotations::{
+@@ -1276,29 +1276,14 @@ fn unreported_rules(ignore_rules: &[String], scopes: &[String]) -> Vec<String> {
+     out
+ }
+ 
+-fn regex_only_note(n: usize, exts: &BTreeSet<String>, ports: &BTreeSet<u32>) -> String {
++fn regex_only_note(n: usize, exts: &BTreeSet<String>, _ports: &BTreeSet<u32>) -> String {
+     let listed: Vec<&str> = exts.iter().map(String::as_str).filter(|e| !e.is_empty()).collect();
+     let mut note = format!(
+         "\n{n} file{} scanned with regex matching only{}.\nRules that need a parsed page (tiny-text, low-contrast and other element rules) did not run on them; findings are an undercount, not a clean bill of health.\n",
+         if n == 1 { "" } else { "s" },
+         if listed.is_empty() { String::new() } else { format!(" ({})", listed.join(", ")) }
+     );
+-    if ports.is_empty() {
+-        note.push_str(
+-            "For the full check, scan the running dev server (npx impeccable detect http://localhost:PORT) or a static site's built .html.\n",
+-        );
+-    } else {
+-        // One URL per scanned project, so a run over a Vite app and a Next
+-        // app names both.
+-        note.push_str(if ports.len() == 1 {
+-            "For the full check, scan the running app:\n"
+-        } else {
+-            "For the full check, scan each running app:\n"
+-        });
+-        for p in ports {
+-            note.push_str(&format!("  npx impeccable detect http://localhost:{p}\n"));
+-        }
+-    }
++    note.push_str("Scan built HTML to check the rendered structure and cascade.\n");
+     let templates: Vec<&str> = listed
+         .iter()
+         .copied()
+@@ -1399,34 +1384,6 @@ fn scan_targets(
+             continue;
+         };
+         if stat.is_dir() {
+-            if !ctx.json_mode && !ctx.quiet_mode && !ctx.github_mode && !ctx.sarif_mode {
+-                if let Some(fw) = detect_framework_config(&resolved) {
+-                    ctx.dev_server_ports.insert(fw.port);
+-                    let probe = is_port_listening(fw.port, Some(fw.fingerprint));
+-                    let msg = if probe.listening && probe.matched {
+-                        format!(
+-                            "\n{} dev server detected on localhost:{}.\nFor more accurate results, scan the running site:\n  npx impeccable detect http://localhost:{}\n\n",
+-                            fw.name, fw.port, fw.port
+-                        )
+-                    } else if probe.listening && !probe.matched {
+-                        format!(
+-                            "\n{} project detected ({}).\nPort {} is in use by another service. Start the {} dev server and scan via URL for best results.\n\n",
+-                            fw.name,
+-                            jsp::basename(&fw.config_path),
+-                            fw.port,
+-                            fw.name
+-                        )
+-                    } else {
+-                        format!(
+-                            "\n{} project detected ({}).\nStart the dev server and scan via URL for best results:\n  npx impeccable detect http://localhost:{}\n\n",
+-                            fw.name,
+-                            jsp::basename(&fw.config_path),
+-                            fw.port
+-                        )
+-                    };
+-                    ctx.io.err(&msg);
+-                }
+-            }
+             let cwd = ctx.cwd.clone();
+             // Unreadable directories and files are reported, not silently
+             // skipped, and each one forces exit 1 (#711).

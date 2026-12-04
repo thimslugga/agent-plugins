@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+  "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+  "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+  Structure gates for Checkstyle. Merge these modules into the project's
+  checkstyle.xml inside the existing <module name="TreeWalker">. The
+  ImportControl module needs import-control-structure.xml beside it.
+  Layer direction can also be asserted in tests with ArchUnit; use ImportControl
+  when the build must fail without running tests.
+-->
+<module name="Checker">
+  <module name="TreeWalker">
+    <!-- One function, one rung. -->
+    <module name="CyclomaticComplexity">
+      <property name="max" value="8"/>
+      <property name="switchBlockAsSingleDecisionPoint" value="true"/>
+    </module>
+    <module name="NPathComplexity">
+      <property name="max" value="200"/>
+    </module>
+    <module name="BooleanExpressionComplexity">
+      <property name="max" value="3"/>
+    </module>
+    <module name="NestedIfDepth">
+      <property name="max" value="2"/>
+    </module>
+    <module name="NestedForDepth">
+      <property name="max" value="1"/>
+    </module>
+    <module name="NestedTryDepth">
+      <property name="max" value="1"/>
+    </module>
+    <module name="ReturnCount">
+      <property name="max" value="4"/>
+      <property name="maxForVoid" value="2"/>
+    </module>
+
+    <!-- Size. -->
+    <module name="MethodLength">
+      <property name="max" value="60"/>
+      <property name="countEmpty" value="false"/>
+    </module>
+    <module name="ParameterNumber">
+      <property name="max" value="5"/>
+      <property name="ignoreOverriddenMethods" value="true"/>
+    </module>
+    <module name="JavaNCSS">
+      <property name="methodMaximum" value="40"/>
+      <property name="classMaximum" value="400"/>
+    </module>
+    <module name="MethodCount">
+      <property name="maxTotal" value="20"/>
+      <property name="maxPublic" value="12"/>
+    </module>
+
+    <!-- One responsibility per class: fan-out and coupling. -->
+    <module name="ClassFanOutComplexity">
+      <property name="max" value="15"/>
+    </module>
+    <module name="ClassDataAbstractionCoupling">
+      <property name="max" value="7"/>
+    </module>
+
+    <!-- Layer direction. -->
+    <module name="ImportControl">
+      <property name="file" value="${config_loc}/import-control-structure.xml"/>
+    </module>
+  </module>
+</module>

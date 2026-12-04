@@ -1,0 +1,357 @@
+[dependency-groups]
+dev = [
+    # Must satisfy [tool.pyrefly] required-version.
+    "pyrefly>=1.2,<2",
+    "pytest>=9",
+    "pytest-cov>=7",
+    "pytest-mock>=3",
+    # Dependencies and type stubs for the opt-in Proof Agent fact checker.
+    "packaging>=24",
+    "pyyaml>=6",
+    "types-pyyaml>=6",
+    # Preview rules are enabled, so lint results can change between minor releases.
+    "ruff>=0.17,<0.18",
+    # Markdown (config in .rumdl.toml)
+    "rumdl>=0.3,<0.4",
+]
+
+[tool.uv]
+package = false
+exclude-newer = "3 days"
+index-strategy = "first-index"
+
+# =============================================================================
+# Ruff — linter + formatter (pyrefly does not replace style/lint rules)
+# =============================================================================
+# Strategy: enable EVERY rule (stable + preview), then subtract only what is
+# (a) incompatible with the formatter, or (b) contradicts Google style.
+# Google Python Style Guide: https://google.github.io/styleguide/pyguide.html
+[tool.ruff]
+line-length = 100                   # 100 columns
+indent-width = 4                    # Google §3.4: 4 spaces, never tabs
+extend-exclude = ["vendor", "third-party", "third_party"]
+src = ["scripts", "hooks", "tests"]
+show-fixes = true
+unsafe-fixes = false
+
+[tool.ruff.lint]
+preview = true                      # pull in preview rules too (stricter)
+#explicit-preview-rules = false      # ...and let "ALL" select them
+select = [
+    "E", "W",  # pycodestyle
+    "D",       # pydocstyle (Google convention)
+    "A",       # Builtin shadowing
+    "TC",      # Typing-only imports under TYPE_CHECKING
+    "ANN",     # Annotations (see item 4)
+    "F",       # Pyflakes
+    "N",       # Naming
+    "I",       # Import sorting
+    "B",       # Bugbear
+    "Q",       # Quotes
+    "C4",      # Comprehensions
+    "FA",      # Future annotations
+    "DTZ",     # Timezone-aware datetimes
+    "LOG", "G", # Logging
+    "EM",      # Exception messages
+    "S",       # Security
+    "UP",      # Modern Python syntax
+    "SIM",     # Simplification
+    "PTH",     # pathlib
+    "RET",     # Return statements
+    "ARG",     # Unused arguments
+    "TID",     # Import conventions
+    "PGH",     # Specific noqa and type-ignore codes
+    "RUF",     # Ruff-specific checks
+    "C90",     # Complexity
+    "PL",      # Pylint
+    "EXE",     # Executable scripts
+    "PYI",     # Type stubs
+    "T20",     # Print and breakpoint
+    "BLE",     # Blind exception handling
+    "TRY",     # Exception patterns
+    "ASYNC",   # Async code
+    "PT",      # pytest
+    "ERA",     # Commented-out code
+    "PERF",    # Performance
+]
+ignore = [
+    # Conflicts with `ruff format` (per Ruff formatter docs)
+    "W191",     # tab-indentation
+    "E111",     # indentation-with-invalid-multiple
+    "E114",     # indentation-with-invalid-multiple-comment
+    "E117",     # over-indented
+    "D206",     # docstring-tab-indentation
+    "D300",     # triple-single-quotes
+    "Q000",     # bad-quotes-inline-string
+    "Q001",     # bad-quotes-multiline-string
+    "Q002",     # bad-quotes-docstring
+    "Q003",     # avoidable-escaped-quote
+    "Q004",     # unnecessary-escaped-quote
+    "COM812",   # missing-trailing-comma
+    "COM819",   # prohibited-trailing-comma
+    # Not wanted
+    "CPY001",   # missing copyright header (enable if you add a license header)
+    "RUF201",   # rule-codes-in-selectors: keep codes here so they match `# noqa`
+    # Standalone scripts can write their results to stdout.
+    "T201",
+]
+# Never auto-delete these; make a human look at them
+unfixable = [
+    "F401",     # unused import
+    "F841",     # unused variable
+    "ERA001",   # commented-out code
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",     # assert is how pytest works
+    "PLR2004",  # magic values in assertions
+    "D1",       # docstrings optional on test modules/functions (Google §3.8.1)
+    "INP001",   # tests/ is not a package
+    "SLF001",   # tests may poke private members
+    "PLC2701",  # private imports in tests
+    "FBT001",   # boolean params from parametrize
+    "ARG001",   # unused fixture args (side-effect fixtures)
+]
+"**/test_*.py" = [
+    "S101",     # assert is how pytest works
+    "PLR2004",  # magic values in assertions
+    "D1",       # docstrings optional on test modules/functions (Google §3.8.1)
+    "INP001",   # tests/ is not a package
+    "SLF001",   # tests may poke private members
+    "PLC2701",  # private imports in tests
+    "FBT001",   # boolean params from parametrize
+    "ARG001",   # unused fixture args (side-effect fixtures)
+]
+"**/__init__.py" = [
+    "D104",     # empty package markers don't need docstrings
+]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 100
+max-doc-length = 100
+ignore-overlong-task-comments = false
+
+# ---- Google docstrings (Args:/Returns:/Raises:/Yields:) ---------------------
+# `convention = "google"` auto-disables the D rules that contradict it
+# (D203, D204, D213, D215, D400, D401, D404, D406, D407, D408, D409, D413).
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+property-decorators = ["functools.cached_property"]
+
+[tool.ruff.lint.pydoclint]
+ignore-one-line-docstrings = true   # Google allows one-liners for trivial funcs
+
+# ---- Google imports ----------------------------------------------------------
+# Google §3.13: stdlib / third-party / first-party groups, lexicographically
+# sorted by full module path, ignoring case. (`force-single-line` would match
+# Google's one-import-per-line rule, but Ruff flags it as formatter-incompatible.)
+[tool.ruff.lint.isort]
+known-first-party = [
+    "preflight",
+    "readonly_bash",
+    "scrub",
+    "settings_hook",
+    "sync_prime_directive",
+    "tune_max_turns",
+    "validate_adrs",
+    "validate_rfcs",
+]
+force-sort-within-sections = true
+order-by-type = false
+case-sensitive = false
+combine-as-imports = false
+required-imports = []
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"        # Google §2.2.4: no relative imports
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"os.path".msg = "Use pathlib.Path instead."
+"typing.Optional".msg = "Use `X | None` (PEP 604)."
+"typing.Union".msg = "Use `X | Y` (PEP 604)."
+"typing.List".msg = "Use builtin `list[...]`."
+"typing.Dict".msg = "Use builtin `dict[...]`."
+
+[tool.ruff.lint.flake8-type-checking]
+strict = true                       # move every typing-only import under TYPE_CHECKING
+
+# ---- Annotations: no escape hatches ------------------------------------------
+[tool.ruff.lint.flake8-annotations]
+allow-star-arg-any = false
+ignore-fully-untyped = false
+mypy-init-return = false
+suppress-dummy-args = false
+suppress-none-returning = false
+
+# ---- Complexity budgets ------------------------------------------------------
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-positional-args = 3
+max-branches = 12
+max-returns = 6
+max-statements = 50
+max-locals = 15
+max-nested-blocks = 4
+max-bool-expr = 4
+max-public-methods = 20
+allow-magic-value-types = ["str", "bytes"]
+
+[tool.ruff.lint.flake8-builtins]
+strict-checking = true
+
+[tool.ruff.lint.flake8-pytest-style]
+fixture-parentheses = false
+mark-parentheses = false
+parametrize-names-type = "tuple"
+parametrize-values-type = "list"
+parametrize-values-row-type = "tuple"
+
+[tool.ruff.lint.pyupgrade]
+keep-runtime-typing = false
+
+# ---- Formatter ---------------------------------------------------------------
+[tool.ruff.format]
+preview = false                     # stable formatting; strictness lives in lint
+quote-style = "double"              # Google §3.10: be consistent; pick one
+indent-style = "space"
+line-ending = "lf"
+skip-magic-trailing-comma = false
+docstring-code-format = true
+docstring-code-line-length = "dynamic"
+
+# =============================================================================
+# Pyrefly — static type checker
+# Docs: https://pyrefly.org/en/docs/configuration/
+# =============================================================================
+[tool.pyrefly]
+# Fail fast if someone's editor/CI runs an incompatible pyrefly
+required-version = ">=1.2,<2.0"
+# Start from the strict preset; explicit settings below override it.
+# strict = default + implicit-any, missing-override-decorator, unused-ignore,
+#          method-assign, open-unpacking, strict-callable-subtyping, etc.
+preset = "strict"
+# Pyrefly skips hidden directories by default; name the script directories explicitly.
+project-includes = ["scripts", "skills/*/scripts", "tests"]
+search-path = [
+    "scripts",
+    "skills/proof-agent/scripts",
+    "tests",
+]
+# Turn off the built-in excludes, which also exclude every dot-directory.
+disable-project-excludes-heuristics = true
+project-excludes = [
+    "**/.git/**",
+    "**/build/**",
+    "**/dist/**",
+    "**/*.egg-info/**",
+    "**/.aws-sam/**",
+    "**/cdk.out/**",
+    "**/.serverless/**",
+    "**/.venv/**",
+    "**/venv/**",
+    "**/node_modules/**",
+    "**/.direnv/**",
+    "**/__pypackages__/**",
+    "**/.pixi/**",
+    "**/.conda/**",
+    "**/.tox/**",
+    "**/.nox/**",
+    "**/.eggs/**",
+    "**/vendor/**",
+    "**/third-party/**",
+    "**/__pycache__/**",
+    "**/.cache/**",
+    "**/.ruff_cache/**",
+    "**/.mypy_cache/**",
+    "**/.pytest_cache/**",
+    "**/.rumdl_cache/**",
+    "**/.pytype/**",
+    "**/.pyre/**",
+    "**/.ropeproject/**",
+    "**/.hypothesis/**",
+    "**/.ipynb_checkpoints/**",
+    "**/htmlcov/**",
+    "**/.vscode/**",
+    "**/.idea/**",
+    "logs/**",
+]
+use-ignore-files = true  # honour .gitignore
+# Interpreter is auto-discovered from ./.venv (created by `uv sync`), which also
+# supplies site-packages.
+python-version = "3.12"
+#python-platform = ["linux", "darwin"]
+
+# Checking behavior
+check-unannotated-defs = true
+infer-return-types = "checked"
+treat-all-caps-as-final = true      # FOO = 1; FOO = 2  -> bad-assignment
+ignore-errors-in-generated-code = true
+permissive-ignores = false          # only `# pyrefly: ignore` / `# type: ignore`
+
+# Third-party packages without py.typed or stubs become Any instead of noise.
+# replace-untyped-imports-with-any = ["some_untyped_lib.*"]
+# ignore-missing-imports = ["optional_dep.*"]
+
+# CLI output
+min-severity = "warn"               # warnings also produce a non-zero exit
+# output-format = "github"          # uncomment for GitHub Actions annotations
+
+[tool.pyrefly.errors]
+# Check typed code strictly without requiring annotations in one-off scripts.
+implicit-any-parameter = false
+# The strict preset leaves these off or at "warn"; mypy strict reports them as errors.
+no-any-return = "error"
+redundant-cast = "error"
+unused-ignore = "error"
+missing-override-decorator = "warn"
+
+# Relax rules for tests, errors tables MERGE with the root table; other keys REPLACE.
+[[tool.pyrefly.sub-config]]
+matches = "tests/**"
+check-unannotated-defs = true
+
+[tool.pyrefly.sub-config.errors]
+implicit-any = "ignore"             # fixtures/mocks are often untyped
+missing-override-decorator = "ignore"
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+# The tools are standalone scripts, not a package; make them importable by name.
+pythonpath = [
+    "scripts",
+]
+# Turns on strict config, markers, xfail and parametrize IDs.
+strict = true
+addopts = [
+    "-ra",
+    "--import-mode=importlib",
+    # Don't write .pytest_cache into the skill directory.
+    "-p", "no:cacheprovider",
+]
+markers = [
+    "integration: tests that use external services or tools",
+    "e2e: end-to-end tests",
+    "slow: tests with longer execution times",
+]
+
+[tool.coverage.run]
+branch = true
+source = [".", "scripts"]
+omit = ["tests/*", ".venv/*"]
+# Keep the coverage data file out of the vended directory.
+data_file = ".venv/coverage"
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@overload",
+]
+

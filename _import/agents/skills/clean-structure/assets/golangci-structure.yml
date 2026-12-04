@@ -1,0 +1,51 @@
+# golangci-lint v2 structure gates. Merge into .golangci.yml.
+# Edit the depguard import paths to the module path of the project.
+version: "2"
+
+linters:
+  enable:
+    - gocyclo
+    - gocognit
+    - funlen
+    - nestif
+    - depguard
+  settings:
+    gocyclo:
+      min-complexity: 10
+    gocognit:
+      min-complexity: 15
+    funlen:
+      lines: 60
+      statements: 30
+      ignore-comments: true
+    nestif:
+      min-complexity: 4
+    depguard:
+      rules:
+        domain-is-pure:
+          list-mode: lax
+          files:
+            - "**/internal/domain/**"
+          deny:
+            - pkg: "example.com/myproject/internal/infra"
+              desc: "domain must not import infrastructure"
+            - pkg: "example.com/myproject/internal/api"
+              desc: "domain must not import transport"
+            - pkg: "database/sql"
+              desc: "domain must not touch persistence directly"
+            - pkg: "net/http"
+              desc: "domain must not touch transport directly"
+        application-no-transport:
+          list-mode: lax
+          files:
+            - "**/internal/app/**"
+            - "**/internal/service/**"
+          deny:
+            - pkg: "example.com/myproject/internal/api"
+              desc: "use cases must not know how they are invoked"
+            - pkg: "net/http"
+              desc: "use cases must not know how they are invoked"
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [funlen, gocognit]

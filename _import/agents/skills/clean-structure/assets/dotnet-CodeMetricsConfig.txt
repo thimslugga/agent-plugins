@@ -1,0 +1,9 @@
+# Thresholds for the CA15xx analyzers. Place at the project or solution root
+# and reference it as an AdditionalFiles item (see dotnet-structure.editorconfig).
+# Format: RuleId: threshold   or   RuleId(SymbolKind): threshold
+CA1501: 4
+CA1502: 8
+CA1502(Type): 40
+CA1505: 20
+CA1506(Method): 15
+CA1506(Type): 30

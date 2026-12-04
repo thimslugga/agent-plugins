@@ -1,0 +1,220 @@
+# Example only. Keep the tools and tasks for files the project actually has.
+# Replace every "latest" with an exact version and commit mise.lock so local runs
+# and CI use the same binaries (unpinned GitHub-hosted tools also hit rate limits).
+# Backends marked "verify" were not in the mise registry; confirm before use.
+
+[tools]
+# Runtimes: keep only what the project builds with.
+# go = "latest"
+# node = "lts"
+# python = "latest"
+# rust = { version = "latest", components = "clippy,rustfmt" }
+
+# Rust: clippy and rustfmt come from the rust runtime's components above.
+
+# Python
+ruff = "latest"
+"pypi:pyrefly" = "latest" # verify
+"pypi:bandit" = { version = "latest", extras = "toml" }
+
+# Kotlin, Java, C#
+ktlint = "latest"
+checkstyle = "latest"
+google-java-format = "latest"
+# dotnet = "latest" # provides `dotnet format`
+
+# Ruby
+"gem:rubocop" = "latest" # prefer the project's Gemfile and bundle exec
+
+# C and C++ (clang-format, clang-tidy, cppcheck come from system packages or LLVM)
+"pypi:cpplint" = "latest"
+
+# Go
+golangci-lint = "latest"
+
+# Shell
+shellcheck = "latest"
+shfmt = "latest"
+
+# JavaScript, HTML, CSS
+"npm:oxlint" = "latest"
+"npm:oxfmt" = "latest"
+"npm:html-validate" = "latest" # verify
+"npm:stylelint" = "latest" # verify
+
+# Infrastructure
+"pypi:ryl" = "latest"
+dotenv-linter = "latest"
+# xmllint ships with libxml2 (system package), not mise.
+actionlint = "latest"
+zizmor = "latest"
+hadolint = "latest"
+"github:reteps/dockerfmt" = "latest" # verify
+tflint = "latest"
+trivy = "latest"
+kubeconform = "latest"
+kube-linter = "latest"
+cfn-lint = "latest"
+"pypi:ansible-lint" = "latest"
+
+# Text and data
+"pypi:sqlfluff" = "latest" # verify
+rumdl = "latest"
+typos = "latest"
+editorconfig-checker = "latest"
+tombi = "latest"
+"npm:renovate" = "latest" # provides renovate-config-validator
+vale = "latest" # needs `vale sync` and a .vale.ini
+"github:mongodb/kingfisher" = "latest"
+ls-lint = "latest"
+lychee = "latest" # link checking; slow and networked, so keep out of `lint`
+
+# Each lint:* task is check-only; lint:fix is the single write-mode task.
+# Adjust paths to the project, and delete tasks for tools removed above.
+
+[tasks."lint:python"]
+description = "Ruff and Pyrefly strict checks"
+run = [
+  "ruff check src tests",
+  "ruff format --check src tests",
+  "pyrefly check --preset strict",
+  "bandit -r src -c pyproject.toml",
+]
+
+[tasks."lint:rust"]
+description = "Clippy and rustfmt"
+run = [
+  "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+  "cargo fmt --all --check",
+]
+
+[tasks."lint:jvm"]
+description = "ktlint, Checkstyle, google-java-format"
+run = [
+  "ktlint",
+  "checkstyle -c checkstyle.xml src",
+  "google-java-format --dry-run --set-exit-if-changed $(git ls-files '*.java')",
+]
+
+[tasks."lint:dotnet"]
+description = "dotnet format (verify only)"
+run = "dotnet format --verify-no-changes"
+
+[tasks."lint:ruby"]
+description = "RuboCop"
+run = "bundle exec rubocop --force-exclusion"
+
+[tasks."lint:c"]
+description = "clang-format, clang-tidy, cppcheck, cpplint"
+run = [
+  "clang-format --dry-run --Werror $(git ls-files '*.c' '*.h' '*.cc' '*.cpp' '*.cxx' '*.hpp')",
+  "clang-tidy -p build $(git ls-files '*.c' '*.cc' '*.cpp' '*.cxx')",
+  "cppcheck --project=build/compile_commands.json --error-exitcode=1",
+  "cpplint --recursive src include",
+]
+
+[tasks."lint:go"]
+description = "golangci-lint v2 and gofmt"
+run = [
+  "golangci-lint config verify",
+  "golangci-lint run ./...",
+  # gofmt -l exits 0 even when files need formatting, so fail on any output.
+  "test -z \"$(gofmt -l .)\"",
+]
+
+[tasks."lint:shell"]
+description = "ShellCheck and shfmt (dialect chosen by shebang)"
+run = [
+  "shellcheck scripts/*",
+  "shfmt -i 2 -ci -bn -d scripts",
+  "test -x scripts/example.sh", # executable bit on directly invoked scripts
+]
+
+[tasks."lint:web"]
+description = "Oxlint, Oxfmt, html-validate, Stylelint"
+run = [
+  "oxlint src",
+  "oxfmt --check src",
+  "html-validate 'public/**/*.html'",
+  "stylelint 'src/**/*.css'",
+]
+
+[tasks."lint:infra"]
+description = "YAML, CloudFormation, Ansible, workflows, containers, Kubernetes, Terraform"
+run = [
+  "ryl check .",
+  "ryl format --check .",
+  "cfn-lint template.yaml",
+  "ansible-lint",
+  "actionlint",
+  "zizmor .github/workflows/",
+  "hadolint Containerfile",
+  "dockerfmt -c Containerfile",
+  "kubeconform -strict -summary manifests/",
+  "kube-linter lint manifests/",
+  "tflint --chdir=infra",
+  "trivy config --exit-code 1 infra",
+]
+
+[tasks."lint:text"]
+description = "Markdown, spelling, EditorConfig, TOML, SQL"
+run = [
+  "rumdl check .",
+  "typos",
+  "editorconfig-checker",
+  "ls-lint",
+  "tombi lint",
+  "tombi format --check",
+  "dotenv-linter check",
+  "xmllint --noout config/*.xml",
+  "renovate-config-validator --strict",
+  "sqlfluff lint --dialect ansi sql/", # set the project's dialect
+]
+
+[tasks."lint:secrets"]
+description = "Kingfisher (no live validation, redacted)"
+# Exit 200 means secrets were found; 205 means validated secrets were found.
+run = "kingfisher scan . --no-validate --redact --no-update-check"
+
+[tasks."lint:prose"]
+description = "Vale AI-tells prose style (needs network for sync)"
+run = ["vale sync", "vale README.md docs"]
+
+[tasks."lint:links"]
+description = "Check Markdown links (networked)"
+run = "lychee --no-progress '**/*.md'"
+
+[tasks.lint]
+description = "Run all check-only lints"
+# Not a "lint:*" glob: that would also run lint:fix (writes), lint:prose, and lint:links.
+depends = ["lint:python", "lint:c", "lint:rust", "lint:jvm", "lint:dotnet", "lint:ruby", "lint:go", "lint:shell", "lint:web", "lint:infra", "lint:text", "lint:secrets"]
+
+[tasks."lint:fix"]
+description = "Apply safe fixes, then format"
+run = [
+  "ruff check --fix src tests",
+  "ruff format src tests",
+  "cargo clippy --fix --workspace --all-targets --all-features",
+  "cargo fmt --all",
+  "ktlint -F",
+  "google-java-format --replace $(git ls-files '*.java')",
+  "bundle exec rubocop --force-exclusion -a",
+  "dotnet format",
+  "ryl check --fix .",
+  "ryl format .",
+  "dotenv-linter fix",
+  "oxlint --fix src",
+  "oxfmt src",
+  "shfmt -i 2 -ci -bn -w scripts",
+  "rumdl fmt .",
+  "typos --write-changes",
+  "tombi format",
+]
+
+[tasks.test]
+description = "Run the project's tests"
+run = "echo 'replace with the project test command' && exit 1"
+
+[tasks.ci]
+description = "Run all checks (lint + tests)"
+depends = ["lint", "test"]

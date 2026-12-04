@@ -1,0 +1,13 @@
+[package]
+name = "impeccable-local"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+impeccable-common.workspace = true
+impeccable-context.workspace = true
+impeccable-detect.workspace = true
+impeccable-html = { workspace = true, features = ["image-sampling"] }
+impeccable-foundations-scan.workspace = true

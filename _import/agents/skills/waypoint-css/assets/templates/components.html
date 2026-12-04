@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waypoint example: components</title>
+<link rel="stylesheet" href="waypoint/dist/waypoint-fonts.css">
+<link rel="stylesheet" href="waypoint/dist/waypoint.bundle.min.css">
+<script src="waypoint/dist/waypoint.min.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- No sidebar on this page: the shell is optional. -->
+<header class="topbar">
+  <a class="brand" href="landing.html">Waypoint<i>.</i></a>
+  <span class="topbar-tagline only-desktop">Component reference</span>
+  <div class="topbar-end">
+    <a class="btn ghost sm" href="landing.html">Landing</a>
+    <a class="btn ghost sm" href="docs-page.html">Docs page</a>
+    <button class="btn icon" data-wp-theme-toggle aria-label="Switch theme"><span class="when-dark">☼</span><span class="when-light">☾</span></button>
+  </div>
+</header>
+
+<main id="main" class="container">
+  <section class="section stack">
+    <p class="eyebrow">Reference</p>
+    <h1>Every <em>component</em>.</h1>
+    <p class="lead measure">One page with each class in waypoint.css. View the source to copy the markup.</p>
+  </section>
+
+  <section class="section stack">
+    <h2>Typography</h2>
+    <p class="eyebrow">.eyebrow</p>
+    <p class="display" style="font-size: 2.4rem">.display with an <em>accent</em> word</p>
+    <h2>Heading two</h2>
+    <h3>Heading three</h3>
+    <h4>Heading four</h4>
+    <p class="lead measure">.lead is for the opening paragraph. <strong>Strong text takes the ink colour.</strong></p>
+    <p class="measure">Body text, with <span class="soft">.soft</span>, <span class="faint">.faint</span> and <span class="accent">.accent</span> tones. <small>Small print uses &lt;small&gt;.</small></p>
+    <p class="flow">.flow <b>→</b> a mono line <b>→</b> with accent arrows</p>
+  </section>
+
+  <section class="section stack">
+    <h2>Buttons</h2>
+    <div class="btn-row">
+      <button class="btn primary">.btn.primary</button>
+      <button class="btn">.btn</button>
+      <button class="btn ghost">.btn.ghost</button>
+      <button class="btn sm">.btn.sm</button>
+      <button class="btn icon" aria-label="Icon button">★</button>
+      <button class="btn" disabled>Disabled</button>
+    </div>
+    <div class="cluster">
+      <span class="badge">.badge</span><span class="badge ok">.badge.ok</span><span class="badge warn">.badge.warn</span><span class="badge info">.badge.info</span>
+      <kbd>Ctrl K</kbd>
+      <button class="search-trigger" id="open-dialog">Open a .modal dialog</button>
+    </div>
+  </section>
+
+  <section class="section stack">
+    <h2>Cards and grid</h2>
+    <div class="grid">
+      <a class="card" href="#"><p class="card-title">a.card</p><p class="card-text">Links lift on hover and the title takes the accent.</p></a>
+      <div class="card"><p class="card-title">.card</p><p class="card-text">A raised surface with a soft shadow.</p></div>
+      <div class="card flat"><p class="card-title">.card.flat</p><p class="card-text">Border only, no fill.</p></div>
+    </div>
+    <div class="grid tight">
+      <div class="card"><p class="eyebrow faint">Pools</p><p class="card-title">128</p></div>
+      <div class="card"><p class="eyebrow faint">Species</p><p class="card-title">87</p></div>
+      <div class="card"><p class="eyebrow faint">Visits</p><p class="card-title">14</p></div>
+      <div class="card"><p class="eyebrow faint">Zones</p><p class="card-title">4</p></div>
+    </div>
+  </section>
+
+  <section class="section stack">
+    <h2>Callouts</h2>
+    <div class="stack measure">
+      <div class="callout"><p class="callout-title">Note</p><p>.callout uses the accent colour.</p></div>
+      <div class="callout ok"><p class="callout-title">Summary</p><p>.callout.ok for the short version.</p></div>
+      <div class="callout warn"><p class="callout-title">Watch out</p><p>.callout.warn for risks.</p></div>
+      <div class="callout info"><p class="callout-title">Skip if</p><p>.callout.info for optional reading.</p></div>
+    </div>
+  </section>
+
+  <section class="section stack">
+    <h2>Code and steps</h2>
+    <div class="grid wide">
+      <div class="stack">
+        <p>Inline <code>code</code>, and a block with a copy button added by waypoint.js:</p>
+        <pre><code><span class="c">/* re-brand with three tokens */</span>
+:root {
+  --wp-accent: #0e5e74;
+  --wp-radius-xl: 0.5rem;
+  --wp-grain: 0;
+}</code></pre>
+      </div>
+      <div class="card">
+        <p class="eyebrow">ol.steps</p>
+        <ol class="steps"><li><a href="#">Link the stylesheet</a></li><li><a href="#">Add the script</a></li><li><a href="#">Write your pages</a></li></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section stack">
+    <h2>Table</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td><code>--wp-bg</code></td><td>#f5efe2</td><td>#14111f</td><td>Page background</td></tr>
+          <tr><td><code>--wp-raised</code></td><td>#fdf9ee</td><td>#1d1830</td><td>Cards, inputs, dialogs</td></tr>
+          <tr><td><code>--wp-ink</code></td><td>#2c2318</td><td>#eae2d3</td><td>Main text</td></tr>
+          <tr><td><code>--wp-accent</code></td><td>#5d34c9</td><td>#b8a0f6</td><td>Links, primary buttons, eyebrows</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section stack">
+    <h2>Forms</h2>
+    <form class="stack measure" onsubmit="return false">
+      <div><label for="name">Trip name</label><input class="input" id="name" placeholder="Saturday at the point"><p class="hint">Shown at the top of your notes.</p></div>
+      <div><label for="zone">Zone</label><select class="select" id="zone"><option>Middle zone</option><option>Low zone</option></select></div>
+      <div><label for="notes">Notes</label><textarea class="textarea" id="notes" placeholder="What did you see?"></textarea></div>
+      <label class="check"><input type="checkbox" checked> Remind me one hour before low tide</label>
+      <div class="btn-row"><button class="btn primary">Save trip</button><button class="btn ghost" type="reset">Clear</button></div>
+    </form>
+  </section>
+
+  <footer class="footer">
+    <p>Example page for waypoint.css. All content here is sample text.</p>
+  </footer>
+</main>
+
+<dialog class="modal" id="demo-dialog">
+  <div class="stack">
+    <h3>dialog.modal</h3>
+    <p class="soft">A native dialog with the raised surface and a dimmed backdrop.</p>
+    <form method="dialog" class="btn-row"><button class="btn primary">Close</button></form>
+  </div>
+</dialog>
+<script>
+document.getElementById('open-dialog').addEventListener('click', function () {
+  document.getElementById('demo-dialog').showModal();
+});
+</script>
+</body>
+</html>

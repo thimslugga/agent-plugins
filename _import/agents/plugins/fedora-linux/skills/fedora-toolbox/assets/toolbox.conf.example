@@ -1,0 +1,5 @@
+# ~/.config/containers/toolbox.conf  (see man toolbox.conf)
+[general]
+# distro = "fedora"
+# release = "44"
+# image = "localhost/mybox"

@@ -1,0 +1,46 @@
+{
+  "chat.screenReader": "off",
+  "chat.showThinkingTips": false,
+  "chat.verbosity.tui": {
+    "filters": [
+      "all",
+      "-subagent"
+    ],
+    "display": {
+      "showToolReasoning": false,
+      "toolArgsMode": "block",
+      "showElapsed": false,
+      "subagent": {
+        "pipeline": false,
+        "prompts": false,
+        "roles": false,
+        "deps": false,
+        "responses": false
+      },
+      "thinkingDisplay": "collapsed",
+      "showThinkingContent": true,
+      "showWriteDiffs": true,
+      "showTasks": true,
+      "persistOutput": false,
+      "argsMaxLines": null,
+      "outputMaxLines": 5,
+      "argsMaxChars": null,
+      "outputMaxChars": null
+    }
+  },
+  "chat.showThinking": "collapsed",
+  "chat.statusLine.tui": {
+    "usage": true,
+    "credits": true
+  },
+  "chat.disableWrap": true,
+  "chat.highPerformanceMode": true,
+  "chat.agentEngine": "v3",
+  "chat.terminalTitle": true,
+  "chat.enableWorkflows": true,
+  "chat.modelPicker.lastUsed": {
+    "claude-sonnet-5.5": 1794184479420
+  },
+  "chat.enableTodoList": true,
+  "acp.agentEngine": "v3"
+}

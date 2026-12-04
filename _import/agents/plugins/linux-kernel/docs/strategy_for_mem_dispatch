@@ -1,0 +1,111 @@
+# A resource allocation problem
+Think of the problem this way.
+Divide one large cake among N people with different priority levels. Everyone has a required [min, max] range, and that range depends on their level.
+Events can change each person's level and therefore their appetite. The goal is to meet everyone's requirements.
+Resource shortages are a separate case.
+
+Suppose the cake has 100 units.
+There are three people, A, B, and C, at levels 5, 4, and 3 respectively. Level 5 has higher priority than level 3.
+Each person has a range of acceptable allocations.
+A: [0, 60]
+B: [10, 20]
+C: [0, 50]
+
+The levels mean the following.
+Level 5 needs enough resources to execute as quickly as possible.
+Level 4 must keep running and can run more slowly.
+Level 3 can pause and is the first choice when something must pause.
+
+The best allocation at this point is
+A: 60
+B: 20 
+C: 0 (C can pause for now)
+
+Publish the policy for the current situation.
+
+A, B, and C start dividing the cake.
+
+A needs no resize.
+B needs no resize either.
+C must resize to 0 and wait.
+
+Then an event occurs.
+A changes to level 4, while B and C change to level 5.
+
+The cake needs to be divided again.
+The best allocation is
+B: 20
+C: 50
+A: 30
+
+At the new levels, everyone must keep running. B and C have priority over A.
+
+B and C choose first, and A chooses last.
+
+A must keep running, so give it the remaining 30 units to keep it from starving.
+
+During the next execution interval, B keeps its allocation, C resizes to 50, and A resizes to 30.
+
+Execution continues.
+
+When B finishes, release its resources.
+
+A and C remain at levels 4 and 5, respectively.
+C chooses first and takes 50. A gets the other 50. Both requirements are met.
+
+
+Suppose a new session D arrives at level 5 with an allocation range of [10, 40].
+
+D and C both have priority 5, so they choose first and take 40 and 50, respectively.
+
+A gets the remaining 10.
+
+Resize A to 10.
+
+## Summary
+* **Three events trigger reallocation: a member's level changes, a task ends, or a task is created.**
+* **Recompute feasibility on each event. The policy can be expressed as follows.**
+```
+policy(all_resource, sessions, levels)
+  Read the range for each session.
+  Adjust the range using the level to get range' and determine whether to favor its upper or lower end.
+  Use the levels to choose the best combination for the resources spent. Even at level 5, some sessions gain little from 70 units over 60.
+  Choose allocations in descending level order. With a greedy approach, reduce a level if the sessions at that level cannot all fit.
+  Iterate a few times to find a compromise allocation.
+  result = {session, resource}
+```
+
+Record the following fields for each session.
+
+session {
+  level;
+  single_dude; // Run inference once, without repetition.
+  can_stop; // Can be paused.
+  can_degrade; // Priority can be adjusted.
+  max_resource;
+  min_resource;
+  resource_grade; // Score at different resource allocations.
+  target_througtpout; // User's requested throughput.
+}
+
+Keep a FIFO queue for sessions at the same priority. Let earlier arrivals choose first and favor allocations that deliver the best return per unit of resource. Handle infeasible cases separately.
+* **Changes can wait. Publish each calculated policy. When events arrive in quick succession, the newer policy supersedes the older one. Each session reads the latest global settings when it reaches a checkpoint where it can change its parameters.**
+* **In general, the levels correspond to full speed, reduced speed, and paused.**
+
+Use this example to agree on the approach.
+Refine it afterward.
+
+1. Build the resize mechanism.
+2. Add notifications for the three events.
+3. Define the policy framework.
+4. Implement a minimal end-to-end path.
+5. Implement the full policy.
+
+Deliverables
+1. A demo with multiple sessions.
+2. Dynamic service scoring. Run a benchmark suite and compare the combined service scores across policies to evaluate the allocation algorithm.
+
+
+
+
+

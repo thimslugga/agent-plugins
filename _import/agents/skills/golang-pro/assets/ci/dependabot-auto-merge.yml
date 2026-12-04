@@ -1,0 +1,40 @@
+# Optional: enable auto-merge on Dependabot patch updates.
+# Install as .github/workflows/dependabot-auto-merge.yml.
+# Use ONLY with branch protection that requires the test, lint and security
+# checks: `gh pr merge --auto` merges when the required checks pass, and with
+# no required checks it merges at once.
+# This workflow holds write permissions, so it checks out no code and runs no
+# code from the pull request. Keep it that way.
+# The guard tests the pull request author, not github.actor: github.actor is
+# the account that caused the latest event and is not proof of authorship.
+# Customise: to include minor updates, also accept
+# 'version-update:semver-minor' in the last step.
+name: Dependabot Auto-Merge
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    name: Auto-Merge
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Enable auto-merge for patch updates
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waypoint example: docs page</title>
+<link rel="stylesheet" href="waypoint/dist/waypoint-fonts.css">
+<link rel="stylesheet" href="waypoint/dist/waypoint.bundle.min.css">
+<script src="waypoint/dist/waypoint.min.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress-bar" aria-hidden="true"></div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Chapters">
+    <div class="sidebar-head">
+      <a class="brand" href="landing.html">Waypoint<i>.</i></a>
+      <p class="small soft">A calm, practical guide to tide pools</p>
+    </div>
+    <nav class="sidebar-body" data-wp-nav-auto>
+      <a class="nav-link" href="landing.html">Home</a>
+      <details class="nav-group" open>
+        <summary>Start here <span class="count">(2)</span></summary>
+        <a class="nav-link" href="docs-page.html">Reading a tide table</a>
+        <a class="nav-link" href="components.html">Component reference</a>
+      </details>
+      <details class="nav-group">
+        <summary>Concepts <span class="count">(3)</span></summary>
+        <a class="nav-link" href="landing.html#zones">Zones</a>
+        <a class="nav-link" href="landing.html#anemones">Anemones</a>
+        <a class="nav-link" href="landing.html#sea-stars">Sea stars</a>
+      </details>
+    </nav>
+    <div class="sidebar-foot">Sample content for the example</div>
+  </aside>
+  <div class="sidebar-backdrop"></div>
+
+  <div class="shell-main">
+    <header class="topbar">
+      <button class="btn icon only-mobile" data-wp-sidebar-open aria-controls="sidebar" aria-label="Open menu">☰</button>
+      <a class="brand only-mobile" href="landing.html">Waypoint<i>.</i></a>
+      <span class="topbar-tagline only-desktop">Start here / Reading a tide table</span>
+      <div class="topbar-end">
+        <button class="search-trigger" data-wp-search>Search <kbd class="only-desktop">Ctrl K</kbd></button>
+        <button class="btn icon" data-wp-theme-toggle aria-label="Switch theme"><span class="when-dark">☼</span><span class="when-light">☾</span></button>
+      </div>
+    </header>
+
+    <main id="main" class="container">
+      <div class="section with-rail">
+        <article>
+          <header class="stack sm">
+            <p class="eyebrow">Start here · 6 minute read</p>
+            <h1 style="font-size: clamp(2.2rem, 4vw + 1rem, 3rem)">Reading a tide table</h1>
+            <p class="lead measure">A tide table tells you when the sea pulls back far enough to show the pools. Learn to read one line and you can plan any visit.</p>
+            <div class="cluster"><span class="badge">Beginner</span><span class="badge ok">No gear needed</span></div>
+          </header>
+
+          <div class="prose mt-4" id="article">
+            <div class="callout ok">
+              <p class="callout-title">Summary</p>
+              <p>Find the lowest low tide of the day, arrive one hour before it, and leave when the water turns.</p>
+            </div>
+
+            <h2>What a tide table shows</h2>
+            <p>Most coasts have two high tides and two low tides each day. A table lists the <strong>time</strong> and the <strong>height</strong> of each one. Height is measured from an agreed zero line, so a low number means more rock is uncovered.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tide</th><th>Time</th><th class="num">Height (m)</th><th>Good for pools?</th></tr></thead>
+                <tbody>
+                  <tr><td>Low</td><td>05:12</td><td class="num">0.1</td><td>Yes, the best of the day</td></tr>
+                  <tr><td>High</td><td>11:40</td><td class="num">1.6</td><td>No</td></tr>
+                  <tr><td>Low</td><td>17:25</td><td class="num">0.8</td><td>Only the upper pools</td></tr>
+                  <tr><td>High</td><td>23:51</td><td class="num">1.4</td><td>No</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2>Pick the right low tide</h2>
+            <p>Not every low tide is low enough. Look for a height near zero or below it. A tide of <code>0.3</code> metres or less shows the middle and low zones, where most animals live.</p>
+            <h3>Negative tides</h3>
+            <p>Some tables show a minus sign. A negative tide drops below the zero line and uncovers rock that is wet almost all year. These are the best days to visit.</p>
+            <h3>Daylight matters</h3>
+            <p>A very low tide at night is hard to use safely. Choose a low tide that falls in daylight.</p>
+
+            <div class="callout warn">
+              <p class="callout-title">Watch out</p>
+              <p>The water returns faster than it leaves. Check your way back to shore every few minutes.</p>
+            </div>
+
+            <h2>Look it up from a terminal</h2>
+            <p>If you keep notes in plain text, a small script can print the next low tide. This sample shows the idea.</p>
+            <pre><code><span class="c"># print today's lowest tide for one station</span>
+tide --station 9414290 --date today --lowest
+
+<span class="c"># output</span>
+05:12  low  0.1 m</code></pre>
+
+            <h2>Plan the visit</h2>
+            <ol>
+              <li>Find the lowest daylight tide in the table.</li>
+              <li>Arrive one hour before that time.</li>
+              <li>Start at the water's edge and walk back up the shore as the tide returns.</li>
+            </ol>
+            <blockquote>The slower you walk, the more you see.</blockquote>
+
+            <div class="callout info">
+              <p class="callout-title">Skip if</p>
+              <p>You already use a tide app. The app shows the same numbers in a chart.</p>
+            </div>
+          </div>
+
+          <nav class="pager mt-4" aria-label="Chapter navigation">
+            <a class="card" href="landing.html"><p class="eyebrow faint">← Previous</p><p class="card-title">Home</p></a>
+            <a class="card next" href="components.html"><p class="eyebrow faint">Next →</p><p class="card-title">Component reference</p></a>
+          </nav>
+        </article>
+
+        <!-- waypoint.js fills this from the h2 and h3 headings inside #article -->
+        <aside class="rail" data-wp-toc="#article"></aside>
+      </div>
+
+      <footer class="footer">
+        <p>Example page for waypoint.css. All content here is sample text.</p>
+      </footer>
+    </main>
+  </div>
+</div>
+</body>
+</html>

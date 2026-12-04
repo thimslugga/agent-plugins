@@ -1,0 +1,13 @@
+# Merge into Cargo.toml. For a workspace, use [workspace.lints.clippy] here
+# and `[lints] workspace = true` in each member crate.
+# Thresholds come from clippy.toml (see clippy-structure.toml).
+
+[lints.clippy]
+too_many_arguments = "warn"
+too_many_lines = "warn"
+cognitive_complexity = "warn"   # nursery lint; needs `-W clippy::nursery` on older toolchains
+excessive_nesting = "warn"      # restriction lint
+type_complexity = "warn"
+large_enum_variant = "warn"
+# Separation of concerns at the module level is enforced by crate boundaries:
+# a `domain` crate that does not list `infra` in [dependencies] cannot import it.

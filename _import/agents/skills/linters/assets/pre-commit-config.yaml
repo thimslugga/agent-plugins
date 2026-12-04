@@ -1,0 +1,115 @@
+# Example only. Select relevant hooks and pin their binaries in project tooling.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff lint
+        language: system
+        entry: ruff check .
+        files: &python_files >-
+          (?x) \.(py|pyi)$ |
+          (^|/)(pyproject\.toml|\.?ruff\.toml|uv\.lock|\.editorconfig)$
+        pass_filenames: false
+      - id: ruff-format
+        name: Ruff format check
+        language: system
+        entry: ruff format --check .
+        files: *python_files
+        pass_filenames: false
+      - id: pyrefly
+        name: Pyrefly strict project check
+        language: system
+        entry: pyrefly check --preset strict
+        files: >-
+          (?x) \.(py|pyi)$ |
+          (^|/)(pyproject\.toml|pyrefly\.toml|uv\.lock|poetry\.lock|
+          requirements[^/]*\.txt)$
+        pass_filenames: false
+      - id: shellcheck
+        name: ShellCheck
+        language: system
+        entry: shellcheck
+        types: [shell]
+      - id: shfmt
+        name: Shell format check
+        language: system
+        entry: shfmt -i 2 -ci -bn -d
+        types: [shell]
+      - id: golangci-lint
+        name: golangci-lint v2
+        language: system
+        entry: golangci-lint run ./...
+        files: >-
+          (?x) \.go$ | (^|/)go\.(mod|sum|work|work\.sum)$ |
+          (^|/)\.golangci\.(yml|yaml|toml|json)$
+        pass_filenames: false
+      - id: oxlint
+        name: Oxlint
+        language: system
+        entry: oxlint .
+        files: >-
+          (?x) \.(js|jsx|ts|tsx|mjs|cjs|mts|cts)$ |
+          (^|/)(\.oxlintrc\.json|tsconfig[^/]*\.json|package\.json|
+          package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|
+          yarn\.lock|bun\.lockb?)$
+        pass_filenames: false
+      - id: oxfmt
+        name: Oxfmt check
+        language: system
+        entry: oxfmt --check .
+        files: >-
+          (?x) \.(js|jsx|ts|tsx|mjs|cjs|mts|cts|html|css)$ |
+          (^|/)(\.oxfmtrc\.jsonc?|\.oxfmtignore|\.editorconfig|
+          package\.json|package-lock\.json|npm-shrinkwrap\.json|
+          pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$
+        pass_filenames: false
+      - id: ryl-check
+        name: YAML lint
+        language: system
+        entry: ryl check
+        types: [yaml]
+      - id: ryl-format
+        name: YAML format check
+        language: system
+        entry: ryl format --check
+        types: [yaml]
+      - id: rumdl
+        name: Markdown lint
+        language: system
+        entry: rumdl check
+        types: [markdown]
+      - id: typos
+        name: Spelling
+        language: system
+        entry: typos
+        types: [text]
+      - id: editorconfig-checker
+        name: EditorConfig
+        language: system
+        entry: editorconfig-checker
+        pass_filenames: false
+      - id: ls-lint
+        name: File names
+        language: system
+        entry: ls-lint
+        pass_filenames: false
+      - id: kingfisher
+        name: Secrets (staged, no live validation)
+        language: system
+        entry: kingfisher scan . --staged --no-validate --redact --no-update-check
+        pass_filenames: false
+      - id: vale
+        name: Prose style (run `vale sync` first)
+        language: system
+        entry: vale
+        types: [markdown]
+      - id: tombi-lint
+        name: TOML lint
+        language: system
+        entry: tombi lint
+        types: [toml]
+      - id: tombi-format
+        name: TOML format check
+        language: system
+        entry: tombi format --check
+        types: [toml]

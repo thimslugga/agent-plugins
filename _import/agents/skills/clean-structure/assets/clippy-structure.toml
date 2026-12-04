@@ -1,0 +1,7 @@
+# Clippy thresholds. Copy to clippy.toml at the workspace root.
+# Pair with cargo-lints.toml, which turns the lints on.
+too-many-arguments-threshold = 5
+too-many-lines-threshold = 60
+cognitive-complexity-threshold = 15
+excessive-nesting-threshold = 3
+type-complexity-threshold = 200

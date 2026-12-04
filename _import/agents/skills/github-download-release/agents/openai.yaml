@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Download Release"
+  short_description: "Download tagged or latest GitHub release files"
+  default_prompt: "Use $github-download-release to download the latest source archive from https://github.com/Ataraxy-Labs/sem."

@@ -1,0 +1,52 @@
+# Lint: the CI equivalent of scripts/check (format gate, go vet, golangci-lint).
+# Install as .github/workflows/lint.yml.
+# Uses the repository lint config. The bundled .golangci.yml from
+# scripts/init-config enables the gofumpt and goimports formatters, and
+# `golangci-lint run` reports unformatted files as findings, so the lint step
+# is also the format gate.
+# Customise: the golangci-lint version (keep it equal to the version used
+# locally), the default branch name.
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+
+      - name: Require the golangci-lint config
+        run: |
+          for config in .golangci.{yml,yaml,toml,json}; do
+            if [[ -f "$config" ]]; then exit 0; fi
+          done
+          echo "Missing golangci-lint config at repository root" >&2
+          exit 1
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: golangci-lint (linters and format gate)
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.15.0

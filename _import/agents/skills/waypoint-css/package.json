@@ -1,0 +1,19 @@
+{
+  "name": "waypoint-css",
+  "version": "0.3.0",
+  "private": true,
+  "description": "A small CSS framework for calm, readable documentation sites.",
+  "license": "MIT",
+  "main": "assets/waypoint/dist/waypoint.js",
+  "style": "assets/waypoint/dist/waypoint.css",
+  "files": [
+    "assets/waypoint"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "build": "sh scripts/build.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

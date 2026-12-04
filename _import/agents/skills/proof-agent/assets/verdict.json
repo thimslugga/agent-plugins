@@ -1,0 +1,16 @@
+{
+  "review_id": "<Review ID>",
+  "verdict": "PARTIAL",
+  "checks": [
+    {
+      "criterion": "Blank input returns an error",
+      "status": "verified",
+      "evidence": "src/parse.py:19 returns an explicit error before indexing the input."
+    },
+    {
+      "criterion": "Integration tests pass",
+      "status": "unverified",
+      "evidence": "An independent run of the integration suite is needed."
+    }
+  ]
+}

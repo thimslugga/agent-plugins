@@ -1,0 +1,47 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "agent-plugins",
+  "description": "Personal agent plugins",
+  "owner": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "plugins": [
+    {
+      "name": "bash-lsp",
+      "source": "./plugins/bash-lsp",
+      "category": "development"
+    },
+    {
+      "name": "cedar-lsp",
+      "source": "./plugins/cedar-lsp",
+      "category": "development"
+    },
+    {
+      "name": "oxlint",
+      "source": "./plugins/oxlint",
+      "category": "development"
+    },
+    {
+      "name": "rumdl-lsp",
+      "source": "./plugins/rumdl-lsp",
+      "category": "development"
+    },
+    {
+      "name": "ryl-lsp",
+      "source": "./plugins/ryl-lsp",
+      "category": "development"
+    },
+    {
+      "name": "typescript7-lsp",
+      "source": "./plugins/typescript7-lsp",
+      "category": "development"
+    },
+    {
+      "name": "builder",
+      "source": "./plugins/builder",
+      "category": "development"
+    }
+  ]
+}

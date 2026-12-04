@@ -1,0 +1,25 @@
+---
+extends: relaxed
+yaml-files:
+  - "*.yaml"
+  - "*.yml"
+  - ".yamllint"
+  - ".ansible-lint"
+  - "*.bu"
+  - "*.butane"
+ignore: |
+  .git
+  .venv
+  venv
+  node_modules
+  .cache
+  .pytest_cache
+  .tox
+  .coverage_cache
+  .mypy_cache
+  .ruff_cache
+  .rumdl_cache
+rules:
+  indentation:
+    spaces: 2
+  line-length: disable

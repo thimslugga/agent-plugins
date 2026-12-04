@@ -1,0 +1,16 @@
+# OpenAI adaptation notes for the apple-hig skill
+
+name: apple-hig
+notes:
+  - SKILL.md is the entry point; the loading protocol routes through
+    routing-index.md to the 157 references in references/hig/. Load topics in
+    bounded sections, never the whole corpus.
+  - scripts/hig_route.py is a stdlib-only Python 3 helper for topic routing;
+    invoke it with a request file per the SKILL.md protocol when Python is
+    available.
+  - The /duo workflow (commands/duo.md) guides adapting an existing iOS app
+    for iPhone Duo natively in SwiftUI/UIKit; never HTML/web mockups.
+  - Enforce mode (references/enforce.md) is opt-in only and requires
+    subagents, Python 3.10+ and a way to observe the actual artifact.
+policy:
+  allow_implicit_invocation: true

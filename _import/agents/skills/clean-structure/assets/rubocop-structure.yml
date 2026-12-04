@@ -1,0 +1,32 @@
+# Structure gates for RuboCop. Merge into .rubocop.yml.
+# Layer direction in Ruby is enforced with packwerk (Shopify) or
+# rubocop-packs; neither is a plain RuboCop cop.
+Metrics/AbcSize:
+  Max: 17
+Metrics/CyclomaticComplexity:
+  Max: 8
+Metrics/PerceivedComplexity:
+  Max: 8
+Metrics/MethodLength:
+  Max: 20
+  CountAsOne: ["array", "hash", "heredoc"]
+Metrics/BlockLength:
+  Max: 25
+  CountAsOne: ["array", "hash", "heredoc"]
+  Exclude:
+    - "spec/**/*"
+    - "test/**/*"
+    - "config/**/*"
+    - "*.gemspec"
+    - "Rakefile"
+Metrics/BlockNesting:
+  Max: 3
+Metrics/ParameterLists:
+  Max: 5
+  CountKeywordArgs: true
+Metrics/ClassLength:
+  Max: 200
+  CountAsOne: ["array", "hash", "heredoc"]
+Metrics/ModuleLength:
+  Max: 200
+  CountAsOne: ["array", "hash", "heredoc"]

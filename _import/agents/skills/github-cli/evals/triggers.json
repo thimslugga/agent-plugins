@@ -1,0 +1,18 @@
+[
+  {
+    "query": "Look up a failing GitHub Actions run using gh.",
+    "should_trigger": true
+  },
+  {
+    "query": "Find a SKILL.md on GitHub with the CLI and preview it.",
+    "should_trigger": true
+  },
+  {
+    "query": "Rebase my local branch onto main.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write the instructions for a new invoice extraction skill.",
+    "should_trigger": false
+  }
+]

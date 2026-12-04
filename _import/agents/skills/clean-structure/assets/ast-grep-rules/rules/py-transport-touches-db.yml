@@ -1,0 +1,19 @@
+# A function in a transport directory that calls a database session directly.
+# The call belongs in a repository or service; the handler should only route.
+id: py-transport-touches-db
+language: python
+severity: error
+message: Transport layer calls the database directly. Move the query behind a repository or service and call that instead.
+files:
+  - "**/api/**/*.py"
+  - "**/handlers/**/*.py"
+  - "**/routes/**/*.py"
+  - "**/views/**/*.py"
+rule:
+  any:
+    - pattern: session.execute($$$ARGS)
+    - pattern: session.query($$$ARGS)
+    - pattern: db.execute($$$ARGS)
+    - pattern: cursor.execute($$$ARGS)
+    - pattern: $X.objects.filter($$$ARGS)
+    - pattern: $X.objects.get($$$ARGS)

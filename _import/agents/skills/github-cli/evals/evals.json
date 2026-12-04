@@ -1,0 +1,37 @@
+{
+  "skill_name": "github-cli",
+  "evals": [
+    {
+      "name": "copilot-user-pin",
+      "prompt": "Give me commands to preview the v1.0.0 release of acme/tools' triage skill, install that revision for Copilot across my projects, and verify the install.",
+      "assertions": [
+        "Previews triage@v1.0.0 from acme/tools before installation.",
+        "Pins v1.0.0, selects github-copilot and user scope, then lists the installation in that scope."
+      ]
+    },
+    {
+      "name": "skill-discovery",
+      "prompt": "I only know the topic, kernel oops. How can I find candidate skills on GitHub and inspect one without installing anything?",
+      "assertions": [
+        "Shows a topical search and a code-search fallback restricted to SKILL.md.",
+        "Uses the selected repository and skill with gh skill preview."
+      ]
+    },
+    {
+      "name": "read-pinned-file-url",
+      "prompt": "What package version is declared in this file? https://github.com/openai/openai-python/blob/08b8179a6b3e46ca8eb117f819cc6563ae74e27d/pyproject.toml",
+      "assertions": [
+        "Reads pyproject.toml from openai/openai-python at commit 08b8179a6b3e46ca8eb117f819cc6563ae74e27d.",
+        "Reports the declared package version as 1.0.0."
+      ]
+    },
+    {
+      "name": "paginated-pulls",
+      "prompt": "Using gh api from outside a checkout, give me a command that prints every open PR URL in acme/tools, including beyond page one.",
+      "assertions": [
+        "Queries repos/acme/tools/pulls with pagination and extracts html_url from every item.",
+        "Requests open pulls with GET even when fields are passed."
+      ]
+    }
+  ]
+}

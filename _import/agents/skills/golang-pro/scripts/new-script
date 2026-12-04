@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# new-script: scaffold an idiomatic Go one-shot program (package main,
+# run() error pattern, flag, slog) plus a script-profile .golangci.yml so
+# plain `scripts/check` enforces the standard with no flags.
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/lint-config.sh
+source "$SCRIPT_DIR/lib/lint-config.sh"
+ASSETS_DIR="$(cd -- "$SCRIPT_DIR/../assets" && pwd)"
+
+usage() {
+  cat <<'EOF'
+Usage: new-script [--stdout] [--no-config] <name>
+
+Scaffold a Go one-shot program. <name> may be given with or without
+the .go suffix. Refuses to overwrite an existing file.
+
+Also writes a script-profile .golangci.yml (from assets/.golangci-script.yml)
+next to the program, so golangci-lint picks up the shared standard
+automatically. Skipped when a golangci-lint config is already discoverable
+in the target directory or its parents.
+
+  --stdout     print to stdout instead of writing a file
+  --no-config  do not write the script-profile .golangci.yml
+EOF
+}
+
+to_stdout=0
+write_config=1
+name=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --stdout)
+      to_stdout=1
+      shift
+      ;;
+    --no-config)
+      write_config=0
+      shift
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      echo "error: unknown flag $1" >&2
+      usage >&2
+      exit 2
+      ;;
+    *)
+      [[ -z $name ]] || {
+        echo "error: only one name" >&2
+        exit 2
+      }
+      name="$1"
+      shift
+      ;;
+  esac
+done
+[[ -n $name ]] || {
+  usage >&2
+  exit 2
+}
+
+file="${name%.go}.go"
+cmd="$(basename -- "${file%.go}")"
+if [[ $to_stdout -eq 0 && -e $file ]]; then
+  echo "error: $file already exists, refusing to overwrite" >&2
+  exit 1
+fi
+
+template() {
+  cat <<EOF
+// Command $cmd is a one-shot program that <does X>.
+package main
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"log/slog"
+	"os"
+)
+
+var errUsage = errors.New("invalid command-line usage")
+
+func main() {
+	err := run(os.Args[1:])
+	switch {
+	case err == nil:
+		return
+	case errors.Is(err, errUsage):
+		os.Exit(2)
+	default:
+		slog.Error("fatal", "err", err)
+		os.Exit(1)
+	}
+}
+
+func run(args []string) error {
+	fs := flag.NewFlagSet("$cmd", flag.ContinueOnError)
+	verbose := fs.Bool("verbose", false, "enable debug logging")
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return nil
+		}
+		return errUsage
+	}
+
+	level := slog.LevelInfo
+	if *verbose {
+		level = slog.LevelDebug
+	}
+	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level})))
+
+	// TODO: implement
+	fmt.Println("done")
+	return nil
+}
+EOF
+}
+
+if [[ $to_stdout -eq 1 ]]; then
+  template
+else
+  template >"$file"
+  echo "wrote $file"
+  if [[ $write_config -eq 1 ]]; then
+    script_dir="$(cd -- "$(dirname -- "$file")" && pwd)"
+    if existing_config="$(find_config_upwards "$script_dir")"; then
+      echo "note: existing config at $existing_config, not writing .golangci.yml"
+    else
+      cp -- "$ASSETS_DIR/.golangci-script.yml" "$script_dir/.golangci.yml"
+      echo "wrote $script_dir/.golangci.yml (script profile)"
+    fi
+  fi
+fi

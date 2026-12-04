@@ -1,0 +1,58 @@
+# Optional browser39 configuration template.
+# Select it with --config PATH or copy it to the OS configuration directory.
+# These explicit settings are skill recommendations, not upstream defaults.
+
+[search]
+engine = "https://search.brave.com/search?q={}"
+
+[session]
+persistence = "disk"
+timeout_secs = 30
+max_redirects = 10
+# start_url = "https://app.example.com/dashboard"
+# session_path = "/path/to/session.enc"
+
+[session.defaults]
+max_tokens = 4000
+strip_nav = true
+include_links = true
+include_images = false
+
+[security.mcp]
+redact = true
+
+[security.jsonl]
+redact = true
+
+# Optional auth profile. Set GITHUB_TOKEN in the browser39 process environment
+# before enabling it. Reference auth_profile="github" in a fetch operation.
+# [auth.github]
+# header = "Authorization"
+# value_env = "GITHUB_TOKEN"
+# value_prefix = "Bearer "
+# domains = ["api.github.com"]
+
+# Optional preloaded cookie. Enable only with SESSION_TOKEN available.
+# [[cookies]]
+# name = "session"
+# value_env = "SESSION_TOKEN"
+# domain = "app.example.com"
+# path = "/"
+# secure = true
+# http_only = true
+# sensitive = true
+
+# Optional localStorage preference.
+# [[storage]]
+# origin = "https://app.example.com"
+# key = "theme"
+# value = "dark"
+
+# Optional non-secret default headers. Use auth profiles for credentials.
+# [[headers]]
+# domains = ["api.example.com"]
+# values = { "Accept" = "application/json" }
+
+# Optional custom redaction pattern.
+# [security.patterns]
+# internal_token = 'internal_[A-Za-z0-9]{32}'

@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import"],
+  "rules": {
+    "complexity": ["error", { "max": 8 }],
+    "max-depth": ["error", { "max": 3 }],
+    "max-nested-callbacks": ["error", { "max": 3 }],
+    "max-lines-per-function": ["error", { "max": 40, "skipBlankLines": true, "skipComments": true, "IIFEs": true }],
+    "max-statements": ["error", { "max": 25 }],
+    "max-lines": ["warn", { "max": 400, "skipBlankLines": true, "skipComments": true }],
+    "max-params": ["error", { "max": 4 }],
+    "max-classes-per-file": ["warn", 1],
+    "import/no-cycle": "error",
+    "no-restricted-imports": ["error", {
+      "patterns": [
+        { "group": ["**/infra/**", "**/infrastructure/**", "**/db/**", "**/adapters/**"],
+          "message": "Only application and composition-root modules may import infrastructure. Domain and presentation reach it through interfaces." }
+      ]
+    }]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.*", "**/*.spec.*", "**/__tests__/**"],
+      "rules": { "max-lines-per-function": "off", "max-statements": "off", "max-lines": "off" }
+    },
+    {
+      "files": ["**/services/**", "**/usecases/**", "**/application/**", "**/main.*", "**/index.*", "**/composition/**"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
+}

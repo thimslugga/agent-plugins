@@ -6,13 +6,13 @@ Validates skill structure, YAML frontmatter, and count consistency.
 Run before releases to prevent broken skills from being published.
 
 Usage:
-    python scripts/validate-skills.py              # Run all checks
-    python scripts/validate-skills.py --check yaml # YAML-related checks only
-    python scripts/validate-skills.py --check references  # Reference checks only
-    python scripts/validate-skills.py --check workflows   # Workflow definition checks only
-    python scripts/validate-skills.py --check crossrefs   # Cross-reference validation only
-    python scripts/validate-skills.py --skill react-expert  # Single skill
-    python scripts/validate-skills.py --format json  # JSON for CI
+    python tools/validate_skills.py              # Run all checks
+    python tools/validate_skills.py --check yaml # YAML-related checks only
+    python tools/validate_skills.py --check references  # Reference checks only
+    python tools/validate_skills.py --check workflows   # Workflow definition checks only
+    python tools/validate_skills.py --check crossrefs   # Cross-reference validation only
+    python tools/validate_skills.py --skill react-expert  # Single skill
+    python tools/validate_skills.py --format json  # JSON for CI
 
 Exit codes:
     0 = Success (warnings allowed)
@@ -123,23 +123,25 @@ class _SimpleYamlState:
         Returns:
             The top-level mapping parsed from the input.
         """
+        self._save_current()
+        return self.result
+
+    def _save_current(self) -> None:
+        """Store the open key's collection and reset the state.
+
+        A key with no children is stored as an empty mapping, wherever it appears.
+        """
         if self.current_key is not None:
             if self.current_collection is None:
                 # Key with no children — store as empty dict
                 self.result[self.current_key] = {}
             else:
                 self.result[self.current_key] = self.current_collection
-        return self.result
-
-    def _save_current(self) -> None:
-        """Store the open collection, if it has children, and reset the state."""
-        if self.current_key and self.current_collection is not None:
-            self.result[self.current_key] = self.current_collection
         self.current_key = None
         self.current_collection = None
 
 
-def simple_yaml_parse(yaml_str: str) -> dict:
+def simple_yaml_parse(yaml_str: str) -> dict[str, Any]:
     """Parse the subset of YAML used by skill frontmatter.
 
     Handles the basic structure used in this project:
@@ -174,7 +176,7 @@ def simple_yaml_parse(yaml_str: str) -> dict:
     return state.finish()
 
 
-def parse_yaml(yaml_str: str) -> dict:
+def parse_yaml(yaml_str: str) -> dict[str, Any]:
     """Parse YAML using PyYAML if available, otherwise use simple parser.
 
     Args:
@@ -201,16 +203,24 @@ def _read_text(path: Path) -> str:
     return path.read_text()  # ruff: ignore[unspecified-encoding]
 
 
-def _load_yaml_file(path: Path) -> dict:
-    """Read and parse a YAML file.
+def _load_yaml_file(path: Path) -> object:
+    """Read and parse a YAML file without normalising the parsed document.
+
+    Unlike :func:`parse_yaml`, an empty document is not replaced by an empty mapping,
+    so callers can tell an empty file from one whose top level is not a mapping.
 
     Args:
         path: YAML file to load.
 
     Returns:
-        The parsed document, as returned by :func:`parse_yaml`.
+        The parsed document: ``None`` when the file holds no document, otherwise
+        whatever its top level is (a mapping in every valid workflow file).
     """
-    return parse_yaml(_read_text(path))
+    text = _read_text(path)
+    if HAS_PYYAML:
+        return yaml.safe_load(text)
+    # The fallback parser always builds a mapping; an empty one means no content.
+    return simple_yaml_parse(text) or None
 
 
 def _attempt[T](func: Callable[..., T], *args: object) -> tuple[T | None, Exception | None]:
@@ -395,7 +405,7 @@ class DFSColor(IntEnum):
 class FrontmatterResult:
     """Result of frontmatter extraction."""
 
-    frontmatter: dict
+    frontmatter: dict[str, Any]
     body: str
     skill_md: Path
 
@@ -410,7 +420,7 @@ class ValidationIssue:
     message: str
     file: str | None = None
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """Convert the issue to a JSON-serialisable mapping.
 
         Returns:
@@ -442,7 +452,7 @@ class ValidationResult:
         """Whether any issue for this skill is a warning."""
         return any(i.severity == Severity.WARNING for i in self.issues)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """Convert the per-skill result to a JSON-serialisable mapping.
 
         Returns:
@@ -493,7 +503,7 @@ class ValidationReport:
         count += sum(1 for i in self.crossref_issues if i.severity == Severity.WARNING)
         return count
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """Convert the full report to a JSON-serialisable mapping.
 
         Returns:
@@ -1482,6 +1492,14 @@ class WorkflowDefinitionChecker:
             return [self._issue(rel_path, Severity.ERROR, f"YAML parse error: {error}")]
         if data is None:
             return [self._issue(rel_path, Severity.ERROR, "YAML file is empty")]
+        if not isinstance(data, dict):
+            return [
+                self._issue(
+                    rel_path,
+                    Severity.ERROR,
+                    f"Definition must be a YAML mapping, got {type(data).__name__}",
+                )
+            ]
 
         return [
             *self._check_required_fields(data, rel_path),
@@ -1492,7 +1510,7 @@ class WorkflowDefinitionChecker:
             *self._check_entries(data.get("outputs", []), _OUTPUT_SPEC, rel_path),
         ]
 
-    def _check_required_fields(self, data: dict, rel_path: str) -> list[ValidationIssue]:
+    def _check_required_fields(self, data: dict[str, Any], rel_path: str) -> list[ValidationIssue]:
         """Check that the required top-level fields are present.
 
         Args:
@@ -1522,7 +1540,7 @@ class WorkflowDefinitionChecker:
             )
         return issues
 
-    def _check_phase(self, data: dict, rel_path: str) -> list[ValidationIssue]:
+    def _check_phase(self, data: dict[str, Any], rel_path: str) -> list[ValidationIssue]:
         """Check the phase value and that the command prefix matches it.
 
         Args:
@@ -1561,7 +1579,7 @@ class WorkflowDefinitionChecker:
         return issues
 
     def _check_status_and_paths(
-        self, data: dict, rel_path: str, base_path: Path
+        self, data: dict[str, Any], rel_path: str, base_path: Path
     ) -> list[ValidationIssue]:
         """Check the status value and that referenced files exist.
 
@@ -1601,7 +1619,7 @@ class WorkflowDefinitionChecker:
             )
         return issues
 
-    def _check_requires(self, data: dict, rel_path: str) -> list[ValidationIssue]:
+    def _check_requires(self, data: dict[str, Any], rel_path: str) -> list[ValidationIssue]:
         """Check that every ``requires`` value is known.
 
         Args:
@@ -1682,7 +1700,7 @@ class _ManifestContext:
     all_commands: set[str] = field(default_factory=set)
 
 
-def _build_phase_graph(phases: dict) -> dict[str, list[str]]:
+def _build_phase_graph(phases: dict[str, Any]) -> dict[str, list[str]]:
     """Build the phase dependency adjacency list.
 
     Args:
@@ -1738,6 +1756,14 @@ class ManifestDagChecker:
             return [self._issue(ctx, Severity.ERROR, f"YAML parse error: {error}")]
         if data is None:
             return [self._issue(ctx, Severity.ERROR, "Manifest is empty")]
+        if not isinstance(data, dict):
+            return [
+                self._issue(
+                    ctx,
+                    Severity.ERROR,
+                    f"Manifest must be a YAML mapping, got {type(data).__name__}",
+                )
+            ]
 
         phases = data.get("phases", {})
         if not phases:
@@ -1896,7 +1922,7 @@ class ManifestDagChecker:
                 )
         return issues
 
-    def _detect_cycles(self, phases: dict, manifest_path: Path) -> list[ValidationIssue]:
+    def _detect_cycles(self, phases: dict[str, Any], manifest_path: Path) -> list[ValidationIssue]:
         """Detect cycles in the phase dependency graph using DFS.
 
         Args:
@@ -1945,7 +1971,7 @@ class ManifestDagChecker:
         return issues
 
     def _check_definition_consistency(
-        self, phases: dict, utilities: object, ctx: _ManifestContext
+        self, phases: dict[str, Any], utilities: object, ctx: _ManifestContext
     ) -> list[ValidationIssue]:
         """Verify manifest command names match the command field in their YAML definitions.
 
@@ -1973,7 +1999,9 @@ class ManifestDagChecker:
 
         return issues
 
-    def _check_command_matches(self, entry: dict, ctx: _ManifestContext) -> list[ValidationIssue]:
+    def _check_command_matches(
+        self, entry: dict[str, Any], ctx: _ManifestContext
+    ) -> list[ValidationIssue]:
         """Compare one manifest entry's command name with its definition file.
 
         Args:
@@ -1981,11 +2009,14 @@ class ManifestDagChecker:
             ctx: Manifest validation context.
 
         Returns:
-            A single-item list on mismatch; empty when the names match, the definition
-            is missing (already reported) or it cannot be parsed (reported elsewhere).
+            A single-item list on mismatch; empty when the names match, the entry names
+            no definition, the definition file is missing (already reported) or it
+            cannot be parsed (reported elsewhere).
         """
         cmd_name = entry.get("command", "")
         definition_path = entry.get("definition", "")
+        if not definition_path:
+            return []  # No definition to compare; such entries are not reported
         if not (ctx.base_path / definition_path).exists():
             return []  # Missing file already reported
         # Parse errors reported elsewhere
@@ -2006,7 +2037,7 @@ class ManifestDagChecker:
             An error when the definition names a different command, otherwise None.
         """
         data = _load_yaml_file(ctx.base_path / definition_path)
-        if data and data.get("command", "") != cmd_name:
+        if isinstance(data, dict) and data and data.get("command", "") != cmd_name:
             return self._issue(
                 ctx,
                 Severity.ERROR,
@@ -2115,7 +2146,7 @@ def _collect_referenced_path(yaml_file: Path, referenced_paths: set[str]) -> Non
         referenced_paths: Set that the definition's ``path`` value is added to.
     """
     data = _load_yaml_file(yaml_file)
-    if data and "path" in data:
+    if isinstance(data, dict) and "path" in data:
         referenced_paths.add(data["path"])
 
 
@@ -2207,9 +2238,9 @@ class CountConsistencyChecker:
             content = full_path.read_text()
 
             # Check for skill count mentions
+            # Matched case-insensitively, so this also covers "N Skills".
             skill_patterns = [
                 r"(\d+)\s*(?:specialized\s+)?skills",
-                r"(\d+)\s*Skills",
             ]
 
             for pattern in skill_patterns:
@@ -2440,7 +2471,7 @@ class TableFormatter:
         Returns:
             The rendered report text.
         """
-        lines = []
+        lines: list[str] = []
 
         # Header
         lines.append("=" * TABLE_WIDTH)
@@ -2636,12 +2667,12 @@ def main() -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python scripts/validate-skills.py              # Run all checks
-  python scripts/validate-skills.py --check yaml # YAML-related checks only
-  python scripts/validate-skills.py --check references  # Reference checks only
-  python scripts/validate-skills.py --check workflows   # Workflow definition checks only
-  python scripts/validate-skills.py --skill react-expert  # Single skill
-  python scripts/validate-skills.py --format json  # JSON for CI
+  python tools/validate_skills.py              # Run all checks
+  python tools/validate_skills.py --check yaml # YAML-related checks only
+  python tools/validate_skills.py --check references  # Reference checks only
+  python tools/validate_skills.py --check workflows   # Workflow definition checks only
+  python tools/validate_skills.py --skill react-expert  # Single skill
+  python tools/validate_skills.py --format json  # JSON for CI
 
 Check categories:
   yaml        - YAML frontmatter validation (parsing, required fields, format)

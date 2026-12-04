@@ -9,9 +9,9 @@ front matter, inclusion modes, and required fields per mode.
 Standard library only. Runs offline — the manifest rules are encoded here rather
 than fetched, so CI does not depend on network access.
 
-    python3 tools/validate_plugin.py
-    python3 tools/validate_plugin.py --path ./fedora-ops
-    python3 tools/validate_plugin.py --strict     # warnings become failures
+    python3 tools/validate_agent_plugins.py
+    python3 tools/validate_agent_plugins.py --path ./fedora-ops
+    python3 tools/validate_agent_plugins.py --strict     # warnings become failures
 
 Exit codes: 0 clean, 1 errors found, 2 could not run.
 """
@@ -64,8 +64,19 @@ MIN_DESCRIPTION_LENGTH = 30
 # Always-on steering bodies longer than this are flagged as costly.
 MAX_ALWAYS_ON_STEERING_CHARS = 4000
 
+# A block scalar header: "|" or ">" with optional chomping/indentation indicators
+# and an optional trailing comment.
+BLOCK_SCALAR_RE = re.compile(r"^(?P<style>[|>])(?P<flags>[+-]?[1-9]?|[1-9][+-]?)\s*(?:#.*)?$")
+
 # Substrings of an env var name that suggest its value is a credential.
 SECRET_NAME_HINTS = ("KEY", "TOKEN", "SECRET", "PASSWORD")
+
+# A "# comment" that follows a plain scalar on the same line.
+COMMENT_RE = re.compile(r"\s+#.*$")
+
+# Backslash escapes decoded inside double-quoted scalars.
+ESCAPE_RE = re.compile(r"\\(.)")
+ESCAPES = {"n": "\n", "t": "\t", '"': '"', "\\": "\\", "/": "/", " ": " "}
 
 
 class Report:
@@ -119,7 +130,7 @@ class Report:
         return 0
 
 
-def load_json(path: Path, report: Report) -> dict | None:
+def load_json(path: Path, report: Report) -> dict[str, object] | None:
     """Load a JSON file, reporting a failure instead of raising.
 
     Args:
@@ -127,63 +138,251 @@ def load_json(path: Path, report: Report) -> dict | None:
         report: Collector that receives an error if the file cannot be loaded.
 
     Returns:
-        The decoded document, or None if the file is unreadable or not valid JSON.
+        The decoded document, or None if the file is unreadable, is not valid
+        JSON, or does not hold a JSON object.
     """
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        data: object = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         report.error(path.name, f"invalid JSON: {exc}")
+        return None
     except OSError as exc:
         report.error(path.name, f"unreadable: {exc}")
-    return None
+        return None
+    if not isinstance(data, dict):
+        report.error(path.name, "top level must be a JSON object")
+        return None
+    return {str(key): value for key, value in data.items()}
+
+
+def _indent(line: str) -> int:
+    """Return the number of leading whitespace characters of a line."""
+    return len(line) - len(line.lstrip(" \t"))
+
+
+def _is_list_item(stripped: str) -> bool:
+    """Return True if a stripped line is a block sequence entry."""
+    return stripped == "-" or stripped.startswith("- ")
+
+
+def _unquote(value: str) -> str:
+    """Strip surrounding whitespace and quotes from a scalar, decoding escapes.
+
+    Double-quoted scalars have their common backslash escapes decoded and
+    single-quoted scalars their doubled quotes; anything else only loses stray
+    quote characters at either end.
+    """
+    value = value.strip()
+    if len(value) > 1 and value[0] == value[-1] == '"':
+        return ESCAPE_RE.sub(lambda m: ESCAPES.get(m.group(1), m.group(0)), value[1:-1])
+    if len(value) > 1 and value[0] == value[-1] == "'":
+        return value[1:-1].replace("''", "'")
+    return value.strip("\"'")
+
+
+def _strip_comment(part: str) -> str:
+    """Remove a trailing ``# comment`` from one line of a plain scalar."""
+    if part.startswith("#"):
+        return ""
+    return COMMENT_RE.sub("", part)
+
+
+def _fold_plain(parts: list[str]) -> str:
+    """Join the lines of a plain or quoted multi-line scalar.
+
+    Consecutive lines are joined with a space and each blank line becomes a
+    newline, as YAML folds flow scalars. Trailing comments are dropped unless
+    the scalar is quoted or a flow sequence, where ``#`` may be content.
+    """
+    plain = not parts[0].lstrip().startswith(('"', "'", "["))
+    text = ""
+    blanks = 0
+    for raw in parts:
+        part = _strip_comment(raw.strip()) if plain else raw.strip()
+        if not part:
+            blanks += 1
+            continue
+        if text:
+            text += "\n" * blanks if blanks else " "
+        text += part
+        blanks = 0
+    return text
+
+
+def _fold_block(lines: list[str]) -> str:
+    """Fold the dedented lines of a ``>`` block scalar.
+
+    Adjacent lines are joined with a space, blank lines become newlines, and
+    more-indented lines keep their line breaks.
+    """
+    text = ""
+    blanks = 0
+    previous_indented = False
+    for index, line in enumerate(lines):
+        if not line:
+            blanks += 1
+            continue
+        indented = line[0] in " \t"
+        if index == blanks:
+            text += "\n" * blanks
+        elif indented or previous_indented:
+            text += "\n" * (blanks + 1)
+        else:
+            text += "\n" * blanks if blanks else " "
+        text += line
+        blanks = 0
+        previous_indented = indented
+    return text
+
+
+def _parse_block_scalar(header: re.Match[str], block: list[str]) -> str:
+    """Read a ``|`` or ``>`` block scalar.
+
+    Args:
+        header: Match of ``BLOCK_SCALAR_RE`` against the text after the key.
+        block: The raw lines that follow the key line.
+
+    Returns:
+        The scalar text with indentation removed and chomping applied.
+    """
+    flags = header.group("flags")
+    explicit = next((int(ch) for ch in flags if ch.isdigit()), 0)
+    indent = explicit or min((_indent(line) for line in block if line.strip()), default=0)
+    lines = [line[indent:] if line.strip() else "" for line in block]
+
+    trailing = 0
+    while lines and not lines[-1]:
+        lines.pop()
+        trailing += 1
+    if not lines:
+        return ""
+
+    text = "\n".join(lines) if header.group("style") == "|" else _fold_block(lines)
+    if "-" in flags:
+        return text
+    if "+" in flags:
+        return text + "\n" * (trailing + 1)
+    return text + "\n"
+
+
+def _parse_sequence(block: list[str]) -> list[str]:
+    """Read a block sequence of scalars; continuation lines extend an item."""
+    items: list[str] = []
+    for stripped in (line.strip() for line in block):
+        if not stripped or stripped.startswith("#"):
+            continue
+        if _is_list_item(stripped):
+            items.append(stripped[1:].strip())
+        elif items:
+            items[-1] = f"{items[-1]} {stripped}"
+    return [_unquote(item) for item in items]
+
+
+def _parse_flow_or_scalar(value: str) -> object:
+    """Read a single-line value: a flow sequence or a (possibly quoted) scalar."""
+    if value.startswith("[") and value.endswith("]"):
+        return [_unquote(v) for v in value[1:-1].split(",") if v.strip()]
+    return _unquote(value)
+
+
+def _parse_value(rest: str, block: list[str]) -> object:
+    """Interpret the value of one mapping entry.
+
+    Args:
+        rest: Text after the colon on the key line, stripped.
+        block: The raw lines that belong to the key (indented, blank, or
+            sequence entries), which may be empty.
+
+    Returns:
+        A string, a list of strings, or a nested mapping.
+    """
+    header = BLOCK_SCALAR_RE.match(rest)
+    if header:
+        return _parse_block_scalar(header, block)
+
+    if rest:
+        return _parse_flow_or_scalar(_fold_plain([rest, *block]))
+
+    content = [line for line in block if not line.lstrip().startswith("#")]
+
+    first = next((line.strip() for line in content if line.strip()), None)
+    if first is None:
+        # Kept for the callers: a key with no value reads as an empty list.
+        empty: list[str] = []
+        return empty
+    if _is_list_item(first):
+        return _parse_sequence(content)
+    if ":" in first:
+        return _parse_mapping(content)
+    return _fold_plain(content)
+
+
+def _parse_mapping(lines: list[str]) -> dict[str, object]:
+    """Read a block mapping, recursing into nested mappings.
+
+    Only lines at the mapping's own indentation can start a key; deeper lines
+    always belong to the value of the key above them.
+    """
+    base = min((_indent(line) for line in lines if line.strip()), default=0)
+    data: dict[str, object] = {}
+    index = 0
+    while index < len(lines):
+        raw = lines[index]
+        index += 1
+        stripped = raw.strip()
+        if _indent(raw) != base or not stripped or stripped.startswith("#") or ":" not in raw:
+            continue
+
+        key, _, rest = stripped.partition(":")
+        rest = rest.strip()
+        start = index
+        while index < len(lines) and _belongs_to_value(lines[index], base, rest):
+            index += 1
+        data[key.strip()] = _parse_value(rest, lines[start:index])
+    return data
+
+
+def _belongs_to_value(line: str, base: int, rest: str) -> bool:
+    """Return True if a line continues the value of the key line above it.
+
+    Args:
+        line: The raw candidate line.
+        base: Indentation of the mapping the key belongs to.
+        rest: Text after the colon on the key line, stripped.
+    """
+    stripped = line.strip()
+    if not stripped or _indent(line) > base:
+        return True
+    # YAML lets the entries of a block sequence sit at the indentation of their
+    # key, so "key:" may be followed by unindented "- item" lines and comments.
+    return not rest and _indent(line) == base and (_is_list_item(stripped) or stripped[0] == "#")
 
 
 def parse_front_matter(text: str) -> tuple[dict[str, object] | None, str]:
     """Extract YAML front matter without a YAML dependency.
 
-    Handles the subset the spec and Kiro use: scalars, and block or flow
-    sequences of scalars. Returns (mapping, error_message).
+    Handles the subset the spec and Kiro use: plain and quoted scalars
+    (single- or multi-line), ``|`` and ``>`` block scalars with ``-``/``+``
+    chomping, block or flow sequences of scalars, and nested mappings. Scalars
+    are always returned as strings; escape sequences are not decoded.
+
+    Args:
+        text: Full contents of a Markdown file.
+
+    Returns:
+        A ``(mapping, error_message)`` pair. The mapping is None, and the
+        message says why, when the file has no well-formed front matter.
     """
     if not text.startswith("---"):
         return None, "missing front matter (file must begin with ---)"
 
     lines = text.splitlines()
     try:
-        end = next(i for i in range(1, len(lines)) if lines[i].strip() == "---")
+        end = next(i for i in range(1, len(lines)) if lines[i].rstrip() == "---")
     except StopIteration:
         return None, "front matter is not terminated by a closing ---"
 
-    data: dict[str, object] = {}
-    current_key: str | None = None
-    for raw in lines[1:end]:
-        if not raw.strip() or raw.lstrip().startswith("#"):
-            continue
-
-        if raw.lstrip().startswith("- ") and current_key:
-            item = raw.lstrip()[2:].strip().strip("\"'")
-            bucket = data.setdefault(current_key, [])
-            if isinstance(bucket, list):
-                bucket.append(item)
-            continue
-
-        if ":" not in raw:
-            continue
-        key, _, value = raw.partition(":")
-        key, value = key.strip(), value.strip()
-        if not value:
-            data[key] = []
-            current_key = key
-            continue
-        if value.startswith("[") and value.endswith("]"):
-            inner = value[1:-1].strip()
-            data[key] = (
-                [v.strip().strip("\"'") for v in inner.split(",") if v.strip()] if inner else []
-            )
-        else:
-            data[key] = value.strip("\"'")
-        current_key = None
-
-    return data, ""
+    return _parse_mapping(lines[1:end]), ""
 
 
 def _check_manifest_name(name: object, root: Path, report: Report) -> None:
@@ -209,7 +408,7 @@ def _check_manifest_name(name: object, root: Path, report: Report) -> None:
         )
 
 
-def _check_manifest_unknown_keys(data: dict, report: Report) -> None:
+def _check_manifest_unknown_keys(data: dict[str, object], report: Report) -> None:
     """Report manifest keys that the schema does not define."""
     where = "plugin.json"
     for key in sorted(set(data) - MANIFEST_KEYS):
@@ -241,7 +440,7 @@ def _check_manifest_author(author: object, report: Report) -> None:
         report.warn(where, "author.name is expected by Kiro's power registry")
 
 
-def _check_manifest_keywords(data: dict, report: Report) -> None:
+def _check_manifest_keywords(data: dict[str, object], report: Report) -> None:
     """Check the manifest ``keywords`` array."""
     where = "plugin.json"
     if isinstance(data.get("keywords"), list):

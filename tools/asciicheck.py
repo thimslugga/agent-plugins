@@ -51,7 +51,8 @@ def main() -> int:
     """Parse the command line and check (or fix) each listed file.
 
     Returns:
-        Process exit code: 1 if any file had errors, 0 otherwise.
+        Process exit code: 1 if any file has errors left (after fixing, with --fix),
+        0 otherwise.
     """
     parser = argparse.ArgumentParser(description="Check for non-ASCII characters in files.")
     parser.add_argument(
@@ -76,7 +77,16 @@ def main() -> int:
 
 
 def lint_utf8_ascii(filename: Path, fix: bool) -> bool:
-    """Returns True if an error was printed."""
+    """Check one file, optionally rewriting it with ASCII substitutions.
+
+    Args:
+        filename: File to check.
+        fix: Replace the non-ASCII characters that have an ASCII equivalent.
+
+    Returns:
+        True if the file still has errors: any error when not fixing, or an
+        error that could not be fixed when fixing.
+    """
     try:
         with Path(filename).open("rb") as f:
             raw = f.read()
@@ -126,6 +136,7 @@ def lint_utf8_ascii(filename: Path, fix: bool) -> bool:
         with Path(filename).open("w", encoding="utf-8") as f:
             f.write(new_contents)
         print(f"Fixed {num_replacements} of {len(errors)} errors in {filename}.")
+        return num_replacements < len(errors)
 
     return bool(errors)
 

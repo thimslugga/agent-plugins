@@ -30,7 +30,7 @@ def find_skill_md(skill_dir: Path) -> Path | None:
     return None
 
 
-def parse_frontmatter(content: str) -> tuple[dict, str]:
+def parse_frontmatter(content: str) -> tuple[dict[str, object], str]:
     """Parse YAML frontmatter from SKILL.md content.
 
     Args:
@@ -56,19 +56,41 @@ def parse_frontmatter(content: str) -> tuple[dict, str]:
 
     try:
         parsed = strictyaml.load(frontmatter_str)
-        metadata = parsed.data
+        raw: object = parsed.data
     except strictyaml.YAMLError as e:
         msg = f"Invalid YAML in frontmatter: {e}"
         raise ParseError(msg) from e
 
-    if not isinstance(metadata, dict):
+    if not isinstance(raw, dict):
         msg = "SKILL.md frontmatter must be a YAML mapping"
         raise ParseError(msg)
 
-    if "metadata" in metadata and isinstance(metadata["metadata"], dict):
-        metadata["metadata"] = {str(k): str(v) for k, v in metadata["metadata"].items()}
+    metadata: dict[str, object] = {str(key): value for key, value in raw.items()}
+    nested = metadata.get("metadata")
+    if isinstance(nested, dict):
+        metadata["metadata"] = {str(k): str(v) for k, v in nested.items()}
 
     return metadata, body
+
+
+def _optional_str(metadata: dict[str, object], key: str) -> str | None:
+    """Return an optional frontmatter field that must be a string when present.
+
+    Args:
+        metadata: Parsed frontmatter mapping.
+        key: Field name to look up.
+
+    Returns:
+        The field value, or None if the field is absent.
+
+    Raises:
+        ValidationError: If the field is present but is not a string.
+    """
+    value = metadata.get(key)
+    if value is None or isinstance(value, str):
+        return value
+    msg = f"Field '{key}' must be a string"
+    raise ValidationError(msg)
 
 
 def read_properties(skill_dir: Path) -> SkillProperties:
@@ -85,7 +107,8 @@ def read_properties(skill_dir: Path) -> SkillProperties:
 
     Raises:
         ParseError: If SKILL.md is missing or has invalid YAML
-        ValidationError: If required fields (name, description) are missing
+        ValidationError: If required fields (name, description) are missing,
+            or an optional string field holds a list or mapping
     """
     skill_dir = Path(skill_dir)
     skill_md = find_skill_md(skill_dir)
@@ -114,11 +137,12 @@ def read_properties(skill_dir: Path) -> SkillProperties:
         msg = "Field 'description' must be a non-empty string"
         raise ValidationError(msg)
 
+    nested = metadata.get("metadata")
     return SkillProperties(
         name=name.strip(),
         description=description.strip(),
-        license=metadata.get("license"),
-        compatibility=metadata.get("compatibility"),
-        allowed_tools=metadata.get("allowed-tools"),
-        metadata=metadata.get("metadata"),
+        license=_optional_str(metadata, "license"),
+        compatibility=_optional_str(metadata, "compatibility"),
+        allowed_tools=_optional_str(metadata, "allowed-tools"),
+        metadata={str(k): str(v) for k, v in nested.items()} if isinstance(nested, dict) else {},
     )

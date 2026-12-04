@@ -9,11 +9,12 @@ and reports broken or redirected links. Network-dependent — not wired into
 the main build pipeline. Run on-demand or in scheduled CI.
 
 Usage:
-    uv run tools/validate-urls.py [--strict]
+    uv run tools/validate_urls.py [--strict]
 
 With --strict, 301 permanent redirects and 403 responses also fail.
 """
 
+import argparse
 import asyncio
 import os
 from pathlib import Path
@@ -280,7 +281,16 @@ async def main_async(strict: bool) -> int:
 
 def main() -> int:
     """Run the check from the command line and return the exit code."""
-    strict = "--strict" in sys.argv
+    parser = argparse.ArgumentParser(
+        description="Check that HTTPS URLs in markdown files are reachable."
+    )
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="also fail on 301 permanent redirects and 403 responses",
+    )
+    args = parser.parse_args()
+    strict: bool = args.strict
     return asyncio.run(main_async(strict))
 
 

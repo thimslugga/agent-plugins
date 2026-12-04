@@ -303,7 +303,7 @@ def suspicious_rules() -> tuple[StringRule, ...]:
                 r"m\s+-[a-z]*r[a-z]*f[a-z]*\s+/(?:\s|$)|"
                 r"for"
                 r"mat\s+[a-z]:|"
-                r"del\\s+/[a-z]*[sq][a-z]*[\\s\\S]{0,80}\\b(?:win"
+                r"del\s+/[a-z]*[sq][a-z]*[\s\S]{0,80}\b(?:win"
                 r"dows|us"
                 r"ers)\b)",
                 re.IGNORECASE,

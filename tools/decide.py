@@ -10,6 +10,7 @@ Run: uv run decide.py
 """
 
 import json
+from typing import TypedDict
 
 import httpx
 
@@ -28,7 +29,15 @@ SCHEMA = {
 }
 
 
-def decide(context: str, base: str = "http://127.0.0.1:8080") -> dict:
+class Decision(TypedDict):
+    """Decision object returned by the model, as described by ``SCHEMA``."""
+
+    decision: str
+    confidence: float
+    reason: str
+
+
+def decide(context: str, base: str = "http://127.0.0.1:8080") -> Decision:
     """Ask the local llama-server for a schema-constrained decision.
 
     Args:
@@ -60,7 +69,7 @@ def decide(context: str, base: str = "http://127.0.0.1:8080") -> dict:
         timeout=120,
     )
     r.raise_for_status()
-    out = json.loads(r.json()["choices"][0]["message"]["content"])
+    out: Decision = json.loads(r.json()["choices"][0]["message"]["content"])
     if out["confidence"] < MIN_CONFIDENCE:
         out["decision"] = "escalate"  # don't trust low-confidence calls
     return out

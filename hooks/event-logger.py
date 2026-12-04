@@ -79,8 +79,8 @@ def process(value: object, max_str: int = 2000, max_list: int = 50) -> JsonValue
 
     Args:
         value: The payload, or a part of it, to convert.
-        max_str: Maximum string length for a top-level string value.
-        max_list: Maximum number of items kept from a top-level list value.
+        max_str: Maximum length of each string value, at any depth.
+        max_list: Maximum number of items kept from each list, at any depth.
 
     Returns:
         A JSON-serialisable copy with long strings and long lists truncated.
@@ -92,12 +92,12 @@ def process(value: object, max_str: int = 2000, max_list: int = 50) -> JsonValue
     if isinstance(value, (int, float)):
         return value
     if isinstance(value, list):
-        items = [process(v) for v in value[:max_list]]
+        items = [process(v, max_str, max_list) for v in value[:max_list]]
         if len(value) > max_list:
             items.append(f"... +{len(value) - max_list} more")
         return items
     if isinstance(value, dict):
-        return {str(k): process(v) for k, v in value.items()}
+        return {str(k): process(v, max_str, max_list) for k, v in value.items()}
     return str(value)
 
 

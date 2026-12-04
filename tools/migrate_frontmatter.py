@@ -4,12 +4,16 @@
 Moves triggers, role, scope, output-format under metadata key.
 Adds license, metadata.author, metadata.version, metadata.domain.
 
+Skills that are not in the domain map get the domain "unknown".
+
 Usage:
-    python scripts/migrate-frontmatter.py              # Migrate all skills
-    python scripts/migrate-frontmatter.py --dry-run    # Preview changes
-    python scripts/migrate-frontmatter.py --skill react-expert  # Single skill
-    python scripts/migrate-frontmatter.py --related-skills       # Add related-skills metadata
-    python scripts/migrate-frontmatter.py --related-skills --dry-run  # Preview related-skills
+    python tools/migrate_frontmatter.py              # Migrate all skills
+    python tools/migrate_frontmatter.py --dry-run    # Preview changes
+    python tools/migrate_frontmatter.py --skill react-expert  # Single skill
+    python tools/migrate_frontmatter.py --skills-dir plugins/builder/skills  # Other directory
+    python tools/migrate_frontmatter.py --author https://github.com/someone  # Other author
+    python tools/migrate_frontmatter.py --related-skills       # Add related-skills metadata
+    python tools/migrate_frontmatter.py --related-skills --dry-run  # Preview related-skills
 """
 
 from __future__ import annotations
@@ -31,13 +35,14 @@ try:
 except ImportError:
     HAS_PYYAML = False
 
-SKILLS_DIR = Path("skills")
+DEFAULT_SKILLS_DIR = Path("skills")
+DEFAULT_AUTHOR = "https://github.com/thimslugga"
 
 # A document with frontmatter splits on "---" into: leading text, YAML, body.
 FRONTMATTER_PARTS = 3
 
 # Skill-to-domain mapping derived from SKILLS_GUIDE.md
-SKILL_DOMAIN_MAP = {
+SKILL_DOMAIN_MAP: dict[str, str] = {
     # language
     "python-pro": "language",
     "typescript-pro": "language",
@@ -118,7 +123,11 @@ SKILL_DOMAIN_MAP = {
 }
 
 
-def _parse_simple_yaml(yaml_str: str) -> dict:
+class SkillError(Exception):
+    """A skill's SKILL.md is missing or its frontmatter cannot be read."""
+
+
+def _parse_simple_yaml(yaml_str: str) -> dict[str, object]:
     """Parse basic key-value and list structures without PyYAML.
 
     Args:
@@ -127,9 +136,9 @@ def _parse_simple_yaml(yaml_str: str) -> dict:
     Returns:
         Mapping of top-level keys to string values or lists of strings.
     """
-    frontmatter = {}
-    current_key = None
-    current_list = None
+    frontmatter: dict[str, object] = {}
+    current_key: str | None = None
+    current_list: list[str] | None = None
 
     for line in yaml_str.strip().split("\n"):
         if not line.strip():
@@ -159,10 +168,13 @@ def _parse_simple_yaml(yaml_str: str) -> dict:
     return frontmatter
 
 
-def parse_frontmatter(content: str) -> tuple[dict | None, str]:
+def parse_frontmatter(content: str) -> tuple[dict[str, object] | None, str]:
     """Parse YAML frontmatter and return (frontmatter_dict, body).
 
     Returns (None, content) if no valid frontmatter found.
+
+    Raises:
+        ValueError: If the frontmatter is not valid YAML.
     """
     if not content.startswith("---"):
         return None, content
@@ -174,15 +186,62 @@ def parse_frontmatter(content: str) -> tuple[dict | None, str]:
     yaml_str = parts[1]
     body = parts[2]
 
-    frontmatter = (yaml.safe_load(yaml_str) or {}) if HAS_PYYAML else _parse_simple_yaml(yaml_str)
+    if not HAS_PYYAML:
+        return _parse_simple_yaml(yaml_str), body
 
-    return frontmatter, body
+    try:
+        loaded: object = yaml.safe_load(yaml_str) or {}
+    except yaml.YAMLError as e:
+        msg = f"Invalid YAML in frontmatter: {' '.join(str(e).split())}"
+        raise ValueError(msg) from e
+    if not isinstance(loaded, dict):
+        return None, content
+
+    return {str(key): value for key, value in loaded.items()}, body
 
 
-def build_new_frontmatter(fm: dict, skill_name: str) -> str:
+def _read_skill(skill_dir: Path) -> tuple[str, dict[str, object], str]:
+    """Read a skill's SKILL.md and parse its frontmatter.
+
+    Args:
+        skill_dir: The skill directory containing SKILL.md.
+
+    Returns:
+        Tuple of (file content, frontmatter mapping, body after the frontmatter).
+
+    Raises:
+        SkillError: If SKILL.md is missing or has no valid frontmatter.
+    """
+    skill_name = skill_dir.name
+    skill_md = skill_dir / "SKILL.md"
+
+    if not skill_md.exists():
+        msg = f"{skill_name}: SKILL.md not found"
+        raise SkillError(msg)
+
+    content = skill_md.read_text()
+    try:
+        fm, body = parse_frontmatter(content)
+    except ValueError as e:
+        msg = f"{skill_name}: {e}"
+        raise SkillError(msg) from e
+
+    if fm is None:
+        msg = f"{skill_name}: No valid frontmatter found"
+        raise SkillError(msg)
+
+    return content, fm, body
+
+
+def build_new_frontmatter(
+    fm: dict[str, object],
+    skill_name: str,
+    author: str = DEFAULT_AUTHOR,
+) -> str:
     """Build spec-compliant YAML frontmatter string with controlled key order.
 
-    Hand-constructs YAML to avoid yaml.dump() reordering keys.
+    Hand-constructs YAML to avoid yaml.dump() reordering keys. A skill that is
+    not in SKILL_DOMAIN_MAP gets the domain "unknown".
     """
     lines = ["---"]
 
@@ -190,7 +249,7 @@ def build_new_frontmatter(fm: dict, skill_name: str) -> str:
     lines.append(f"name: {fm['name']}")
 
     # Description may contain special YAML characters, quote if needed
-    desc = fm["description"]
+    desc = str(fm["description"])
     if any(c in desc for c in ":#{}[]|>&*!%@`"):
         lines.append(f'description: "{desc}"')
     else:
@@ -207,7 +266,7 @@ def build_new_frontmatter(fm: dict, skill_name: str) -> str:
     lines.append("metadata:")
 
     # New metadata field: author
-    lines.append("  author: https://github.com/Jeffallan")
+    lines.append(f"  author: {author}")
 
     # New metadata field: version
     lines.append('  version: "1.0.0"')
@@ -218,7 +277,9 @@ def build_new_frontmatter(fm: dict, skill_name: str) -> str:
 
     # metadata.triggers (converted from array to comma-separated string)
     triggers = fm.get("triggers", [])
-    triggers_str = ", ".join(triggers) if isinstance(triggers, list) else str(triggers)
+    triggers_str = (
+        ", ".join(str(t) for t in triggers) if isinstance(triggers, list) else str(triggers)
+    )
     lines.append(f"  triggers: {triggers_str}")
 
     # metadata.role (moved from top-level)
@@ -256,10 +317,10 @@ def extract_related_skills(body: str, valid_dirs: set[str]) -> str:
     section = match.group(1)
 
     # Extract bold display names: **Name**
-    display_names = re.findall(r"\*\*(.+?)\*\*", section)
+    display_names: list[str] = re.findall(r"\*\*(.+?)\*\*", section)
 
     # Convert to directory-name format and filter to existing directories
-    related = []
+    related: list[str] = []
     for name in display_names:
         dir_name = name.lower().replace(" ", "-")
         if dir_name in valid_dirs:
@@ -272,8 +333,12 @@ def add_related_skills_to_frontmatter(content: str, related_skills: str) -> str:
     """Insert related-skills into an existing metadata block in the frontmatter.
 
     Adds the related-skills line after output-format (or as the last metadata
-    field if output-format is not present).
+    field if output-format is not present). Returns the content unchanged if
+    related_skills is empty.
     """
+    if not related_skills:
+        return content
+
     parts = content.split("---", 2)
     if len(parts) < FRONTMATTER_PARTS:
         return content
@@ -286,7 +351,7 @@ def add_related_skills_to_frontmatter(content: str, related_skills: str) -> str:
         return content
 
     lines = fm_str.split("\n")
-    new_lines = []
+    new_lines: list[str] = []
     inserted = False
 
     for line in lines:
@@ -321,14 +386,10 @@ def migrate_related_skills(
     skill_name = skill_dir.name
     skill_md = skill_dir / "SKILL.md"
 
-    if not skill_md.exists():
-        return False, f"{skill_name}: SKILL.md not found"
-
-    content = skill_md.read_text()
-    fm, body = parse_frontmatter(content)
-
-    if fm is None:
-        return False, f"{skill_name}: No valid frontmatter found"
+    try:
+        content, fm, body = _read_skill(skill_dir)
+    except SkillError as e:
+        return False, str(e)
 
     # Check if already has related-skills
     metadata = fm.get("metadata", {})
@@ -337,19 +398,25 @@ def migrate_related_skills(
 
     # Extract related skills from body
     related_skills = extract_related_skills(body, valid_dirs)
+    if not related_skills:
+        return True, f"{skill_name}: No related skills found (skipped)"
 
     # Add to frontmatter
     new_content = add_related_skills_to_frontmatter(content, related_skills)
 
     if dry_run:
-        print(f"  {skill_name}: related-skills: {related_skills or '(empty)'}")
+        print(f"  {skill_name}: related-skills: {related_skills}")
         return True, f"{skill_name}: Would add related-skills (dry-run)"
 
     skill_md.write_text(new_content)
     return True, f"{skill_name}: Added related-skills"
 
 
-def migrate_skill(skill_dir: Path, dry_run: bool = False) -> tuple[bool, str]:
+def migrate_skill(
+    skill_dir: Path,
+    dry_run: bool = False,
+    author: str = DEFAULT_AUTHOR,
+) -> tuple[bool, str]:
     """Migrate a single skill's frontmatter.
 
     Returns (success, message).
@@ -357,14 +424,10 @@ def migrate_skill(skill_dir: Path, dry_run: bool = False) -> tuple[bool, str]:
     skill_name = skill_dir.name
     skill_md = skill_dir / "SKILL.md"
 
-    if not skill_md.exists():
-        return False, f"{skill_name}: SKILL.md not found"
-
-    content = skill_md.read_text()
-    fm, body = parse_frontmatter(content)
-
-    if fm is None:
-        return False, f"{skill_name}: No valid frontmatter found"
+    try:
+        _, fm, body = _read_skill(skill_dir)
+    except SkillError as e:
+        return False, str(e)
 
     # Check if already migrated (has metadata key)
     if "metadata" in fm:
@@ -376,7 +439,7 @@ def migrate_skill(skill_dir: Path, dry_run: bool = False) -> tuple[bool, str]:
             return False, f"{skill_name}: Missing required field '{field}'"
 
     # Build new frontmatter
-    new_frontmatter = build_new_frontmatter(fm, skill_name)
+    new_frontmatter = build_new_frontmatter(fm, skill_name, author)
     new_content = new_frontmatter + body
 
     if dry_run:
@@ -390,8 +453,15 @@ def migrate_skill(skill_dir: Path, dry_run: bool = False) -> tuple[bool, str]:
     return True, f"{skill_name}: Migrated"
 
 
-def _parse_args() -> argparse.Namespace:
-    """Parse the command-line arguments."""
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    """Parse the command-line arguments.
+
+    Args:
+        argv: Arguments to parse, or None to use ``sys.argv[1:]``.
+
+    Returns:
+        The parsed arguments.
+    """
     parser = argparse.ArgumentParser(
         description="Migrate skill frontmatter to Agent Skills spec-compliant structure.",
     )
@@ -409,7 +479,18 @@ def _parse_args() -> argparse.Namespace:
         action="store_true",
         help="Add related-skills metadata extracted from ## Related Skills body section",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--skills-dir",
+        type=Path,
+        default=DEFAULT_SKILLS_DIR,
+        help="Directory containing the skill directories (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--author",
+        default=DEFAULT_AUTHOR,
+        help="Value written to metadata.author (default: %(default)s)",
+    )
+    return parser.parse_args(argv)
 
 
 def _run_migration(
@@ -467,17 +548,23 @@ def _print_summary(
     print(f"  Total:    {total}")
 
 
-def main() -> None:
-    """Run the frontmatter migration selected on the command line."""
-    args = _parse_args()
+def main(argv: list[str] | None = None) -> None:
+    """Run the frontmatter migration selected on the command line.
 
-    if not SKILLS_DIR.exists():
-        print(f"Error: Skills directory not found: {SKILLS_DIR}")
+    Args:
+        argv: Arguments to parse, or None to use ``sys.argv[1:]``.
+    """
+    args = _parse_args(argv)
+    skills_dir: Path = args.skills_dir
+    author: str = args.author
+
+    if not skills_dir.is_dir():
+        print(f"Error: Skills directory not found: {skills_dir}")
         sys.exit(1)
 
     # Find skill directories
     skill_dirs = sorted(
-        [d for d in SKILLS_DIR.iterdir() if d.is_dir() and not d.name.startswith(".")]
+        [d for d in skills_dir.iterdir() if d.is_dir() and not d.name.startswith(".")]
     )
 
     if args.skill:
@@ -488,7 +575,7 @@ def main() -> None:
 
     # Build set of all valid skill directory names
     all_skill_dirs = {
-        d.name for d in SKILLS_DIR.iterdir() if d.is_dir() and not d.name.startswith(".")
+        d.name for d in skills_dir.iterdir() if d.is_dir() and not d.name.startswith(".")
     }
 
     # Related-skills migration pass
@@ -522,7 +609,7 @@ def main() -> None:
     # Migrate
     counts = _run_migration(
         skill_dirs,
-        lambda skill_dir: migrate_skill(skill_dir, dry_run=args.dry_run),
+        lambda skill_dir: migrate_skill(skill_dir, dry_run=args.dry_run, author=author),
     )
 
     # Summary

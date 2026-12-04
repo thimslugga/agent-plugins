@@ -24,9 +24,9 @@ class SkillProperties:
     allowed_tools: str | None = None
     metadata: dict[str, str] = field(default_factory=dict)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, object]:
         """Convert to dictionary, excluding None values."""
-        result = {"name": self.name, "description": self.description}
+        result: dict[str, object] = {"name": self.name, "description": self.description}
         if self.license is not None:
             result["license"] = self.license
         if self.compatibility is not None:

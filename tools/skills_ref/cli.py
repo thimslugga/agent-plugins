@@ -6,6 +6,7 @@ import sys
 
 import click
 
+from skills_ref import __version__
 from skills_ref.errors import SkillError
 from skills_ref.parser import read_properties
 from skills_ref.prompt import to_prompt
@@ -23,7 +24,7 @@ def _resolve_skill_dir(path: Path) -> Path:
 
 
 @click.group()
-@click.version_option()
+@click.version_option(version=__version__, prog_name="skills-ref")
 def main() -> None:
     """Reference library for Agent Skills."""
     pass

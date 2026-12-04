@@ -75,7 +75,7 @@ def check_or_fix(readme_path: Path, fix: bool) -> int:
 
     Returns:
         Process exit code: 0 if the ToC is up to date, missing or fixed; 1 if the
-        file does not exist or the ToC is out of date.
+        file does not exist, the markers are out of order or the ToC is out of date.
     """
     if not readme_path.is_file():
         print(f"Error: file not found: {readme_path}", file=sys.stderr)
@@ -92,6 +92,12 @@ def check_or_fix(readme_path: Path, fix: bool) -> int:
             f"Note: Skipping ToC check; no markers found in {readme_path}.",
         )
         return 0
+    if end_idx < begin_idx:
+        print(
+            f"Error: '{END_TOC}' comes before '{BEGIN_TOC}' in {readme_path}.",
+            file=sys.stderr,
+        )
+        return 1
     # extract current ToC list items
     current_block = lines[begin_idx + 1 : end_idx]
     current = [line for line in current_block if line.lstrip().startswith("- [")]
@@ -115,7 +121,7 @@ def check_or_fix(readme_path: Path, fix: bool) -> int:
         return 1
     # rebuild file with updated ToC
     prefix = lines[: begin_idx + 1]
-    suffix = lines[end_idx + 1 :]
+    suffix = lines[end_idx:]
     new_lines = [*prefix, "", *expected, "", *suffix]
     readme_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
     print(f"Updated ToC in {readme_path}.")

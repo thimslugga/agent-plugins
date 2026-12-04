@@ -21,7 +21,7 @@ ALLOWED_FIELDS = {
 }
 
 
-def _validate_name(name: str, skill_dir: Path | None) -> list[str]:
+def _validate_name(name: object, skill_dir: Path | None) -> list[str]:
     """Validate skill name format and directory match.
 
     Skill names support i18n characters (Unicode letters) plus hyphens.
@@ -64,7 +64,7 @@ def _validate_name(name: str, skill_dir: Path | None) -> list[str]:
     return errors
 
 
-def _validate_description(description: str) -> list[str]:
+def _validate_description(description: object) -> list[str]:
     """Validate description format."""
     errors = []
 
@@ -81,7 +81,7 @@ def _validate_description(description: str) -> list[str]:
     return errors
 
 
-def _validate_compatibility(compatibility: str) -> list[str]:
+def _validate_compatibility(compatibility: object) -> list[str]:
     """Validate compatibility format."""
     errors = []
 
@@ -98,7 +98,7 @@ def _validate_compatibility(compatibility: str) -> list[str]:
     return errors
 
 
-def _validate_metadata_fields(metadata: dict) -> list[str]:
+def _validate_metadata_fields(metadata: dict[str, object]) -> list[str]:
     """Validate that only allowed fields are present."""
     errors = []
 
@@ -112,7 +112,7 @@ def _validate_metadata_fields(metadata: dict) -> list[str]:
     return errors
 
 
-def validate_metadata(metadata: dict, skill_dir: Path | None = None) -> list[str]:
+def validate_metadata(metadata: dict[str, object], skill_dir: Path | None = None) -> list[str]:
     """Validate parsed skill metadata.
 
     This is the core validation function that works on already-parsed metadata,

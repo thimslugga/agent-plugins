@@ -2,6 +2,7 @@
 
 """Scaffold a new skill directory with correct SKILL.md template."""
 
+import argparse
 from pathlib import Path
 import re
 from string import Template
@@ -10,8 +11,6 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 PLUGINS_DIR = ROOT / "plugins"
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
-# Script name plus the three required positional arguments.
-REQUIRED_ARGC = 4
 MAX_SKILL_NAME_LEN = 64
 
 SKILL_TEMPLATE = Template("""\
@@ -134,23 +133,52 @@ def _create_skill(skill_dir: Path, plugin_name: str, description: str) -> None:
     print("  3. Run: mise run validate")
 
 
-def main() -> int:
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    """Parse the command-line arguments.
+
+    Args:
+        argv: Arguments to parse, or None to use ``sys.argv[1:]``.
+
+    Returns:
+        Namespace with ``plugin_name``, ``skill_name`` and ``description``.
+    """
+    parser = argparse.ArgumentParser(
+        description="Scaffold a new skill directory with correct SKILL.md template.",
+        epilog=(
+            "Example: uv run %(prog)s deploy-on-aws my-skill"
+            " 'Brief description. Use when the user asks to...'"
+        ),
+    )
+    parser.add_argument(
+        "plugin_name",
+        metavar="plugin-name",
+        help="Name of an existing plugin directory under plugins/",
+    )
+    parser.add_argument(
+        "skill_name",
+        metavar="skill-name",
+        help="Name of the skill to create (kebab-case, at most 64 characters)",
+    )
+    parser.add_argument(
+        "description",
+        help="Skill description; should contain a 'Use when' or 'Use this' trigger phrase",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
     """Scaffold a skill from the command-line arguments.
+
+    Args:
+        argv: Arguments to parse, or None to use ``sys.argv[1:]``.
 
     Returns:
         Process exit code: 0 if the skill was created, 1 on any error.
     """
-    if len(sys.argv) < REQUIRED_ARGC:
-        print(f"Usage: uv run {sys.argv[0]} <plugin-name> <skill-name> <description>")
-        print(
-            f"Example: uv run {sys.argv[0]} deploy-on-aws my-skill"
-            " 'Brief description. Use when the user asks to...'"
-        )
-        return 1
-
-    plugin_name = sys.argv[1]
-    skill_name = sys.argv[2]
-    description = sys.argv[3]
+    args = _parse_args(argv)
+    plugin_name: str = args.plugin_name
+    skill_name: str = args.skill_name
+    description: str = args.description
 
     plugin_dir = _find_plugin_dir(plugin_name)
     if plugin_dir is None:

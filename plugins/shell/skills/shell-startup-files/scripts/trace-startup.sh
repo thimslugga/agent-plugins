@@ -4,6 +4,10 @@
 #
 # Starts a fresh shell in the requested mode, traces it, and prints one file
 # path per line on stdout. Works with Bash 3.2+ (macOS) and any Zsh.
+#
+# Limits: the Bash xtrace method only sees files that run at least one command
+# (an empty or comment-only file is read but not listed), and it lists each
+# file once, in first-read order, so a file sourced twice shows once.
 
 set -euo pipefail
 
@@ -35,6 +39,8 @@ Options:
   -H HOME_DIR  Run the traced shell with HOME set to this directory.
   -S           Use strace (Linux). Also shows files reached through 'source'.
   -h           Show this help.
+
+Bash without -S lists each file once and misses files that run no command.
 
 Examples:
   ${SCRIPT_NAME}                      # what 'ssh host' or a macOS tab reads
@@ -77,7 +83,7 @@ trace_bash_xtrace() {
   # shellcheck disable=SC2016 # PS4 must be expanded by the traced shell, not here.
   PS4='+ ${BASH_SOURCE:-cmdline}:${LINENO}: ' "${shell_bin}" "-${flags}xc" : 2>&1 </dev/null \
     | sed -nE 's/^\++ ([^:]+):[0-9]+: .*/\1/p' \
-    | awk '$0 != "cmdline" && $0 != prev { print; prev = $0 }'
+    | awk '$0 != "cmdline" && !seen[$0]++'
 }
 
 #######################################
@@ -85,13 +91,15 @@ trace_bash_xtrace() {
 # Arguments:
 #   Shell binary, option letters.
 # Outputs:
-#   Zsh's own source trace lines on stdout.
+#   One startup file per line on stdout, in order. A trace line that does not
+#   use the default PS4 is printed unchanged.
 #######################################
 trace_zsh_sourcetrace() {
   local shell_bin="$1"
   local flags="$2"
 
-  "${shell_bin}" -o sourcetrace "-${flags}c" exit 2>&1 </dev/null
+  "${shell_bin}" -o sourcetrace "-${flags}c" exit 2>&1 </dev/null \
+    | sed -nE '/<sourcetrace>$/{s/^\+(.*):[0-9]+> <sourcetrace>$/\1/;p;}'
 }
 
 #######################################
@@ -161,6 +169,8 @@ main() {
   case "${shell_bin##*/}" in
     bash)
       if ((EUID == 0)); then
+        command -v strace >/dev/null 2>&1 \
+          || die "bash ignores PS4 for root and strace is not installed; run as a normal user"
         log_warn "bash ignores PS4 for root; falling back to strace"
         trace_with_strace "${shell_bin}" "${flags}"
       else

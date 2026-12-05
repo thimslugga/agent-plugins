@@ -1,7 +1,7 @@
 # Zsh startup files: full rules
 
 Contents: 1 order, 2 by situation, 3 options that change it, 4 ZDOTDIR,
-5 what goes where, 6 PATH in zsh, 7 emulation, 8 not verified here.
+5 what goes where, 6 PATH in zsh, 7 emulation, 8 verified matrix.
 
 ## 1. Order
 
@@ -14,12 +14,13 @@ Contents: 1 order, 2 by situation, 3 options that change it, 4 ZDOTDIR,
 | 3 | `/etc/zprofile`, `$ZDOTDIR/.zprofile` | login |
 | 4 | `/etc/zshrc`, `$ZDOTDIR/.zshrc` | interactive |
 | 5 | `/etc/zlogin`, `$ZDOTDIR/.zlogin` | login |
-| exit | `$ZDOTDIR/.zlogout`, `/etc/zlogout` | login shell exit |
+| exit | `$ZDOTDIR/.zlogout`, `/etc/zlogout` | interactive login shell exit |
 
 The `/etc` directory is a build setting. Debian, Ubuntu and Arch use
 `/etc/zsh/`; Fedora, RHEL and macOS use `/etc/`.
 
-Logout files run on `exit`, `logout` or end of input. They do not run when the
+Logout files run on `exit`, `logout` or end of input, and only when the login
+shell is also interactive: `zsh -lc cmd` skips them. They do not run when the
 shell is replaced through `exec`.
 
 ## 2. By situation
@@ -92,14 +93,28 @@ Arrays cannot be exported; only the tied scalar `PATH` reaches children.
   `~/.bash_profile` in native mode. Claims that it falls back to `~/.profile`
   are wrong.
 - Invoked as `sh` or `ksh`, zsh skips its own files: a login shell reads
-  `/etc/profile` then `~/.profile`, and `$ENV` is sourced afterwards if set.
+  `/etc/profile` then `~/.profile`, and an interactive shell then sources
+  `$ENV` if set. A non-interactive one ignores `ENV`.
 - To reuse a POSIX file from zsh: `emulate sh -c '. ~/.profile'`. Distros that
   want `/etc/profile.d` in zsh do exactly this in the global zprofile.
 
-## 8. Not verified here
+## 8. Verified matrix
 
-The order above is from the Zsh manual. It was not executed when this skill
-was written. Confirm on the machine:
+Zsh 5.9.2 on macOS (no `/etc/zshenv`, `/etc/zlogin` or `/etc/zlogout` there),
+scratch HOME, one marker line per file:
+
+| Command | Files read |
+|---|---|
+| `zsh -c exit` | `.zshenv` |
+| `zsh -ic exit` | `.zshenv`, `/etc/zshrc`, `.zshrc` |
+| `zsh -lc exit` | `.zshenv`, `/etc/zprofile`, `.zprofile`, `.zlogin` (no `.zlogout`) |
+| `zsh -lic exit` | `.zshenv`, `/etc/zprofile`, `.zprofile`, `/etc/zshrc`, `.zshrc`, `.zlogin`, then `.zlogout` |
+| `zsh -f -c exit` | none |
+| as `sh -l -c`, `ENV=F` | `.profile` |
+| as `sh -l -i -c`, `ENV=F` | `.profile`, then F |
+
+The `/etc/zsh/` layout and the system-file steps missing on macOS are from
+the Zsh manual, not executed. Confirm on the machine:
 
 ```zsh
 zsh -o sourcetrace -lic exit        # announces each file

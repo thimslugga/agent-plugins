@@ -1,9 +1,9 @@
 ---
 name: shell-startup-files
-description: Work out which Bash/Zsh startup files run, in what order, for login vs non-login and interactive vs non-interactive shells. Use for any question about .bashrc, .bash_profile, .profile, .zshrc, .zshenv, .zprofile, /etc/profile, BASH_ENV, ZDOTDIR, path_helper, or a PATH, alias or env var that is missing, duplicated or reordered in ssh, cron, tmux, sudo/su, systemd, GUI apps or a new terminal, and when deciding where a shell setting belongs.
+description: "Work out which Bash/Zsh startup files run, in what order, for login vs non-login and interactive vs non-interactive shells. Use for any question about .bashrc, .bash_profile, .profile, .zshrc, .zshenv, .zprofile, /etc/profile, BASH_ENV, ZDOTDIR, path_helper, or a PATH, alias or env var that is missing, duplicated or reordered in ssh, cron, tmux, sudo/su, systemd, GUI apps or a new terminal, and when deciding where a shell setting belongs."
 ---
 
-# Bash and Zsh startup files
+# Shell (Bash and Zsh) startup files
 
 Which files a shell reads is decided by how the shell was started, not by the
 files themselves. Almost every "my PATH/alias/variable is missing" problem is a
@@ -25,7 +25,8 @@ files chain to, then verify.
    `references/platforms.md`.
 4. **Verify** when the machine is reachable: `scripts/trace-startup.sh` for
    the real order, `scripts/audit-startup-files.sh` for common mistakes. A
-   trace outranks every table here.
+   trace outranks every table here, with one limit: the Bash trace lists a
+   file only if it runs a command, so an empty file is read but not shown.
 5. **Recommend a placement** and say why that file is read in the contexts
    that matter. Start new files from `assets/`.
 
@@ -70,7 +71,7 @@ Full list with screen, VS Code, git hooks and sudo details:
 | 2 | `/etc/zprofile`, then `$ZDOTDIR/.zprofile` | login |
 | 3 | `/etc/zshrc`, then `$ZDOTDIR/.zshrc` | interactive |
 | 4 | `/etc/zlogin`, then `$ZDOTDIR/.zlogin` | login |
-| exit | `$ZDOTDIR/.zlogout`, then `/etc/zlogout` | login shell exit |
+| exit | `$ZDOTDIR/.zlogout`, then `/etc/zlogout` | interactive login shell exit |
 
 - `$ZDOTDIR` means `$HOME` when unset. Debian, Ubuntu and Arch keep the global
   files in `/etc/zsh/`.
@@ -96,19 +97,20 @@ them. Full table: `references/troubleshooting.md` section 2.
 
 ## Scripts
 
-Run them; no need to read them first. Each has `-h`. Bash 3.2 compatible.
+Run them; no need to read them first. The two executables have `-h`. Bash 3.2
+compatible.
 
 | Script | Use |
 |---|---|
 | `scripts/shell-context.sh` | Source it (`. scripts/shell-context.sh`) in the shell in question. Prints login/interactive state, argv0, SHLVL, ZDOTDIR, BASH_ENV. Works in Bash and Zsh. |
-| `scripts/trace-startup.sh` | `-s bash\|zsh -m login-interactive\|login\|interactive\|script`. Prints the files actually read, in order. `-S` uses strace (Linux) and also shows files reached through `source`. `-H DIR` traces with another HOME. |
-| `scripts/audit-startup-files.sh` | Read-only check of a home directory: shadowed `.profile`, missing rc delegation, missing guard, output before the guard, PATH in `.zshenv` on macOS. Exit 1 on warnings. Codes: `references/troubleshooting.md` section 4. |
+| `scripts/trace-startup.sh` | `-s bash\|zsh -m login-interactive\|login\|interactive\|script`. Prints the files actually read, one path per line, each once, in first-read order. `-S` uses strace (Linux) and also shows files reached through `source`. `-H DIR` traces with another HOME. |
+| `scripts/audit-startup-files.sh` | Read-only check of a home directory: shadowed `.profile`, missing rc delegation, missing guard, output before the guard, PATH in `.zshenv` on macOS. `-H DIR` audits another home, `-Z DIR` names its ZDOTDIR. Exit 1 on warnings. Codes: `references/troubleshooting.md` section 4. |
 
 If the scripts cannot be copied to the machine, the one-liners are:
 
 ```bash
 PS4='+ ${BASH_SOURCE:-cmdline}:${LINENO}: ' bash -lixc : 2>&1 |
-  sed -nE 's/^\++ ([^:]+):[0-9]+: .*/\1/p' | awk '$0!=p{print; p=$0}'   # not as root
+  sed -nE 's/^\++ ([^:]+):[0-9]+: .*/\1/p' | awk '!s[$0]++'   # not as root
 zsh -o sourcetrace -lic exit
 ```
 
@@ -129,7 +131,7 @@ Show the change as an edit to their file and tell them to back it up first.
 | File | Read when |
 |---|---|
 | `references/bash.md` | Any Bash detail beyond the table: flags, sh/POSIX mode, the sshd case, BASH_ENV, tested matrix |
-| `references/zsh.md` | ZDOTDIR, RCS/GLOBAL_RCS, `-f`, emulation, `$path`, what each zsh file is for |
+| `references/zsh.md` | ZDOTDIR, RCS/GLOBAL_RCS, `-f`, emulation, `$path`, what each zsh file is for, tested matrix |
 | `references/platforms.md` | The answer depends on the OS or distro; anything about macOS `path_helper`; graphical logins |
 | `references/troubleshooting.md` | A symptom to diagnose, the full context table, audit codes, common wrong beliefs |
 | `references/sources.md` | The person cites an article, or two sources disagree: lists each source with its known errors |

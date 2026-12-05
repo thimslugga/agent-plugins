@@ -9,7 +9,9 @@
 set -euo pipefail
 
 readonly SCRIPT_NAME="${0##*/}"
-readonly GUARD_PATTERN='\$-|\$\{-|PS1|-o interactive'
+# A real test of interactivity. A plain PS1= assignment is not a guard.
+readonly GUARD_PATTERN='\$-|\$\{-|-[zn][[:space:]]+"?\$\{?PS1|-o interactive'
+readonly COMMENT_PATTERN='^[[:space:]]*#'
 
 warn_count=0
 
@@ -27,12 +29,14 @@ die() {
 
 usage() {
   cat <<EOF
-Usage: ${SCRIPT_NAME} [-H HOME_DIR] [-o linux|darwin] [-h]
+Usage: ${SCRIPT_NAME} [-H HOME_DIR] [-Z ZDOTDIR] [-o linux|darwin] [-h]
 
 Audit Bash and Zsh startup files and report load-order problems.
 
 Options:
   -H HOME_DIR  Audit this home directory instead of \$HOME.
+  -Z ZDOTDIR   Zsh user directory. Default: \$ZDOTDIR from the environment,
+               or HOME_DIR when -H is given.
   -o OS        Apply rules for this OS (default: detected with uname).
   -h           Show this help.
 
@@ -59,7 +63,38 @@ report() {
 #   Line number on stdout, or nothing when there is no guard.
 #######################################
 find_guard_line() {
-  grep -nE "${GUARD_PATTERN}" "$1" 2>/dev/null | head -n 1 | cut -d: -f1 || true
+  grep -nE "${GUARD_PATTERN}" "$1" 2>/dev/null \
+    | grep -vE '^[0-9]+:[[:space:]]*#' | head -n 1 | cut -d: -f1 || true
+}
+
+#######################################
+# Test whether a file has a non-comment line matching a pattern.
+# Arguments:
+#   Extended regex, file path.
+# Returns:
+#   0 when a line that is not a comment matches.
+#######################################
+code_matches() {
+  grep -vE "${COMMENT_PATTERN}" "$2" 2>/dev/null | grep -qE "$1"
+}
+
+#######################################
+# Audit one .zshenv for settings that belong in other files.
+# Arguments:
+#   File path, OS name.
+#######################################
+audit_zshenv() {
+  local file="$1"
+  local os_name="$2"
+
+  [[ -f ${file} ]] || return 0
+  if [[ ${os_name} == 'darwin' ]] \
+    && code_matches '(^|[^_[:alnum:]])(PATH|path)(\+?=|=\()' "${file}"; then
+    report WARN Z02 "${file} sets PATH on macOS; /etc/zprofile runs path_helper afterwards and reorders it. Use .zprofile"
+  fi
+  if code_matches '^[[:space:]]*(alias|compinit|autoload|bindkey|PROMPT=|PS1=|echo|print)([[:space:]]|$)' "${file}"; then
+    report WARN Z03 "${file} holds interactive setup or output; every zsh, scripts included, runs it. Move it to .zshrc"
+  fi
 }
 
 #######################################
@@ -99,6 +134,8 @@ audit_bash() {
   local bashrc="${home_dir}/.bashrc"
   local login_file=''
   local guard_line
+  local sources_profile='false'
+  local profile_ref='(^|[^_.[:alnum:]])\.profile'
 
   list_existing B00 /etc/profile /etc/bash.bashrc /etc/bashrc \
     "${bash_profile}" "${bash_login}" "${profile}" "${bashrc}" "${home_dir}/.bash_logout"
@@ -117,8 +154,12 @@ audit_bash() {
     report INFO B01 "no user login file for bash; only /etc/profile is read at login"
   fi
 
-  if [[ ${login_file} == "${bash_profile}" && -f ${profile} ]] \
-    && ! grep -qE '(^|[^_.[:alnum:]])\.profile' "${bash_profile}"; then
+  if [[ -n ${login_file} && ${login_file} != "${profile}" && -f ${profile} ]] \
+    && code_matches "${profile_ref}" "${login_file}"; then
+    sources_profile='true'
+  fi
+
+  if [[ ${login_file} == "${bash_profile}" && -f ${profile} && ${sources_profile} == 'false' ]]; then
     report WARN B02 ".bash_profile exists and does not source ~/.profile, so bash never reads ~/.profile"
   fi
 
@@ -126,11 +167,13 @@ audit_bash() {
     report WARN B03 ".bash_login is never read because ~/.bash_profile exists"
   fi
 
-  if [[ ${login_file} == "${bash_login}" && -f ${profile} ]]; then
+  if [[ ${login_file} == "${bash_login}" && -f ${profile} && ${sources_profile} == 'false' ]]; then
     report WARN B03 ".profile is never read by bash because ~/.bash_login exists"
   fi
 
-  if [[ -f ${bashrc} && -n ${login_file} ]] && ! grep -q 'bashrc' "${login_file}"; then
+  # The delegation may be one hop away: login file -> .profile -> .bashrc.
+  if [[ -f ${bashrc} && -n ${login_file} ]] && ! code_matches 'bashrc' "${login_file}" \
+    && ! { [[ ${sources_profile} == 'true' ]] && code_matches 'bashrc' "${profile}"; }; then
     report WARN B04 "${login_file} does not source ~/.bashrc, so login shells (ssh, macOS tabs, tmux) miss it"
   fi
 
@@ -148,8 +191,7 @@ audit_bash() {
 audit_zsh() {
   local home_dir="$1"
   local os_name="$2"
-  local zdot="${ZDOTDIR:-${home_dir}}"
-  local zshenv="${zdot}/.zshenv"
+  local zdot="$3"
 
   list_existing Z00 /etc/zshenv /etc/zprofile /etc/zshrc /etc/zlogin \
     /etc/zsh/zshenv /etc/zsh/zprofile /etc/zsh/zshrc /etc/zsh/zlogin \
@@ -159,16 +201,15 @@ audit_zsh() {
   if [[ ${zdot} != "${home_dir}" ]]; then
     report INFO Z01 "ZDOTDIR=${zdot}; zsh reads its user files from there"
     list_existing Z00 "${home_dir}/.zshenv"
+    # Which .zshenv runs depends on where ZDOTDIR gets set: \$HOME/.zshenv when
+    # that file sets it, \$ZDOTDIR/.zshenv when it was already in the
+    # environment. Audit both.
+    audit_zshenv "${home_dir}/.zshenv" "${os_name}"
+  elif code_matches '(^|[^_[:alnum:]])ZDOTDIR=' "${home_dir}/.zshenv"; then
+    report INFO Z01 "${home_dir}/.zshenv sets ZDOTDIR; rerun with -Z DIR to audit the files there"
   fi
 
-  if [[ -f ${zshenv} ]]; then
-    if [[ ${os_name} == 'darwin' ]] && grep -qE '(^|[^_[:alnum:]])(PATH|path)(\+?=|=\()' "${zshenv}"; then
-      report WARN Z02 ".zshenv sets PATH on macOS; /etc/zprofile runs path_helper afterwards and reorders it. Use .zprofile"
-    fi
-    if grep -qE '^[[:space:]]*(alias|compinit|autoload|bindkey|PROMPT=|PS1=|echo|print)([[:space:]]|$)' "${zshenv}"; then
-      report WARN Z03 ".zshenv holds interactive setup or output; every zsh, scripts included, runs it. Move it to .zshrc"
-    fi
-  fi
+  audit_zshenv "${zdot}/.zshenv" "${os_name}"
 
   if [[ -f "${zdot}/.zprofile" && -f "${zdot}/.zlogin" ]]; then
     report INFO Z04 "both .zprofile and .zlogin exist; they differ only in running before and after .zshrc"
@@ -181,14 +222,20 @@ audit_zsh() {
 
 main() {
   local home_dir="${HOME}"
+  local home_given='false'
+  local zdot=''
   local os_name
   local opt
 
   os_name="$(uname -s | tr '[:upper:]' '[:lower:]')"
 
-  while getopts ':H:o:h' opt; do
+  while getopts ':H:Z:o:h' opt; do
     case "${opt}" in
-      H) home_dir="${OPTARG}" ;;
+      H)
+        home_dir="${OPTARG}"
+        home_given='true'
+        ;;
+      Z) zdot="${OPTARG}" ;;
       o) os_name="${OPTARG}" ;;
       h)
         usage
@@ -200,10 +247,18 @@ main() {
   done
 
   [[ -d ${home_dir} ]] || die "home directory '${home_dir}' does not exist"
-  log_info "auditing home=${home_dir} os=${os_name}"
+  # ZDOTDIR from the environment describes the caller's own home only.
+  if [[ -z ${zdot} ]]; then
+    if [[ ${home_given} == 'true' ]]; then
+      zdot="${home_dir}"
+    else
+      zdot="${ZDOTDIR:-${home_dir}}"
+    fi
+  fi
+  log_info "auditing home=${home_dir} zdotdir=${zdot} os=${os_name}"
 
   audit_bash "${home_dir}"
-  audit_zsh "${home_dir}" "${os_name}"
+  audit_zsh "${home_dir}" "${os_name}" "${zdot}"
 
   log_info "done: ${warn_count} warning(s)"
   if ((warn_count > 0)); then

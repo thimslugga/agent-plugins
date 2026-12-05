@@ -5,7 +5,11 @@
 
 # --- Section A: runs for 'ssh host cmd' too. Keep it silent and cheap. ------
 # Only put exports here that remote commands really need.
-# export PATH="${HOME}/.local/bin:${PATH}"   # prefer path_prepend from ~/.profile
+# ~/.profile has not run in that case, so its path_prepend is not defined here.
+# case ":${PATH}:" in
+#   *":${HOME}/.local/bin:"*) ;;
+#   *) export PATH="${HOME}/.local/bin:${PATH}" ;;
+# esac
 
 # --- Interactive guard: nothing above this line may print. ------------------
 case $- in

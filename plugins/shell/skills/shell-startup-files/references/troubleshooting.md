@@ -39,7 +39,7 @@ environment (`env_reset`, `secure_path`).
 | Env needed by `ssh host cmd` and scripts | `$BASH_ENV` file, or above the guard in `~/.bashrc` | `~/.zshenv` | Only files non-interactive shells read |
 | Aliases, functions, prompt, completion, keys, options, history | `~/.bashrc` | `~/.zshrc` | Not inherited; each interactive shell loads them |
 | Login-only actions | `~/.bash_profile` | `~/.zprofile` or `~/.zlogin` | Must not repeat per tab |
-| Logout cleanup | `~/.bash_logout` | `~/.zlogout` | Login shells only |
+| Logout cleanup | `~/.bash_logout` | `~/.zlogout` | Login shells only; zsh also needs it interactive |
 | All users | `/etc/profile.d/NN-name.sh` | same where the global zprofile sources `/etc/profile` | Survives package updates |
 | GUI apps and user services, Linux | `~/.config/environment.d/*.conf` | same | Not children of a shell |
 | systemd units | `Environment=`, `EnvironmentFile=` | same | systemd reads no shell files |
@@ -83,15 +83,18 @@ Printed by `scripts/audit-startup-files.sh`.
 | B04 | Login file does not source `.bashrc` | Add the delegation |
 | B05 | `.bashrc` has no interactive guard | Add `case $- in *i*) ;; *) return ;; esac` |
 | B06 | `.bashrc` prints before the guard | Move the output below the guard |
-| Z01 | `ZDOTDIR` is in effect | Information only |
+| Z01 | `ZDOTDIR` is in effect, or `~/.zshenv` sets it | Information only; pass `-Z DIR` with `-H` to audit that directory |
 | Z02 | `.zshenv` sets PATH on macOS | Move PATH to `.zprofile` |
 | Z03 | `.zshenv` holds interactive setup or output | Move it to `.zshrc` |
 | Z04 | Both `.zprofile` and `.zlogin` exist | Keep one unless order matters |
 | Z05 | `~/.profile` exists but zsh has no `.zprofile` | Source it with `emulate sh -c`, or port it |
 
-The checks are text heuristics. B02 and B04 look for the file name anywhere in
-the login file; B06 only sees `echo`/`printf` at the start of a line. Confirm
-a finding by reading the file or tracing.
+The checks are text heuristics and skip comment lines. B02 and B04 look for
+the file name anywhere in the login file; B04 also follows one hop through
+`~/.profile`. B05 accepts a test of `$-`, `-o interactive` or `-z`/`-n "$PS1"`
+as a guard. B06 only sees `echo`/`printf` at the start of a line. With
+`ZDOTDIR` in effect, Z02 and Z03 check both `~/.zshenv` and
+`$ZDOTDIR/.zshenv`. Confirm a finding by reading the file or tracing.
 
 ## 5. Common wrong beliefs
 

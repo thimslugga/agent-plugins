@@ -15,7 +15,7 @@
 # Globals:
 #   BASH_VERSION, ZSH_VERSION, SHLVL, ZDOTDIR, BASH_ENV, ENV (all read only)
 # Arguments:
-#   None.
+#   argv[0] of the shell.
 # Outputs:
 #   One "key=value" line per fact on stdout.
 # Returns:
@@ -39,7 +39,7 @@ shell_context::report() {
   printf 'shell=%s\n' "${shell_kind}"
   printf 'login=%s\n' "${login_state}"
   printf 'interactive=%s\n' "${interactive_state}"
-  printf 'argv0=%s\n' "$0"
+  printf 'argv0=%s\n' "$1"
   printf 'flags=%s\n' "$-"
   printf 'SHLVL=%s\n' "${SHLVL:-unset}"
   printf 'ZDOTDIR=%s\n' "${ZDOTDIR:-unset}"
@@ -48,4 +48,5 @@ shell_context::report() {
   printf 'ssh=%s\n' "${SSH_CONNECTION:+yes}"
 }
 
-shell_context::report
+# zsh sets $0 to the sourced file or function name; ZSH_ARGZERO keeps argv[0].
+shell_context::report "${ZSH_ARGZERO:-$0}"

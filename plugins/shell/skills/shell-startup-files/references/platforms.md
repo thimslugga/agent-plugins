@@ -60,7 +60,8 @@ grep -nE '(^|[^#]*)(\.|source) |profile\.d|path_helper' \
   `/etc/bash.bashrc`. `~/.bashrc` is never read unless `~/.bash_profile`
   sources it.
 - Zsh: no `/etc/zshenv`. `/etc/zprofile` runs `path_helper`. `/etc/zshrc`
-  sets history and loads `/etc/zshrc_Apple_Terminal`. A new account has no
+  sets history and loads `/etc/zshrc_$TERM_PROGRAM` when that file exists
+  (`zshrc_Apple_Terminal` in Terminal.app). A new account has no
   user zsh files at all.
 - GUI apps are started by launchd, not by a shell. They never see shell
   startup files.

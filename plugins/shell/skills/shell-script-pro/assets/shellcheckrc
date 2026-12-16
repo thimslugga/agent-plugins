@@ -1,7 +1,7 @@
 # .shellcheckrc
 
 # Default dialect when it cannot be detected from the shebang or extension.
-shell=bash
+#shell=bash
 #shell=dash
 #shell=sh
 #shell=ksh

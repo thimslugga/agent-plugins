@@ -6,6 +6,7 @@
 # Scripts
 *.sh text eol=lf
 *.bash text eol=lf
+*.ksh text eol=lf
 *.py text eol=lf
 
 # Windows-native scripts

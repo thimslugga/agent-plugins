@@ -29,8 +29,22 @@ def validate(name: str, content: str) -> None:
         json.loads(re.sub(r"(?m)^\s*//.*$", "", content))
 
 
+def publish(staged: Path, dest: Path, force: bool) -> None:
+    """Move a staged file into place, never overwriting an existing file unless forced."""
+    if force:
+        staged.replace(dest)
+        return
+    try:
+        os.link(staged, dest)  # Atomic create without overwriting a concurrent install.
+    except FileExistsError:
+        raise
+    except OSError:  # shortcut: filesystem has no hard links, so the write is not atomic.
+        with dest.open("xb") as output:
+            output.write(staged.read_bytes())
+
+
 def install(name: str, source: str, force: bool) -> None:
-    """Stage and validate the templates before publishing any of them."""
+    """Stage and validate the templates, then publish them, undoing all of it on failure."""
     if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?", name):
         message = f"invalid distribution name: {name!r}"
         raise ValueError(message)
@@ -65,11 +79,27 @@ def install(name: str, source: str, force: bool) -> None:
             if dest.is_file():
                 staged.chmod(dest.stat().st_mode & 0o777)
             pending.append((staged, dest))
-        for staged, dest in pending:
-            if force:
-                staged.replace(dest)
-            else:
-                os.link(staged, dest)  # Atomic create without overwriting a concurrent install.
+        done: list[tuple[Path, Path | None]] = []  # (published file, backup of what it replaced)
+        try:
+            for staged, dest in pending:
+                backup = None
+                if force and (dest.is_symlink() or dest.exists()):
+                    backup = stage / f"{dest.name}.orig"
+                    dest.replace(backup)
+                try:
+                    publish(staged, dest, force)
+                except BaseException:
+                    if backup:
+                        backup.replace(dest)
+                    raise
+                done.append((dest, backup))
+        except BaseException:
+            for dest, backup in reversed(done):
+                dest.unlink(missing_ok=True)
+                if backup:
+                    backup.replace(dest)
+            raise
+        for dest, _ in done:
             print(f"wrote {dest}")
 
 
@@ -90,7 +120,7 @@ def main() -> int:
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    print(f"init-config: done (name={name} src-dir={args.src_dir})")
+    print(f"init-config.py: done (name={name} src-dir={args.src_dir})")
     return 0
 
 

@@ -1,8 +1,8 @@
 ---
 name: python-code-pro
 description: >-
-  Writes, edits, and reviews Python code using the target repository’s standards. Provides Ruff, Pyrefly, pytest, and standalone-script defaults when establishing a new project. Supports mypy as an alternative.
-compatibility: "Helpers require Bash, Python 3.11+ and Ruff on PATH. Type checks require the selected checker on PATH (Pyrefly or mypy)."
+  Writes, edits, and reviews Python code using the target repository’s standards. Provides Ruff, ty, pytest, and standalone-script defaults when establishing a new project. Supports Pyrefly and mypy as alternatives.
+compatibility: "Helpers require Bash, Python 3.11+ and Ruff on PATH. Type checks require the selected checker on PATH (ty, Pyrefly, or mypy)."
 ---
 
 # Python Code Pro
@@ -17,8 +17,8 @@ Keep the change in the established module or layer. Reuse existing APIs, helpers
 
 1. **Choose the project or script workflow.**
    - Existing project: use its documented development environment, lockfile, and check commands. For a review, use the read-only variants.
-   - New project: `scripts/init-config` installs the bundled settings. The default layout uses `src/<package>/` with tests in `test/`, `tests/`, or alongside the source. Set `--src-dir` for a different source root. The template declares Pyrefly in the development group and mypy in an optional group. With uv, use `uv lock` and commit the lockfile.
-   - New one-off script: `scripts/new-script` scaffolds a CLI and script profile. Use `--no-config` when adding it to a repository that already specifies its tooling. The script defaults relax Ruff’s D, ANN, and T201 rules. Prefer the standard library and dependencies already available in the target project.
+   - New project: `scripts/init-config.py` installs the bundled settings. The default layout uses `src/<package>/` with tests in `test/`, `tests/`, or alongside the source. Set `--src-dir` for a different source root. The template declares ty in the development group, and Pyrefly and mypy in optional groups. All three have settings in `pyproject.toml`. With uv, use `uv lock` and commit the lockfile.
+   - New one-off script: `scripts/new-script.sh` scaffolds a CLI and script profile. Use `--no-config` when adding it to a repository that already specifies its tooling. The script defaults relax Ruff’s D, ANN, and T201 rules. Prefer the standard library and dependencies already available in the target project.
 2. **Apply the project’s coding conventions.** The bundled project profile uses `from __future__ import annotations`;
    `pathlib.Path` over `os.path` (banned); type hints on all public
    functions (project); Google-style docstrings on public modules, classes,
@@ -37,11 +37,11 @@ Keep the change in the established module or layer. Reuse existing APIs, helpers
    layer on top of PEP 8).
    argparse CLIs with `--help`; `main() -> int` + `sys.exit(main())`;
    stdout is the script's real output, diagnostics go to stderr via logging.
-3. **Lint.** Run the repository’s lint command. For the bundled profile use `scripts/check`. Fix every finding. In the bundled profile, write a justified suppression as
+3. **Lint.** Run the repository’s lint command. For the bundled profile use `scripts/check.sh`. Fix every finding. In the bundled profile, write a justified suppression as
    `# noqa: RULE  # <reason>` with a real reason; blanket `noqa` is banned
    (`PGH`). Never invent a rule code — look it up in the ruff docs.
-4. **Format.** Use the repository’s formatter and scope it to the edited files. The bundled Ruff workflow uses `scripts/fmt`.
-5. **Typecheck.** Use the checker and command required by the repository. The bundled `scripts/check` uses the nearest Pyrefly or mypy configuration for each target. At the same level it prefers Pyrefly and falls back to a configured, installed mypy if Pyrefly is unavailable. With neither configuration, auto mode reports a skip. A failed check is reported by the checker that ran. Use `--pyrefly` or `--mypy` to select one explicitly. Use `--no-typecheck` when running a separate project typing command.
+4. **Format.** Use the repository’s formatter and scope it to the edited files. The bundled Ruff workflow uses `scripts/format.sh`.
+5. **Typecheck.** Use the checker and command required by the repository. The bundled `scripts/check.sh` uses the nearest ty, Pyrefly, or mypy configuration for each target. At the same level it prefers ty, then Pyrefly, then mypy, and uses the first one that is installed. With neither configuration, auto mode reports a skip. A failed check is reported by the checker that ran. Use `--ty`, `--pyrefly`, or `--mypy` to select one explicitly. Use `--no-typecheck` when running a separate project typing command.
 6. **Test.** Run the project’s test command. For the bundled profile, run pytest from the project root. The template collects from
    the source directory, `test/`, and `tests/`, with a 90% gate on application source.
    Scripts: smoke-run with representative inputs, including `--help` and
@@ -50,7 +50,7 @@ Keep the change in the established module or layer. Reuse existing APIs, helpers
 
 ### Review mode
 
-When reviewing code, run the repository’s read-only checks or use `scripts/check` for the bundled profile. Evaluate findings against local requirements and report
+When reviewing code, run the repository’s read-only checks or use `scripts/check.sh` for the bundled profile. Evaluate findings against local requirements and report
 findings ordered by severity (correctness/safety first, then typing, then
 style), each with a `file:line` reference and the concrete fix. Do not edit
 the files. If the code is vendored third-party, say so and don't apply the
@@ -75,8 +75,9 @@ standard to it.
 - `ruff check` — lint under the curated rule set (`pyproject.toml`).
 - `ruff format` — the formatter; never fight it.
 - `ruff rule <CODE>` — look up what a rule means before suppressing it.
-- `pyrefly check` — default project checker in the template, with the strict preset.
-- `scripts/check --mypy` — use the mypy alternative. With the project template, `uv sync --group mypy` installs that group.
+- `ty check` — default project checker in the template, with all rules at error severity.
+- `scripts/check.sh --pyrefly` — use Pyrefly (strict preset). With the project template, `uv sync --group pyrefly` installs it.
+- `scripts/check.sh --mypy` — use the mypy alternative. With the project template, `uv sync --group mypy` installs that group.
 - `pytest` (+ `pytest-cov`, `--cov-fail-under=90`) — tests.
 - `uv` — dependency and tool management (`uv tool install ruff`).
 - `uv lock` — reproducible builds; commit `uv.lock`, refresh it to pick up
@@ -84,10 +85,10 @@ standard to it.
 - `pre-commit` — the deterministic gate: `assets/pre-commit-config.yaml`
   runs the same ruff check the skill runs (`pre-commit install`).
 - `assets/pyproject-script.toml` — slim config for one-off scripts, written
-  by `scripts/new-script`; same ruff select as the project template, D/ANN/T201
-  relaxed, plus Pyrefly and optional mypy settings for scripts.
+  by `scripts/new-script.sh`; same ruff select as the project template, D/ANN/T201
+  relaxed, plus ty, Pyrefly, and mypy settings for scripts.
 - `assets/.editorconfig` — editor whitespace/indent defaults, installed by
-  `scripts/init-config`.
+  `scripts/init-config.py`.
 - `assets/pyrightconfig.json` — editor settings for Pylance or Pyright when scaffolding a new project.
 
 ## Operating Rules
@@ -113,9 +114,9 @@ standard to it.
 - Google Python Style Guide — https://google.github.io/styleguide/pyguide.html
 - uv - https://docs.astral.sh/uv/
 - Ruff — https://docs.astral.sh/ruff/ ; rules — https://docs.astral.sh/ruff/rules/
+- ty — https://docs.astral.sh/ty/ ; configuration — https://docs.astral.sh/ty/reference/configuration/
 - [Pyrefly configuration and project discovery](https://pyrefly.org/en/docs/configuration/)
 - mypy — https://mypy.readthedocs.io/
-- ty — https://docs.astral.sh/ty/
 - pyright - https://github.com/Microsoft/pyright
 - pycodestyle - https://pycodestyle.pycqa.org/en/latest/
 - Rope - https://github.com/python-rope/rope

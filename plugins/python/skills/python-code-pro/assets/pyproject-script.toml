@@ -1,8 +1,8 @@
 # python-code-pro one-off script profile.
 #
-# Written next to single-file scripts by scripts/new-script (skipped when a
+# Written next to single-file scripts by scripts/new-script.sh (skipped when a
 # ruff config is already discoverable in the directory or its parents, or
-# with --no-config). Lets plain `scripts/check` enforce the shared standard
+# with --no-config). Lets plain `scripts/check.sh` enforce the shared standard
 # with no flags: Ruff and the selected type checker read this file.
 #
 # Same curated ruff rule set as the project template — keep the `select`
@@ -12,7 +12,8 @@
 #   T201 print() allowed (a script's stdout is its real output)
 
 [dependency-groups]
-dev = ["pyrefly>=1.2,<2"]
+dev = ["ty"]
+pyrefly = ["pyrefly>=1.2,<2"]
 
 [tool.ruff]
 line-length = 100
@@ -60,7 +61,7 @@ ignore = [
     # Conflict with / redundant under `ruff format`
     "W191", "E111", "E114", "E117", "D206", "D300",
     "Q000", "Q001", "Q002", "Q003",
-    # One-off script relaxations (mirrors `scripts/check --script`)
+    # One-off script relaxations (mirrors `scripts/check.sh --script`)
     "D", "ANN", "T201",
 ]
 fixable = ["ALL"]
@@ -71,13 +72,16 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 [tool.ruff.lint.mccabe]
 max-complexity = 12
 
+[tool.ty.environment]
+python-version = "3.12"
+
 [tool.pyrefly]
 preset = "default"
 
 [tool.mypy]
 # mypy is strict except the annotation *requirements* are off, mirroring the
 # ANN relaxation above: annotated code is checked hard, untyped helpers are
-# not forced to annotate. scripts/check runs mypy config-driven (no --strict
+# not forced to annotate. scripts/check.sh runs mypy config-driven (no --strict
 # override) so these settings are honored.
 strict = true
 disallow_untyped_defs = false

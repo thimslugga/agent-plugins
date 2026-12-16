@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
-# check: lint + format-check (+ typecheck) Python code to the python-code-pro
+# check.sh: lint + format-check (+ typecheck) Python code to the python-code-pro
 # standard. Exit 0 clean, 1 findings, 2 tooling/usage error.
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: check [--script] [--pyrefly | --mypy | --no-typecheck] [path ...]
+Usage: check.sh [--script] [--ty | --pyrefly | --mypy | --no-typecheck] [path ...]
 
   --script        use script defaults where Ruff has no project settings;
                   skip type checking unless a checker is explicitly selected
+  --ty            run ty explicitly
   --pyrefly       run Pyrefly explicitly
   --mypy          run mypy explicitly (strict when there is no mypy config)
   --no-typecheck  skip type checking (--no-mypy is a compatibility alias)
   path ...        files/dirs to check (default: .)
 
 Auto mode uses the nearest configured checker for each target. When both are
-configured together it prefers Pyrefly, with mypy as the installed alternative.
+configured together it prefers ty, then Pyrefly, then mypy (the first one installed).
 Requires ruff on PATH (uv tool install ruff / pipx install ruff).
 EOF
 }
@@ -29,7 +30,7 @@ while [[ $# -gt 0 ]]; do
       profile="script"
       shift
       ;;
-    --pyrefly | --mypy)
+    --ty | --pyrefly | --mypy)
       checker="${1#--}"
       shift
       ;;
@@ -58,6 +59,12 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ ${#paths[@]} -gt 0 ]] || paths=(".")
+for target in "${paths[@]}"; do
+  [[ -e ${target} ]] || {
+    echo "error: path not found: ${target}" >&2
+    exit 2
+  }
+done
 
 if ! command -v ruff >/dev/null 2>&1; then
   echo "error: ruff not found on PATH (uv tool install ruff)" >&2
@@ -65,17 +72,16 @@ if ! command -v ruff >/dev/null 2>&1; then
 fi
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-ruff_cmd=(ruff)
 if [[ ${profile} == "script" ]]; then
-  # Ruff uses assets/ruff/pyproject.toml only where no project config applies.
-  ruff_cmd=(env "XDG_CONFIG_HOME=${script_dir}/../assets" ruff)
+  # Create pyproject.toml from the script template where no Ruff config applies.
+  python3 "${script_dir}/project_config.py" script-config "${paths[@]}" >&2 || exit 2
 fi
 
 status=0
-"${ruff_cmd[@]}" check --no-fix --no-fix-only -- "${paths[@]}" || status=$?
+ruff check --no-fix --no-fix-only -- "${paths[@]}" || status=$?
 ((status < 2)) || exit "${status}"
 format_status=0
-"${ruff_cmd[@]}" format --check -- "${paths[@]}" || format_status=$?
+ruff format --check -- "${paths[@]}" || format_status=$?
 ((format_status < 2)) || exit "${format_status}"
 ((format_status == 0)) || status=1
 

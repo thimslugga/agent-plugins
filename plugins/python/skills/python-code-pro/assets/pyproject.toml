@@ -1,11 +1,12 @@
 # python-code-pro project template.
 #
-# Placeholders — substituted by scripts/init-config (or replace by hand, then
+# Placeholders — substituted by scripts/init-config.py (or replace by hand, then
 # confirm none remain with: grep -rn __PROJECT_NAME__ __SOURCE_DIR__ .):
 #   __PROJECT_NAME__  distribution name, e.g. "my-tool"
 #   __SOURCE_DIR__    top-level source directory, e.g. "src"
 #
-# Defaults for new projects: Ruff and Pyrefly, with mypy as an alternative.
+# Defaults for new projects: Ruff and ty, with Pyrefly or mypy as alternatives.
+# Keep one checker's settings in sync with the others when you tighten them.
 # Base adapted from a real project config; project-specific choices
 # were parameterized or demoted to commented examples.
 
@@ -17,12 +18,13 @@ requires-python = ">=3.12"
 [dependency-groups]
 dev = [
     "ruff",
-    "pyrefly>=1.2,<2",
+    "ty",
     "pytest",
     "pytest-asyncio",
     "pytest-cov",
 ]
 
+pyrefly = ["pyrefly>=1.2,<2"]
 mypy = ["mypy"]
 
 [tool.uv]
@@ -167,12 +169,22 @@ line-ending = "auto"
 docstring-code-format = false
 docstring-code-line-length = "dynamic"
 
+# ty is the default checker. All rules at error severity matches the strict
+# Pyrefly and mypy settings below. ty reads python-version from requires-python.
+[tool.ty.environment]
+root = ["__SOURCE_DIR__"]
+
+[tool.ty.rules]
+all = "error"
+
+# Alternative checker: scripts/check.sh --pyrefly
 [tool.pyrefly]
 preset = "strict"
 python-version = "3.12"
 search-path = ["__SOURCE_DIR__"]
 # Default file discovery includes Python sources in both test/ and tests/.
 
+# Alternative checker: scripts/check.sh --mypy
 # See https://mypy.readthedocs.io/en/latest/config_file.html for more mypy options.
 [tool.mypy]
 python_version = "3.12"

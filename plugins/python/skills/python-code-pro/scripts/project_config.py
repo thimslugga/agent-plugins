@@ -17,6 +17,7 @@ def local_config(directory: Path, tool: str) -> Path | None:
         "ruff": (".ruff.toml", "ruff.toml"),
         "mypy": ("mypy.ini", ".mypy.ini"),
         "pyrefly": ("pyrefly.toml",),
+        "ty": ("ty.toml",),
     }
     for filename in filenames[tool]:
         candidate = directory / filename
@@ -48,9 +49,9 @@ def install_script_config(directory: Path) -> None:
     content = template.read_text(encoding="utf-8")
     destination = directory / "pyproject.toml"
     if destination.exists():
-        # The template groups all Ruff tables together before the Pyrefly table.
+        # The template groups all Ruff tables together before the ty table.
         start = content.index("[tool.ruff]")
-        end = content.index("[tool.pyrefly]", start)
+        end = content.index("[tool.ty", start)
         content = (
             content[start:end].strip().replace("[tool.ruff]\n", "").replace("[tool.ruff.", "[")
         )
@@ -61,8 +62,8 @@ def install_script_config(directory: Path) -> None:
 
 
 def select_checker(directory: Path, mode: str) -> tuple[str, Path | None]:
-    """Choose the nearest project config, preferring Pyrefly at the same level."""
-    tools = ("pyrefly", "mypy") if mode == "auto" else (mode,)
+    """Choose the nearest project config, preferring ty, then Pyrefly, at the same level."""
+    tools = ("ty", "pyrefly", "mypy") if mode == "auto" else (mode,)
     for parent in (directory, *directory.parents):
         matches = [(tool, config) for tool in tools if (config := local_config(parent, tool))]
         if matches:
@@ -81,14 +82,18 @@ def check_types(mode: str, targets: list[str]) -> int:
     status = 0
     for (tool, config), paths in groups.items():
         if tool == "auto":
-            print("typecheck: skipped (no Pyrefly or mypy config for " + ", ".join(paths) + ")")
+            print("typecheck: skipped (no ty, Pyrefly, or mypy config for " + ", ".join(paths) + ")")
             continue
         executable = shutil.which(tool)
         if executable is None:
             print(f"error: {tool} not found on PATH for {', '.join(paths)}", file=sys.stderr)
             status = 2
             continue
-        if tool == "pyrefly":
+        if tool == "ty":
+            options = ["check"]
+            if config:
+                options.extend(["--project", str(config.parent)])
+        elif tool == "pyrefly":
             options = ["check"]
             if config:
                 options.extend(["--config", str(config)])
@@ -105,7 +110,10 @@ def check_types(mode: str, targets: list[str]) -> int:
 if __name__ == "__main__":
     try:
         if sys.argv[1] == "script-config":
-            install_script_config(Path(sys.argv[2]).resolve())
+            # Targets in one directory share one config, so install once per directory.
+            targets = (Path(arg).resolve() for arg in sys.argv[2:])
+            for directory in dict.fromkeys(t if t.is_dir() else t.parent for t in targets):
+                install_script_config(directory)
         else:
             sys.exit(check_types(sys.argv[2], sys.argv[3:]))
     except (ConfigError, OSError, ValueError) as error:

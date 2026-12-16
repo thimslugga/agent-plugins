@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# fmt: auto-fix (ruff check --fix) and format (ruff format) Python code.
+# format.sh: auto-fix (ruff check --fix) and format (ruff format) Python code.
 # Always run this last; never hand-format around its output.
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: fmt [--script] [path ...]
+Usage: format.sh [--script] [path ...]
 
   --script   use the one-off script defaults where Ruff has no project settings
   path ...   files/dirs to format (default: .)
@@ -41,6 +41,12 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 [[ ${#paths[@]} -gt 0 ]] || paths=(".")
+for target in "${paths[@]}"; do
+  [[ -e ${target} ]] || {
+    echo "error: path not found: ${target}" >&2
+    exit 2
+  }
+done
 
 if ! command -v ruff >/dev/null 2>&1; then
   echo "error: ruff not found on PATH (uv tool install ruff)" >&2
@@ -48,14 +54,13 @@ if ! command -v ruff >/dev/null 2>&1; then
 fi
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-ruff_cmd=(ruff)
 if [[ ${profile} == "script" ]]; then
-  # Ruff uses assets/ruff/pyproject.toml only where no project config applies.
-  ruff_cmd=(env "XDG_CONFIG_HOME=${script_dir}/../assets" ruff)
+  # Create pyproject.toml from the script template where no Ruff config applies.
+  python3 "${script_dir}/project_config.py" script-config "${paths[@]}" >&2 || exit 2
 fi
 
 status=0
-"${ruff_cmd[@]}" check --fix --no-fix-only -- "${paths[@]}" || status=$?
+ruff check --fix --no-fix-only -- "${paths[@]}" || status=$?
 ((status < 2)) || exit "${status}"
-"${ruff_cmd[@]}" format -- "${paths[@]}" || exit "$?"
+ruff format -- "${paths[@]}" || exit "$?"
 exit "${status}"

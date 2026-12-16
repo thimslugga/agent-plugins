@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# new-script: scaffold a stdlib-only Python one-off script to the
+# new-script.sh: scaffold a stdlib-only Python one-off script to the
 # python-code-pro standard (argparse, logging, main() -> int), plus a
-# script-profile pyproject.toml so plain `scripts/check` enforces the
+# script-profile pyproject.toml so plain `scripts/check.sh` enforces the
 # standard with no flags.
 set -euo pipefail
 
@@ -9,7 +9,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() {
   cat <<'EOF'
-Usage: new-script [--stdout] [--no-config] <name>
+Usage: new-script.sh [--stdout] [--no-config] <name>
 
 Scaffold a stdlib-only Python script. <name> may be given with or without
 the .py suffix. Refuses to overwrite an existing file.

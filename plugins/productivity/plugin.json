@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "productivity",
   "version": "1.0.0",
-  "description": "Productivity skills: poka-yoke mistake-proofing and the Wally reflector.",
+  "description": "Productivity skills: five whys root cause analysis, poka-yoke mistake-proofing and the Wally reflector.",
   "author": {
     "name": "Adam Kaminski",
     "email": "adam@adamkaminski.com",
@@ -13,6 +13,8 @@
   "license": "MIT",
   "keywords": [
     "productivity",
+    "five-whys",
+    "root-cause",
     "poka-yoke",
     "reflection"
   ]

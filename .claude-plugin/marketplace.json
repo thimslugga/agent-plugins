@@ -69,6 +69,11 @@
       "category": "design"
     },
     {
+      "name": "knap-lsp",
+      "source": "./plugins/knap-lsp",
+      "category": "development"
+    },
+    {
       "name": "linux",
       "source": "./plugins/linux",
       "category": "operations"

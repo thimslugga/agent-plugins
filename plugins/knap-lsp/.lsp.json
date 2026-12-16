@@ -1,0 +1,9 @@
+{
+  "knap": {
+    "command": "knap",
+    "args": ["lsp"],
+    "extensionToLanguage": {
+      ".md": "markdown"
+    }
+  }
+}

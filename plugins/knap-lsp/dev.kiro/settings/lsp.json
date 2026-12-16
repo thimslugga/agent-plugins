@@ -1,0 +1,15 @@
+{
+  "languages": {
+    "markdown": {
+      "name": "knap",
+      "command": "knap",
+      "args": ["lsp"],
+      "file_extensions": ["md"],
+      "project_patterns": ["knap.toml", ".git"],
+      "exclude_patterns": ["**/node_modules/**"],
+      "multi_workspace": false,
+      "initialization_options": {},
+      "request_timeout_secs": 60
+    }
+  }
+}

@@ -3,7 +3,7 @@ id: "<NNNN>"
 title: "<active verb phrase, e.g. 'Migrate to SQLite cache'>"
 status: <proposed | accepted | rejected | deprecated | superseded>
 date: "<YYYY-MM-DD>"
-deciders: ["<person's name or personal handle>"]
+decision-makers: ["<person's name or personal handle>"]
 tags: [<area>, <area>]
 supersedes: []
 superseded_by: []
@@ -11,14 +11,14 @@ superseded_by: []
 
 # ADR-<NNNN>: <title>
 
-## Context
+## Context and Problem Statement
 
 The situation that forces a decision. Cover the technical, organizational,
 and operational factors in play, and the constraints that narrow the field.
 State facts, not preferences. A reader with no history on this project
 should finish this section understanding why doing nothing was not an option.
 
-## Decision
+## Decision Outcome
 
 The chosen path, stated in one or two sentences up front, in active voice:
 "We will use X." Follow with the reasoning that made it the choice.
@@ -45,7 +45,7 @@ paragraph or bullet per alternative.
 - Structural shifts that are neither win nor loss but change how the
   system is built or operated.
 
-## Compliance and Verification
+## Confirmation
 
 How the team confirms the decision is actually being followed. Name the
 specific automated test, lint rule, CI check, or review step. If

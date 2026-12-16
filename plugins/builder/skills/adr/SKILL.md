@@ -33,20 +33,30 @@ two failures:
 3. **State the downsides.** Every choice has costs. List negative consequences,
    technical debt incurred, and new constraints accepted.
 
+## Where documents live
+
+Use the location the user specifies or the project has established for ADRs.
+Check project documentation and existing ADRs or indexes. The default location
+is `docs/decisions/`, and `docs/adr/` is an alternative.
+
+If the project has no established ADR location and the user has not specified
+one, ask where to save the ADRs and offer `docs/decisions/` as the default.
+Use the chosen directory for ADR numbering, files, the index, and validation.
+
 ## Creating an ADR
 
-1. Determine the number from ADR filenames in `docs/adr/`. Increment the highest
-   four-digit prefix, or start at `0001` when none exist. The frontmatter `id`,
-   H1 heading, and filename prefix must carry the same number.
+1. Determine the number from ADR filenames in the chosen directory. Increment
+   the highest four-digit prefix, or start at `0001` when none exist. The
+   frontmatter `id`, H1 heading, and filename prefix must carry the same number.
 
-2. Name the file `NNNN-short-descriptive-title.md` and write it to `docs/adr/`.
-   Use lowercase kebab case after the numeric prefix.
+2. Name the file `NNNN-short-descriptive-title.md` and write it to the chosen
+   directory. Use lowercase kebab case after the numeric prefix.
 
 3. Build the body from `assets/adr-template.md`. Keep every heading at its
    template level and in order. Where a section does not apply, write one
    sentence explaining why rather than removing or leaving the heading empty.
 
-   In `deciders`, list each person who made or approved the decision by name
+   In `decision-makers`, list each person who made or approved the decision by name
    or personal handle, such as `["thimslugga", "Ada Lovelace"]`. Replace
    template placeholders and role labels such as `buu maintainer`. During
    review, confirm that each entry identifies the intended person.
@@ -59,10 +69,10 @@ two failures:
 
 5. Add a row to the index. Rewrite only the content between the
    `BEGIN GENERATED INDEX` and `END GENERATED INDEX` markers in
-   `docs/adr/INDEX.md`, preserving everything outside them. Include exactly one
-   row per ADR, sorted by ascending numeric ID, with values copied verbatim from
-   its filename and frontmatter. Create the index from `assets/index-template.md`
-   if it does not exist.
+   `INDEX.md` in the chosen directory, preserving everything outside them.
+   Include exactly one row per ADR, sorted by ascending numeric ID, with values
+   copied verbatim from its filename and frontmatter. Create the index from
+   `assets/index-template.md` if it does not exist.
 
 ## Superseding a decision
 
@@ -79,10 +89,10 @@ replacement, leaving `superseded_by` empty.
 ## Validate the ADR set
 
 Run the bundled validator from this skill directory, passing the project's ADR
-directory:
+directory, for example `/path/to/project/docs/decisions`.
 
 ```shell
-python scripts/validate_adrs.py <project-root>/docs/adr
+python scripts/validate_adrs.py /path/to/project/docs/decisions
 ```
 
 Use `--json` for machine-readable output. Exit code `0` means the ADR documents,
@@ -92,21 +102,6 @@ failed. Fix every reported error before finishing.
 The validator checks deterministic structure and cross-document consistency. It
 does not judge page length, prose quality, factual tone, or body immutability;
 review those separately because they require human judgment or version history.
-
-## Where documents live
-
-```text
-docs/
-├── adr/
-│   ├── INDEX.md  # index, one line per ADR
-│   ├── 0001-use-structured-logging.md
-│   └── 0002-migrate-to-sqlite-cache.md
-├── rfc/
-│   ├── INDEX.md  # index, one line per RFC
-│   └── 0001-plugin-permission-model.md
-└── design/
-    └── type-enrichment-pipeline.md
-```
 
 ## Before finalizing
 
@@ -120,5 +115,5 @@ docs/
 ## Resources
 
 - **`assets/adr-template.md`** — skeleton for ADR files
-- **`assets/index-template.md`** — skeleton for `docs/adr/INDEX.md`
+- **`assets/index-template.md`** — skeleton for the ADR directory's `INDEX.md`
 - **`scripts/validate_adrs.py`** — deterministic ADR and index validator

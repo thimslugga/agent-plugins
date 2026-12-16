@@ -20,7 +20,7 @@ id: "0001"
 title: "test decision"
 status: accepted
 date: "2026-01-01"
-deciders: {json.dumps(deciders, ensure_ascii=False)}
+decision-makers: {json.dumps(deciders, ensure_ascii=False)}
 tags: []
 supersedes: []
 superseded_by: []
@@ -35,7 +35,7 @@ superseded_by: []
         self.check_deciders(["thimslugga", "@alex-2", "Zoë O’Neill", "李雷"], [])
 
     def test_empty_list(self) -> None:
-        self.check_deciders([], ["deciders.empty"])
+        self.check_deciders([], ["decision-makers.empty"])
 
     def test_invalid_entry_among_named_people(self) -> None:
         for label in (
@@ -49,4 +49,4 @@ superseded_by: []
             "TBD",
         ):
             with self.subTest(label=label):
-                self.check_deciders(["thimslugga", label], ["deciders.invalid"])
+                self.check_deciders(["thimslugga", label], ["decision-makers.invalid"])

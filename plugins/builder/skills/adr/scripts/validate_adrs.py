@@ -15,12 +15,14 @@ REQUIRED_FIELDS = (
     "title",
     "status",
     "date",
-    "deciders",
+    "decision-makers",
     "tags",
     "supersedes",
     "superseded_by",
 )
-LIST_FIELDS = {"deciders", "tags", "supersedes", "superseded_by"}
+
+LIST_FIELDS = {"decision-makers", "tags", "supersedes", "superseded_by"}
+
 FILENAME_RE = re.compile(r"^(\d{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
 ID_RE = re.compile(r"^\d{4}$")
 ROLE_LABEL_RE = re.compile(
@@ -30,27 +32,30 @@ ROLE_LABEL_RE = re.compile(
     r"engineering|leadership|cto|ceo|codeowners)",
     re.IGNORECASE,
 )
+
 DECIDER_PLACEHOLDERS = {"name", "your name", "username", "tbd", "todo", "unknown", "none", "null"}
+
 EXPECTED_HEADINGS = (
     (1, "ADR-{id}: {title}"),
-    (2, "Context"),
-    (2, "Decision"),
+    (2, "Context and Problem Statement"),
+    (2, "Decision Outcome"),
     (2, "Alternatives Considered"),
     (2, "Consequences"),
     (3, "Positive"),
     (3, "Negative"),
     (3, "Neutral"),
-    (2, "Compliance and Verification"),
+    (2, "Confirmation"),
     (2, "Revisit When"),
 )
+
 LEAF_HEADINGS = {
-    "Context",
-    "Decision",
+    "Context and Problem Statement",
+    "Decision Outcome",
     "Alternatives Considered",
     "Positive",
     "Negative",
     "Neutral",
-    "Compliance and Verification",
+    "Confirmation",
     "Revisit When",
 }
 
@@ -233,14 +238,14 @@ def validate_document(file_path):
         if field in metadata and not isinstance(metadata[field], list):
             add_error(errors, path, "list.invalid", f"{field} must be an inline list")
 
-    if "deciders" in metadata:
-        deciders = metadata["deciders"]
+    if "decision-makers" in metadata:
+        deciders = metadata["decision-makers"]
         if not deciders:
-            add_error(errors, path, "deciders.empty", "list at least one individual in deciders")
+            add_error(errors, path, "decision-makers.empty", "list at least one individual in decision-makers")
         for decider in deciders:
             if not is_individual_decider(decider):
                 add_error(
-                    errors, path, "deciders.invalid",
+                    errors, path, "decision-makers.invalid",
                     f"replace {decider!r} with a person's name or personal handle",
                 )
 
@@ -414,11 +419,23 @@ def validate_directory(directory):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", nargs="?", default="docs/adr")
+    parser.add_argument(
+        "directory",
+        nargs="?",
+        type=Path,
+        help="ADR directory (defaults to docs/decisions, with docs/adr as a fallback)",
+    )
     parser.add_argument("--json", action="store_true", dest="json_output")
     args = parser.parse_args(argv)
 
-    records, errors = validate_directory(Path(args.directory))
+    directory = args.directory
+    if directory is None:
+        directory = Path("docs/decisions")
+        alternative = Path("docs/adr")
+        if not directory.is_dir() and alternative.is_dir():
+            directory = alternative
+
+    records, errors = validate_directory(directory)
     result = {"valid": not errors, "documents": len(records), "errors": errors}
     if args.json_output:
         print(json.dumps(result, indent=2))

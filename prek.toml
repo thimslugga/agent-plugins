@@ -67,9 +67,9 @@ hooks = [
     types = ["python"]
   },
   {
-    id = "local-pyrefly",
-    name = "pyrefly check",
-    entry = "uv run pyrefly check",
+    id = "local-ty",
+    name = "ty check",
+    entry = "uv run ty check",
     language = "system",
     types = ["python"],
     pass_filenames = false

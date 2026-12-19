@@ -9,8 +9,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    # Must satisfy [tool.pyrefly] required-version.
-    "pyrefly==1.5.0",
+    "ty==1.4.0",
     "pytest>=9",
     "pytest-cov>=7",
     "pytest-mock>=3",
@@ -33,7 +32,7 @@ exclude-newer = "3 days"
 index-strategy = "first-index"
 
 # =============================================================================
-# Ruff — linter + formatter (pyrefly does not replace style/lint rules)
+# Ruff — linter + formatter (ty does not replace style/lint rules)
 # =============================================================================
 # Strategy: enable EVERY rule (stable + preview), then subtract only what is
 # (a) incompatible with the formatter, or (b) contradicts Google style.
@@ -240,99 +239,20 @@ docstring-code-format = true
 docstring-code-line-length = "dynamic"
 
 # =============================================================================
-# Pyrefly — static type checker
-# Docs: https://pyrefly.org/en/docs/configuration/
+# ty - static type checker
+# Docs: https://docs.astral.sh/ty/reference/configuration/
 # =============================================================================
-[tool.pyrefly]
-# Fail fast if someone's editor/CI runs an incompatible pyrefly
-required-version = ">=1.2,<2.0"
-# Start from the strict preset; explicit settings below override it.
-# strict = default + implicit-any, missing-override-decorator, unused-ignore,
-#          method-assign, open-unpacking, strict-callable-subtyping, etc.
-preset = "strict"
-# Pyrefly skips hidden directories by default; name the script directories explicitly.
-# Skill content under plugins/ and skills/ is largely third-party and is not checked.
-project-includes = ["tools", "scripts", "hooks", "tests"]
-search-path = [
-    "tools",
-    "tests",
-]
-# Turn off the built-in excludes, which also exclude every dot-directory.
-disable-project-excludes-heuristics = true
-project-excludes = [
-    "**/.git/**",
-    "**/build/**",
-    "**/dist/**",
-    "**/*.egg-info/**",
-    "**/.aws-sam/**",
-    "**/cdk.out/**",
-    "**/.serverless/**",
-    "**/.venv/**",
-    "**/venv/**",
-    "**/node_modules/**",
-    "**/.direnv/**",
-    "**/__pypackages__/**",
-    "**/.pixi/**",
-    "**/.conda/**",
-    "**/.tox/**",
-    "**/.nox/**",
-    "**/.eggs/**",
-    "**/vendor/**",
-    "**/third-party/**",
-    "**/__pycache__/**",
-    "**/.cache/**",
-    "**/.ruff_cache/**",
-    "**/.mypy_cache/**",
-    "**/.pytest_cache/**",
-    "**/.rumdl_cache/**",
-    "**/.pytype/**",
-    "**/.pyre/**",
-    "**/.ropeproject/**",
-    "**/.hypothesis/**",
-    "**/.ipynb_checkpoints/**",
-    "**/htmlcov/**",
-    "**/.vscode/**",
-    "**/.idea/**",
-    "logs/**",
-]
-use-ignore-files = true  # honour .gitignore
-# Interpreter is auto-discovered from ./.venv (created by `uv sync`), which also
-# supplies site-packages.
+[tool.ty.environment]
 python-version = "3.12"
-#python-platform = ["linux", "darwin"]
+root = [".", "tools", "tests"]
 
-# Checking behavior
-check-unannotated-defs = true
-infer-return-types = "checked"
-treat-all-caps-as-final = true      # FOO = 1; FOO = 2  -> bad-assignment
-ignore-errors-in-generated-code = true
-permissive-ignores = false          # only `# pyrefly: ignore` / `# type: ignore`
+# Skill content under plugins/ and skills/ is largely third-party and is not checked.
+[tool.ty.src]
+include = ["tools", "scripts", "hooks", "tests"]
+respect-ignore-files = true
 
-# Third-party packages without py.typed or stubs become Any instead of noise.
-# replace-untyped-imports-with-any = ["some_untyped_lib.*"]
-# ignore-missing-imports = ["optional_dep.*"]
-
-# CLI output
-min-severity = "warn"               # warnings also produce a non-zero exit
-# output-format = "github"          # uncomment for GitHub Actions annotations
-
-[tool.pyrefly.errors]
-# Check typed code strictly without requiring annotations in one-off scripts.
-implicit-any-parameter = false
-# The strict preset leaves these off or at "warn"; mypy strict reports them as errors.
-no-any-return = "error"
-redundant-cast = "error"
-unused-ignore = "error"
-missing-override-decorator = "warn"
-
-# Relax rules for tests, errors tables MERGE with the root table; other keys REPLACE.
-[[tool.pyrefly.sub-config]]
-matches = "tests/**"
-check-unannotated-defs = true
-
-[tool.pyrefly.sub-config.errors]
-implicit-any = "ignore"             # fixtures/mocks are often untyped
-missing-override-decorator = "ignore"
+[tool.ty.terminal]
+error-on-warning = true
 
 [tool.pytest]
 minversion = "9.0"
@@ -370,4 +290,3 @@ exclude_also = [
     "raise NotImplementedError",
     "@overload",
 ]
-

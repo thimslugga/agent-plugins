@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from click.testing import CliRunner
 import pytest
 
-import skills_ref
+from skills_ref import __version__
 from skills_ref.cli import main
 from skills_ref.errors import ValidationError
 from skills_ref.parser import read_properties
@@ -32,8 +32,7 @@ def test_version_option_prints_package_version() -> None:
     result = CliRunner().invoke(main, ["--version"])
     assert result.exit_code == 0
     assert result.exception is None
-    assert skills_ref.__version__
-    assert skills_ref.__version__ in result.output
+    assert __version__ in result.output
 
 
 def test_validate_command_accepts_valid_skill(tmp_path: Path) -> None:

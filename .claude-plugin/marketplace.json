@@ -119,6 +119,11 @@
       "category": "development"
     },
     {
+      "name": "ruff-lsp",
+      "source": "./plugins/ruff-lsp",
+      "category": "development"
+    },
+    {
       "name": "rumdl-lsp",
       "source": "./plugins/rumdl-lsp",
       "category": "development"

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ruff-lsp",
+  "version": "1.0.0",
+  "description": "Ruff language server and skill for Python linting and formatting.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/ruff-lsp/README.md",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/ruff-lsp",
+  "license": "MIT",
+  "keywords": ["python", "ruff", "lint", "lsp", "language-server"]
+}

@@ -1,0 +1,15 @@
+{
+  "languages": {
+    "python": {
+      "name": "ruff",
+      "command": "ruff",
+      "args": ["server"],
+      "file_extensions": ["py", "pyi"],
+      "project_patterns": ["pyproject.toml", "ruff.toml", ".ruff.toml", ".git"],
+      "exclude_patterns": ["**/.venv/**", "**/__pycache__/**"],
+      "multi_workspace": false,
+      "initialization_options": {},
+      "request_timeout_secs": 60
+    }
+  }
+}

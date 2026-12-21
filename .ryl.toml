@@ -114,8 +114,8 @@ type = "unix"
 level = "error"
 
 [lint.rules.truthy]
+check-keys = false
 level = "error"
 
 [format]
 quote-style = "preserve"
-

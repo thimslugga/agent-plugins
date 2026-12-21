@@ -26,3 +26,10 @@ regexes = [
 description = "Truncated example values such as c2f0...-uuid"
 regexTarget = "secret"
 regexes = ['''^\w{2,8}\.\.\.\S*$''']
+
+[[allowlists]]
+description = "Synthetic secrets used as redaction test inputs and a sample WebSocket handshake key"
+paths = [
+  '''^hooks/block-dangerous-commands\.test\.js$''',
+  '''^plugins/home-assistant/skills/home-assistant-apps-dev/references/test-publish\.md$''',
+]

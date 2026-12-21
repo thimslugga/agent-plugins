@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "borris-cherny-archetype",
+  "version": "1.0.0",
+  "description": "Five work-phase archetype agents (prototyper, builder, sweeper, grower, maintainer) with lifecycle, handoff and roundtable commands.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/borris-cherny-archetype",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/borris-cherny-archetype",
+  "license": "MIT",
+  "keywords": ["archetypes", "subagents", "lifecycle", "handoff", "bcherny"]
+}

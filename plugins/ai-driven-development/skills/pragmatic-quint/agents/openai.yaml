@@ -1,0 +1,15 @@
+interface:
+  display_name: Pragmatic Quint
+  short_description: Formal models with Quint, only where they beat a simpler check
+  default_prompt: Use $pragmatic-quint to decide whether this behaviour has an ordering
+    question worth a Quint model; if it does, recover the model from the code, check it
+    and replay what it finds against the real code.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: false

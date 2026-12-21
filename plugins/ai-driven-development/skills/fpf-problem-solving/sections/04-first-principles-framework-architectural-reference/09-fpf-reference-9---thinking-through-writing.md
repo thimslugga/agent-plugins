@@ -1,0 +1,29 @@
+## FPF.Reference:9 - Thinking Through Writing
+
+Writing can help obtain an understanding as well as make its grounds inspectable. Putting claims beside one another, making a relation explicit or trying a provisional formulation can reveal a distinction that conversation or memory had left unclear. The useful result may be a better question, an alternative worth considering, a reasoned decision or a precise limit on what is known.
+
+Choose the written form by the work it should help perform. When the subject is unclear, compare the relevant statements and what each would imply; use the difference to develop the question. When choosing, keep the alternatives and grounds comparable. When another participant must continue or a premise may change, retain enough of the subject, reasoning and conditions to recover the affected conclusion. Revise the form if it hides the distinction that this work needs.
+
+Conversation, memory, chat logs, sketches or tool outputs can suffice for immediate work. Addressable records become useful when delegation, review, reuse, publication, AI assistance or delay requires durable access. An exploratory note can help develop the subject even when it does not constitute one episteme under C.2.1. A filled card can be an episteme; its selected layout can serve as a publication form under E.24.PUB. The claims and their form of expression remain different objects.
+
+Written forms support different reasoning actions. For example:
+
+- developing a problem card can turn an initial complaint into a formulation whose subject, constraints and unresolved relations later work can use;
+- a TaskSignature makes an accepted problem usable by later eligibility, acceptance, and method-family selection without selecting the method or planning the work inside the problem record;
+- a comparison frame makes explicit what is being compared, by which characteristics and under which conditions;
+- declaring a CharacteristicSpace makes its selected characteristics and Scales recoverable before their values are used in an evaluation or comparison;
+- a term sheet keeps local meanings from being flattened across teams;
+- a DRR makes the decision, its reasons and its intended consequences inspectable;
+- a pattern body explains reusable guidance for a recurring problem, with the conditions and limits of its use.
+
+For an example of developing a question, consider two handover statements that use the word *complete*. Placing them side by side may show that one refers to sending and the other to acceptance. The writer can now formulate the question of which event the receiving work requires and what supports the claim that it occurred. C.22.2 develops this move from an initial signal to a usable problem formulation. If examination shows that both statements mean the same event, the proposed contrast loses its ground: revise the question. The written comparison helps obtain the next inquiry, and a changed premise sends that choice back.
+
+**What difference does the form of the record make?** Take the full table of four tests under the first agreement in C.40.OP §5.4. If you kept only the shortlist, you would already have lost two of the alternatives to be examined. Start with just the four fees and identify the two cheapest tests. What could put both out of reach at once? Write the services each test needs beside its price. You can now see which service both need. You can also reverse the inquiry. For a test you left out, which losses would eliminate all its cheaper rivals and still leave it usable?
+
+Try another layout. Keep the prices of all four tests. Under X and Y list every test that needs that service. These lists are complete, so absence from both tells you that D needs neither. You can answer both questions again. If you save only the names under X and Y, D disappears from the record.
+
+**What did the writer work out for the chooser?** A table that already names the winner in each case can spare the chooser the comparison. To find out who devised it, trace who chose which dependencies to show and who worked out what each loss would mean.
+
+On paper or in software, try the next change with the proposed record. Can you reconstruct why the comparison stopped? Can you find what to revisit when that reason fails? A different layout can preserve this work. Keeping all the field names can still lose it if the links between the facts disappear.
+
+For an AI-generated proposal that needs inspection or reuse, identify what result it offers and its grounds—for example, an option comparison, an architecture question or a qualified model-use claim. Choose a form that keeps the necessary distinctions recoverable. The next section explains when the recovered subject needs classification or shared ontological coordination, and when an ordinary statement already suffices.

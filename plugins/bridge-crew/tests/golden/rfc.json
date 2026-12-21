@@ -1,0 +1,86 @@
+{
+ "missing_dir": {
+  "json": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": false,\n  \"documents\": 0,\n  \"errors\": [\n    {\n      \"path\": \".\",\n      \"code\": \"directory.missing\",\n      \"message\": \"RFC directory does not exist\"\n    }\n  ]\n}\n"
+  },
+  "text": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": ".: directory.missing: RFC directory does not exist\nINVALID: 1 error(s) across 0 RFC(s)\n"
+  }
+ },
+ "rfc_invalid": {
+  "json": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": false,\n  \"documents\": 9,\n  \"errors\": [\n    {\n      \"path\": \"0001-order.md\",\n      \"code\": \"updated.order\",\n      \"message\": \"updated cannot be earlier than date\"\n    },\n    {\n      \"path\": \"0002-people.md\",\n      \"code\": \"authors.empty\",\n      \"message\": \"authors must contain at least one name\"\n    },\n    {\n      \"path\": \"0002-people.md\",\n      \"code\": \"reviewers.invalid\",\n      \"message\": \"reviewers cannot contain a table separator (|)\"\n    },\n    {\n      \"path\": \"0003-approved-noadr.md\",\n      \"code\": \"adr.missing\",\n      \"message\": \"approved RFC must reference at least one ADR\"\n    },\n    {\n      \"path\": \"0004-draft-adr.md\",\n      \"code\": \"adr.duplicate\",\n      \"message\": \"adr contains duplicate IDs\"\n    },\n    {\n      \"path\": \"0004-draft-adr.md\",\n      \"code\": \"adr.invalid\",\n      \"message\": \"invalid ADR id: 12\"\n    },\n    {\n      \"path\": \"0004-draft-adr.md\",\n      \"code\": \"adr.status\",\n      \"message\": \"only approved RFCs may reference ADRs\"\n    },\n    {\n      \"path\": \"0004-draft-adr.md\",\n      \"code\": \"outcome.invalid\",\n      \"message\": \"outcome cannot contain a table separator (|)\"\n    },\n    {\n      \"path\": \"0004-draft-adr.md\",\n      \"code\": \"outcome.status\",\n      \"message\": \"outcome is only used for rejected or withdrawn RFCs\"\n    },\n    {\n      \"path\": \"0005-decision-open.md\",\n      \"code\": \"decision.open\",\n      \"message\": \"Decision must remain empty while status is draft or in-review\"\n    },\n    {\n      \"path\": \"0006-terminal-nodecision.md\",\n      \"code\": \"decision.missing\",\n      \"message\": \"Decision must be populated for a terminal RFC\"\n    },\n    {\n      \"path\": \"0006-terminal-nodecision.md\",\n      \"code\": \"outcome.missing\",\n      \"message\": \"rejected RFC must provide outcome\"\n    },\n    {\n      \"path\": \"0007-unresolved.md\",\n      \"code\": \"adr.resolve\",\n      \"message\": \"ADR 0002 must resolve to exactly one sibling docs/adr file\"\n    },\n    {\n      \"path\": \"0007-unresolved.md\",\n      \"code\": \"adr.resolve\",\n      \"message\": \"ADR 0009 must resolve to exactly one sibling docs/adr file\"\n    },\n    {\n      \"path\": \"0008-empty.md\",\n      \"code\": \"section.empty\",\n      \"message\": \"section must not be empty: Summary\"\n    },\n    {\n      \"path\": \"0009-bad-date.md\",\n      \"code\": \"date.invalid\",\n      \"message\": \"date must be a real YYYY-MM-DD date\"\n    },\n    {\n      \"path\": \"Bad.md\",\n      \"code\": \"authors.empty\",\n      \"message\": \"authors must contain at least one name\"\n    },\n    {\n      \"path\": \"Bad.md\",\n      \"code\": \"date.invalid\",\n      \"message\": \"date must be a real YYYY-MM-DD date\"\n    },\n    {\n      \"path\": \"Bad.md\",\n      \"code\": \"filename.invalid\",\n      \"message\": \"expected NNNN-lowercase-kebab-title.md\"\n    },\n    {\n      \"path\": \"Bad.md\",\n      \"code\": \"frontmatter.missing\",\n      \"message\": \"file must start with ---\"\n    },\n    {\n      \"path\": \"Bad.md\",\n      \"code\": \"headings.structure\",\n      \"message\": \"headings must match the RFC template exactly and in order\"\n    },\n    {\n      \"path\": \"Bad.md\",\n      \"code\": \"id.invalid\",\n      \"message\": \"id must contain exactly four digits\"\n    },\n    {\n      \"path\": \"Bad.md\",\n      \"code\": \"reviewers.empty\",\n      \"message\": \"reviewers must contain at least one name\"\n    },\n    {\n      \"path\": \"Bad.md\",\n      \"code\": \"status.invalid\",\n      \"message\": \"status must be one of: approved, draft, in-review, rejected, withdrawn\"\n    },\n    {\n      \"path\": \"Bad.md\",\n      \"code\": \"title.invalid\",\n      \"message\": \"title must be a non-empty string\"\n    },\n    {\n      \"path\": \"Bad.md\",\n      \"code\": \"updated.invalid\",\n      \"message\": \"updated must be a real YYYY-MM-DD date\"\n    },\n    {\n      \"path\": \"INDEX.md\",\n      \"code\": \"index.generated\",\n      \"message\": \"generated block must exactly match RFC metadata and canonical ordering\"\n    }\n  ]\n}\n"
+  },
+  "text": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "0001-order.md: updated.order: updated cannot be earlier than date\n0002-people.md: authors.empty: authors must contain at least one name\n0002-people.md: reviewers.invalid: reviewers cannot contain a table separator (|)\n0003-approved-noadr.md: adr.missing: approved RFC must reference at least one ADR\n0004-draft-adr.md: adr.duplicate: adr contains duplicate IDs\n0004-draft-adr.md: adr.invalid: invalid ADR id: 12\n0004-draft-adr.md: adr.status: only approved RFCs may reference ADRs\n0004-draft-adr.md: outcome.invalid: outcome cannot contain a table separator (|)\n0004-draft-adr.md: outcome.status: outcome is only used for rejected or withdrawn RFCs\n0005-decision-open.md: decision.open: Decision must remain empty while status is draft or in-review\n0006-terminal-nodecision.md: decision.missing: Decision must be populated for a terminal RFC\n0006-terminal-nodecision.md: outcome.missing: rejected RFC must provide outcome\n0007-unresolved.md: adr.resolve: ADR 0002 must resolve to exactly one sibling docs/adr file\n0007-unresolved.md: adr.resolve: ADR 0009 must resolve to exactly one sibling docs/adr file\n0008-empty.md: section.empty: section must not be empty: Summary\n0009-bad-date.md: date.invalid: date must be a real YYYY-MM-DD date\nBad.md: authors.empty: authors must contain at least one name\nBad.md: date.invalid: date must be a real YYYY-MM-DD date\nBad.md: filename.invalid: expected NNNN-lowercase-kebab-title.md\nBad.md: frontmatter.missing: file must start with ---\nBad.md: headings.structure: headings must match the RFC template exactly and in order\nBad.md: id.invalid: id must contain exactly four digits\nBad.md: reviewers.empty: reviewers must contain at least one name\nBad.md: status.invalid: status must be one of: approved, draft, in-review, rejected, withdrawn\nBad.md: title.invalid: title must be a non-empty string\nBad.md: updated.invalid: updated must be a real YYYY-MM-DD date\nINDEX.md: index.generated: generated block must exactly match RFC metadata and canonical ordering\nINVALID: 27 error(s) across 9 RFC(s)\n"
+  }
+ },
+ "rfc_listfield": {
+  "json": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": false,\n  \"documents\": 1,\n  \"errors\": [\n    {\n      \"path\": \"0001-a.md\",\n      \"code\": \"frontmatter.required\",\n      \"message\": \"missing required field: tags\"\n    },\n    {\n      \"path\": \"0001-a.md\",\n      \"code\": \"frontmatter.value\",\n      \"message\": \"invalid tags: expected an inline list such as [] or [item, item]\"\n    }\n  ]\n}\n"
+  },
+  "text": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "0001-a.md: frontmatter.required: missing required field: tags\n0001-a.md: frontmatter.value: invalid tags: expected an inline list such as [] or [item, item]\nINVALID: 2 error(s) across 1 RFC(s)\n"
+  }
+ },
+ "rfc_markers": {
+  "json": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": false,\n  \"documents\": 1,\n  \"errors\": [\n    {\n      \"path\": \"INDEX.md\",\n      \"code\": \"index.markers\",\n      \"message\": \"index must contain one ordered BEGIN marker and END marker\"\n    }\n  ]\n}\n"
+  },
+  "text": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "INDEX.md: index.markers: index must contain one ordered BEGIN marker and END marker\nINVALID: 1 error(s) across 1 RFC(s)\n"
+  }
+ },
+ "rfc_noadr_dir": {
+  "json": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": false,\n  \"documents\": 1,\n  \"errors\": [\n    {\n      \"path\": \"0001-a.md\",\n      \"code\": \"adr.resolve\",\n      \"message\": \"ADR 0001 must resolve to exactly one sibling docs/adr file\"\n    },\n    {\n      \"path\": \"INDEX.md\",\n      \"code\": \"index.missing\",\n      \"message\": \"RFC index does not exist\"\n    }\n  ]\n}\n"
+  },
+  "text": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "0001-a.md: adr.resolve: ADR 0001 must resolve to exactly one sibling docs/adr file\nINDEX.md: index.missing: RFC index does not exist\nINVALID: 2 error(s) across 1 RFC(s)\n"
+  }
+ },
+ "rfc_noindex": {
+  "json": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": false,\n  \"documents\": 1,\n  \"errors\": [\n    {\n      \"path\": \"INDEX.md\",\n      \"code\": \"index.missing\",\n      \"message\": \"RFC index does not exist\"\n    }\n  ]\n}\n"
+  },
+  "text": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "INDEX.md: index.missing: RFC index does not exist\nINVALID: 1 error(s) across 1 RFC(s)\n"
+  }
+ },
+ "rfc_valid": {
+  "json": {
+   "exit": 0,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": true,\n  \"documents\": 4,\n  \"errors\": []\n}\n"
+  },
+  "text": {
+   "exit": 0,
+   "stderr": "",
+   "stdout": "VALID: 4 RFC(s)\n"
+  }
+ }
+}

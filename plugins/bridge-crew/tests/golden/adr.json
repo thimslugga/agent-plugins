@@ -1,0 +1,86 @@
+{
+ "adr_empty": {
+  "json": {
+   "exit": 0,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": true,\n  \"documents\": 0,\n  \"errors\": []\n}\n"
+  },
+  "text": {
+   "exit": 0,
+   "stderr": "",
+   "stdout": "VALID: 0 ADR(s)\n"
+  }
+ },
+ "adr_invalid": {
+  "json": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": false,\n  \"documents\": 11,\n  \"errors\": [\n    {\n      \"path\": \"0005-empty-section.md\",\n      \"code\": \"id.duplicate\",\n      \"message\": \"duplicate id also used by 0005-dupe.md\"\n    },\n    {\n      \"path\": \"0005-empty-section.md\",\n      \"code\": \"section.empty\",\n      \"message\": \"section must not be empty: Context\"\n    },\n    {\n      \"path\": \"0006-bad-values.md\",\n      \"code\": \"date.invalid\",\n      \"message\": \"date must be a real YYYY-MM-DD date\"\n    },\n    {\n      \"path\": \"0006-bad-values.md\",\n      \"code\": \"frontmatter.required\",\n      \"message\": \"missing required field: tags\"\n    },\n    {\n      \"path\": \"0006-bad-values.md\",\n      \"code\": \"frontmatter.value\",\n      \"message\": \"invalid tags: expected an inline list such as [] or [item, item]\"\n    },\n    {\n      \"path\": \"0006-bad-values.md\",\n      \"code\": \"headings.structure\",\n      \"message\": \"headings must match the ADR template exactly and in order\"\n    },\n    {\n      \"path\": \"0006-bad-values.md\",\n      \"code\": \"status.invalid\",\n      \"message\": \"status must be one of: accepted, deprecated, proposed, rejected, superseded\"\n    },\n    {\n      \"path\": \"0006-bad-values.md\",\n      \"code\": \"title.invalid\",\n      \"message\": \"title cannot contain a table separator (|)\"\n    },\n    {\n      \"path\": \"0007-unclosed.md\",\n      \"code\": \"date.invalid\",\n      \"message\": \"date must be a real YYYY-MM-DD date\"\n    },\n    {\n      \"path\": \"0007-unclosed.md\",\n      \"code\": \"frontmatter.unclosed\",\n      \"message\": \"missing closing ---\"\n    },\n    {\n      \"path\": \"0007-unclosed.md\",\n      \"code\": \"headings.structure\",\n      \"message\": \"headings must match the ADR template exactly and in order\"\n    },\n    {\n      \"path\": \"0007-unclosed.md\",\n      \"code\": \"id.invalid\",\n      \"message\": \"id must contain exactly four digits\"\n    },\n    {\n      \"path\": \"0007-unclosed.md\",\n      \"code\": \"status.invalid\",\n      \"message\": \"status must be one of: accepted, deprecated, proposed, rejected, superseded\"\n    },\n    {\n      \"path\": \"0007-unclosed.md\",\n      \"code\": \"title.invalid\",\n      \"message\": \"title must be a non-empty string\"\n    },\n    {\n      \"path\": \"0008-refs.md\",\n      \"code\": \"reference.duplicate\",\n      \"message\": \"supersedes contains duplicates\"\n    },\n    {\n      \"path\": \"0008-refs.md\",\n      \"code\": \"reference.missing\",\n      \"message\": \"supersedes references missing ADR 0099\"\n    },\n    {\n      \"path\": \"0008-refs.md\",\n      \"code\": \"reference.missing\",\n      \"message\": \"supersedes references missing ADR 0099\"\n    },\n    {\n      \"path\": \"0008-refs.md\",\n      \"code\": \"reference.self\",\n      \"message\": \"supersedes cannot reference itself\"\n    },\n    {\n      \"path\": \"0008-refs.md\",\n      \"code\": \"supersession.reciprocal\",\n      \"message\": \"ADR 0004 must list 0008 in supersedes\"\n    },\n    {\n      \"path\": \"0008-refs.md\",\n      \"code\": \"supersession.reciprocal\",\n      \"message\": \"ADR 0008 must list 0008 in superseded_by\"\n    },\n    {\n      \"path\": \"0008-refs.md\",\n      \"code\": \"supersession.status\",\n      \"message\": \"ADR 0008 must have status superseded\"\n    },\n    {\n      \"path\": \"0008-refs.md\",\n      \"code\": \"supersession.status\",\n      \"message\": \"ADR with superseded_by must have status superseded\"\n    },\n    {\n      \"path\": \"0009-wrong-id.md\",\n      \"code\": \"id.filename\",\n      \"message\": \"id must match the filename prefix\"\n    },\n    {\n      \"path\": \"0011-headings.md\",\n      \"code\": \"headings.structure\",\n      \"message\": \"headings must match the ADR template exactly and in order\"\n    },\n    {\n      \"path\": \"0012-syntax.md\",\n      \"code\": \"date.invalid\",\n      \"message\": \"date must be a real YYYY-MM-DD date\"\n    },\n    {\n      \"path\": \"0012-syntax.md\",\n      \"code\": \"frontmatter.duplicate\",\n      \"message\": \"duplicate field: id\"\n    },\n    {\n      \"path\": \"0012-syntax.md\",\n      \"code\": \"frontmatter.required\",\n      \"message\": \"missing required field: deciders\"\n    },\n    {\n      \"path\": \"0012-syntax.md\",\n      \"code\": \"frontmatter.required\",\n      \"message\": \"missing required field: status\"\n    },\n    {\n      \"path\": \"0012-syntax.md\",\n      \"code\": \"frontmatter.required\",\n      \"message\": \"missing required field: superseded_by\"\n    },\n    {\n      \"path\": \"0012-syntax.md\",\n      \"code\": \"frontmatter.required\",\n      \"message\": \"missing required field: supersedes\"\n    },\n    {\n      \"path\": \"0012-syntax.md\",\n      \"code\": \"frontmatter.required\",\n      \"message\": \"missing required field: tags\"\n    },\n    {\n      \"path\": \"0012-syntax.md\",\n      \"code\": \"frontmatter.syntax\",\n      \"message\": \"line 3 must be a top-level key: value pair\"\n    },\n    {\n      \"path\": \"0012-syntax.md\",\n      \"code\": \"frontmatter.syntax\",\n      \"message\": \"line 4 must be a top-level key: value pair\"\n    },\n    {\n      \"path\": \"0012-syntax.md\",\n      \"code\": \"headings.structure\",\n      \"message\": \"headings must match the ADR template exactly and in order\"\n    },\n    {\n      \"path\": \"0012-syntax.md\",\n      \"code\": \"status.invalid\",\n      \"message\": \"status must be one of: accepted, deprecated, proposed, rejected, superseded\"\n    },\n    {\n      \"path\": \"0013-scalars.md\",\n      \"code\": \"frontmatter.required\",\n      \"message\": \"missing required field: tags\"\n    },\n    {\n      \"path\": \"0013-scalars.md\",\n      \"code\": \"frontmatter.value\",\n      \"message\": \"invalid tags: expected an inline list such as [] or [item, item]\"\n    },\n    {\n      \"path\": \"0013-scalars.md\",\n      \"code\": \"headings.structure\",\n      \"message\": \"headings must match the ADR template exactly and in order\"\n    },\n    {\n      \"path\": \"0014-super.md\",\n      \"code\": \"supersession.missing\",\n      \"message\": \"superseded ADR must set superseded_by\"\n    },\n    {\n      \"path\": \"0015-recip.md\",\n      \"code\": \"supersession.reciprocal\",\n      \"message\": \"ADR 0004 must list 0015 in superseded_by\"\n    },\n    {\n      \"path\": \"0015-recip.md\",\n      \"code\": \"supersession.status\",\n      \"message\": \"ADR 0004 must have status superseded\"\n    },\n    {\n      \"path\": \"0016-recip2.md\",\n      \"code\": \"supersession.reciprocal\",\n      \"message\": \"ADR 0004 must list 0016 in supersedes\"\n    },\n    {\n      \"path\": \"0016-recip2.md\",\n      \"code\": \"supersession.status\",\n      \"message\": \"ADR with superseded_by must have status superseded\"\n    },\n    {\n      \"path\": \"BadName.md\",\n      \"code\": \"date.invalid\",\n      \"message\": \"date must be a real YYYY-MM-DD date\"\n    },\n    {\n      \"path\": \"BadName.md\",\n      \"code\": \"filename.invalid\",\n      \"message\": \"expected NNNN-lowercase-kebab-title.md\"\n    },\n    {\n      \"path\": \"BadName.md\",\n      \"code\": \"frontmatter.missing\",\n      \"message\": \"file must start with ---\"\n    },\n    {\n      \"path\": \"BadName.md\",\n      \"code\": \"headings.structure\",\n      \"message\": \"headings must match the ADR template exactly and in order\"\n    },\n    {\n      \"path\": \"BadName.md\",\n      \"code\": \"id.invalid\",\n      \"message\": \"id must contain exactly four digits\"\n    },\n    {\n      \"path\": \"BadName.md\",\n      \"code\": \"status.invalid\",\n      \"message\": \"status must be one of: accepted, deprecated, proposed, rejected, superseded\"\n    },\n    {\n      \"path\": \"BadName.md\",\n      \"code\": \"title.invalid\",\n      \"message\": \"title must be a non-empty string\"\n    },\n    {\n      \"path\": \"INDEX.md\",\n      \"code\": \"index.generated\",\n      \"message\": \"generated block must exactly match ADR metadata in ascending ID order\"\n    }\n  ]\n}\n"
+  },
+  "text": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "0005-empty-section.md: id.duplicate: duplicate id also used by 0005-dupe.md\n0005-empty-section.md: section.empty: section must not be empty: Context\n0006-bad-values.md: date.invalid: date must be a real YYYY-MM-DD date\n0006-bad-values.md: frontmatter.required: missing required field: tags\n0006-bad-values.md: frontmatter.value: invalid tags: expected an inline list such as [] or [item, item]\n0006-bad-values.md: headings.structure: headings must match the ADR template exactly and in order\n0006-bad-values.md: status.invalid: status must be one of: accepted, deprecated, proposed, rejected, superseded\n0006-bad-values.md: title.invalid: title cannot contain a table separator (|)\n0007-unclosed.md: date.invalid: date must be a real YYYY-MM-DD date\n0007-unclosed.md: frontmatter.unclosed: missing closing ---\n0007-unclosed.md: headings.structure: headings must match the ADR template exactly and in order\n0007-unclosed.md: id.invalid: id must contain exactly four digits\n0007-unclosed.md: status.invalid: status must be one of: accepted, deprecated, proposed, rejected, superseded\n0007-unclosed.md: title.invalid: title must be a non-empty string\n0008-refs.md: reference.duplicate: supersedes contains duplicates\n0008-refs.md: reference.missing: supersedes references missing ADR 0099\n0008-refs.md: reference.missing: supersedes references missing ADR 0099\n0008-refs.md: reference.self: supersedes cannot reference itself\n0008-refs.md: supersession.reciprocal: ADR 0004 must list 0008 in supersedes\n0008-refs.md: supersession.reciprocal: ADR 0008 must list 0008 in superseded_by\n0008-refs.md: supersession.status: ADR 0008 must have status superseded\n0008-refs.md: supersession.status: ADR with superseded_by must have status superseded\n0009-wrong-id.md: id.filename: id must match the filename prefix\n0011-headings.md: headings.structure: headings must match the ADR template exactly and in order\n0012-syntax.md: date.invalid: date must be a real YYYY-MM-DD date\n0012-syntax.md: frontmatter.duplicate: duplicate field: id\n0012-syntax.md: frontmatter.required: missing required field: deciders\n0012-syntax.md: frontmatter.required: missing required field: status\n0012-syntax.md: frontmatter.required: missing required field: superseded_by\n0012-syntax.md: frontmatter.required: missing required field: supersedes\n0012-syntax.md: frontmatter.required: missing required field: tags\n0012-syntax.md: frontmatter.syntax: line 3 must be a top-level key: value pair\n0012-syntax.md: frontmatter.syntax: line 4 must be a top-level key: value pair\n0012-syntax.md: headings.structure: headings must match the ADR template exactly and in order\n0012-syntax.md: status.invalid: status must be one of: accepted, deprecated, proposed, rejected, superseded\n0013-scalars.md: frontmatter.required: missing required field: tags\n0013-scalars.md: frontmatter.value: invalid tags: expected an inline list such as [] or [item, item]\n0013-scalars.md: headings.structure: headings must match the ADR template exactly and in order\n0014-super.md: supersession.missing: superseded ADR must set superseded_by\n0015-recip.md: supersession.reciprocal: ADR 0004 must list 0015 in superseded_by\n0015-recip.md: supersession.status: ADR 0004 must have status superseded\n0016-recip2.md: supersession.reciprocal: ADR 0004 must list 0016 in supersedes\n0016-recip2.md: supersession.status: ADR with superseded_by must have status superseded\nBadName.md: date.invalid: date must be a real YYYY-MM-DD date\nBadName.md: filename.invalid: expected NNNN-lowercase-kebab-title.md\nBadName.md: frontmatter.missing: file must start with ---\nBadName.md: headings.structure: headings must match the ADR template exactly and in order\nBadName.md: id.invalid: id must contain exactly four digits\nBadName.md: status.invalid: status must be one of: accepted, deprecated, proposed, rejected, superseded\nBadName.md: title.invalid: title must be a non-empty string\nINDEX.md: index.generated: generated block must exactly match ADR metadata in ascending ID order\nINVALID: 51 error(s) across 11 ADR(s)\n"
+  }
+ },
+ "adr_markers": {
+  "json": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": false,\n  \"documents\": 1,\n  \"errors\": [\n    {\n      \"path\": \"INDEX.md\",\n      \"code\": \"index.markers\",\n      \"message\": \"index must contain one ordered BEGIN marker and END marker\"\n    }\n  ]\n}\n"
+  },
+  "text": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "INDEX.md: index.markers: index must contain one ordered BEGIN marker and END marker\nINVALID: 1 error(s) across 1 ADR(s)\n"
+  }
+ },
+ "adr_markers_order": {
+  "json": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": false,\n  \"documents\": 1,\n  \"errors\": [\n    {\n      \"path\": \"INDEX.md\",\n      \"code\": \"index.markers\",\n      \"message\": \"index must contain one ordered BEGIN marker and END marker\"\n    }\n  ]\n}\n"
+  },
+  "text": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "INDEX.md: index.markers: index must contain one ordered BEGIN marker and END marker\nINVALID: 1 error(s) across 1 ADR(s)\n"
+  }
+ },
+ "adr_noindex": {
+  "json": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": false,\n  \"documents\": 1,\n  \"errors\": [\n    {\n      \"path\": \"INDEX.md\",\n      \"code\": \"index.missing\",\n      \"message\": \"ADR index does not exist\"\n    }\n  ]\n}\n"
+  },
+  "text": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "INDEX.md: index.missing: ADR index does not exist\nINVALID: 1 error(s) across 1 ADR(s)\n"
+  }
+ },
+ "adr_valid": {
+  "json": {
+   "exit": 0,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": true,\n  \"documents\": 3,\n  \"errors\": []\n}\n"
+  },
+  "text": {
+   "exit": 0,
+   "stderr": "",
+   "stdout": "VALID: 3 ADR(s)\n"
+  }
+ },
+ "missing_dir": {
+  "json": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": "{\n  \"valid\": false,\n  \"documents\": 0,\n  \"errors\": [\n    {\n      \"path\": \".\",\n      \"code\": \"directory.missing\",\n      \"message\": \"ADR directory does not exist\"\n    }\n  ]\n}\n"
+  },
+  "text": {
+   "exit": 1,
+   "stderr": "",
+   "stdout": ".: directory.missing: ADR directory does not exist\nINVALID: 1 error(s) across 0 ADR(s)\n"
+  }
+ }
+}

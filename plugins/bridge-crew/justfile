@@ -1,0 +1,79 @@
+set shell := ["sh", "-eu", "-c"]
+set positional-arguments
+
+# List available recipes.
+[private]
+default:
+    @just --list
+
+# Install development dependencies from uv.lock.
+setup:
+    uv sync --locked
+
+# Run routine checks and tests without modifying source files.
+check: lint format-check typecheck sync-check test
+
+# Check Python scripts.
+lint:
+    uv run --locked ruff check .
+
+# Check Markdown, including existing documentation issues.
+lint-docs:
+    uv run --locked rumdl check .
+
+# Format Python and this justfile.
+format:
+    uv run --locked ruff format .
+    just --fmt
+
+# Check formatting without rewriting files.
+format-check:
+    uv run --locked ruff format --check .
+    just --fmt --check
+
+# Run the project's strict Python type checks.
+typecheck:
+    uv run --locked ty check
+
+# Run tests without paid agent calls; accepts pytest arguments.
+test *args:
+    CREW_E2E=0 uv run --locked python -m pytest -m 'not e2e' "$@"
+
+# Report test coverage without paid agent calls; accepts pytest arguments.
+coverage *args:
+    CREW_E2E=0 uv run --locked python -m pytest --cov --cov-report=term-missing -m 'not e2e' "$@"
+
+# Run real Claude agents (spends tokens); accepts pytest arguments.
+test-e2e *args:
+    CREW_E2E=1 uv run --locked python -m pytest -m e2e "$@"
+
+# Sync the Prime Directive after edits.
+prepare: sync
+
+# Copy the canonical Prime Directive into every agent.
+sync:
+    python3 tools/sync_prime_directive.py
+
+# Detect stale Prime Directive blocks.
+sync-check:
+    python3 tools/sync_prime_directive.py --check
+
+# Report environment overrides and agent configuration; accepts preflight arguments.
+preflight *args:
+    python3 hooks/preflight.py "$@"
+
+# Recommend maxTurns; pass --apply to edit agent caps, then run prepare.
+tune *args:
+    python3 tools/tune_max_turns.py "$@"
+
+# Scan a ledger entry; accepts scrub.py arguments (exit 0 clean, 1 warning, 2 blocking).
+scrub +args:
+    python3 hooks/scrub.py "$@"
+
+# Validate ADR documents in the specified directory; accepts validator arguments.
+validate-adrs directory *args:
+    python3 skills/bridge-crew-adr/scripts/validate_adrs.py "$@"
+
+# Validate RFC documents in the specified directory; accepts validator arguments.
+validate-rfcs directory *args:
+    python3 skills/bridge-crew-rfc/scripts/validate_rfcs.py "$@"

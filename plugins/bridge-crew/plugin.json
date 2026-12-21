@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bridge-crew",
+  "version": "1.0.0",
+  "description": "Star Trek TOS bridge crew of subagents with evidence, ledger, ADR and RFC skills.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/bridge-crew",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/bridge-crew",
+  "license": "MIT",
+  "keywords": [
+    "subagents",
+    "bridge-crew",
+    "ledger",
+    "adr",
+    "rfc",
+    "star-trek"
+  ]
+}

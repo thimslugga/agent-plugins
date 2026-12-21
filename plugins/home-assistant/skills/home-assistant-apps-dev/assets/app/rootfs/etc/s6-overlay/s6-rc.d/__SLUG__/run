@@ -1,0 +1,14 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# __SLUG__: the main program. s6 supervises it and restarts it when it exits.
+# ==============================================================================
+
+declare log_level
+log_level=$(bashio::config 'log_level')
+bashio::log.level "${log_level}"
+bashio::log.info "Starting __NAME__..."
+
+# CHANGEME: exec the program in the foreground (no daemonizing), for example
+# exec my-program --config /data/my-program.conf
+exec sleep infinity

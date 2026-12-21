@@ -1,0 +1,8 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# nginx: ingress endpoint on port __INGRESS_PORT__, Supervisor only.
+# ==============================================================================
+
+bashio::log.info "Starting nginx for ingress..."
+exec nginx -g "daemon off;"

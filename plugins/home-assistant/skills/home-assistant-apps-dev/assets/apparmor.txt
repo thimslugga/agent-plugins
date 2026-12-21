@@ -1,0 +1,51 @@
+# AppArmor profile for the __SLUG__ app. The Supervisor replaces the profile
+# name with the app ID. Start in complain mode, use every feature, read
+# `journalctl _TRANSPORT="audit" -g 'apparmor="ALLOWED"'` on the host, add what
+# is missing, then remove `complain`.
+# Based on the example in the Home Assistant app security guide.
+
+#include <tunables/global>
+
+profile __SLUG__ flags=(attach_disconnected,mediate_deleted,complain) {
+  #include <abstractions/base>
+
+  # Capabilities
+  file,
+  signal (send) set=(kill,term,int,hup,cont),
+
+  # S6 overlay (keep all of these)
+  /init ix,
+  /bin/** ix,
+  /usr/bin/** ix,
+  /run/{s6,s6-rc*,service}/** ix,
+  /package/** ix,
+  /command/** ix,
+  /etc/services.d/** rwix,
+  /etc/cont-init.d/** rwix,
+  /etc/cont-finish.d/** rwix,
+  /etc/s6-overlay/** rwix,
+  /run/{,**} rwk,
+  /dev/tty rw,
+
+  # Bashio
+  /usr/lib/bashio/** ix,
+  /tmp/** rwk,
+
+  # Options and other files of the app
+  /data/** rw,
+
+  # CHANGEME: run the program in its own, stricter profile
+  /usr/bin/CHANGEME cx -> program,
+
+  profile program flags=(attach_disconnected,mediate_deleted,complain) {
+    #include <abstractions/base>
+
+    # Receive signals from S6 overlay
+    signal (receive) peer=*___SLUG__,
+
+    /data/** rw,
+    /usr/bin/CHANGEME r,
+    /etc/passwd r,
+    /dev/tty rw,
+  }
+}

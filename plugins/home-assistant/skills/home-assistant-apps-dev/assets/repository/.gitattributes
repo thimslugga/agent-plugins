@@ -1,0 +1,3 @@
+# Scripts with CRLF line endings fail to start under s6-overlay.
+* text=auto eol=lf
+*.png binary

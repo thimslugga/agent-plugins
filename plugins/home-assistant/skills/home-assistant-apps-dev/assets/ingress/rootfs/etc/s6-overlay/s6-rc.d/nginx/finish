@@ -1,0 +1,13 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Stop the app when the program crashes, so the Supervisor watchdog sees it.
+# Exit code 256 means a signal ended it (for example a normal stop); s6 handles
+# that and clean exits itself.
+# ==============================================================================
+
+if [[ "${1}" -ne 0 ]] && [[ "${1}" -ne 256 ]]; then
+  bashio::log.warning "Halt app with exit code ${1}"
+  echo "${1}" >/run/s6-linux-init-container-results/exitcode
+  exec /run/s6/basedir/bin/halt
+fi

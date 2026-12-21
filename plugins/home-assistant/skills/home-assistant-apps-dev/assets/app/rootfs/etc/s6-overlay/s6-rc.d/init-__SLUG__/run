@@ -1,0 +1,13 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# init-__SLUG__: one-time setup before the services start.
+# A failure here stops the app (S6_BEHAVIOUR_IF_STAGE2_FAILS=2), so validate
+# options here and exit with bashio::exit.nok and a clear message.
+# ==============================================================================
+
+declare log_level
+log_level=$(bashio::config 'log_level')
+bashio::log.level "${log_level}"
+
+# CHANGEME: create folders under /data, render config files, check options

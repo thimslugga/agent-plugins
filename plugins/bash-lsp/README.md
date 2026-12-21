@@ -16,6 +16,10 @@ Install these on the `PATH` of the shell that starts `claude`:
 - `shellcheck`: required for diagnostics
 - `shfmt`: optional, used for formatting
 
+To install `bash-language-server` with mise, npm, or bun (in that order), run `scripts/install.sh`
+from a checkout of this repository. It never uses `sudo` and only checks for
+`shellcheck` and `shfmt`. Restart `claude` afterwards.
+
 ## Installation
 
 Install from this repository's marketplace:

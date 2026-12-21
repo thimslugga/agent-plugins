@@ -29,6 +29,16 @@
       "category": "development"
     },
     {
+      "name": "borris-cherny-archetype",
+      "source": "./plugins/borris-cherny-archetype",
+      "category": "development"
+    },
+    {
+      "name": "bridge-crew",
+      "source": "./plugins/bridge-crew",
+      "category": "development"
+    },
+    {
       "name": "builder",
       "source": "./plugins/builder",
       "category": "development"

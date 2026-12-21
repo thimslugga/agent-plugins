@@ -1,0 +1,64 @@
+#!/usr/bin/env just --justfile
+
+set default-list
+set positional-arguments
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
+
+project_root            := justfile_directory()
+
+# List the recipes
+[private]
+default:
+    @just --justfile "{{justfile()}}" --list --unsorted
+    @echo ""
+    @echo "Available variables:"
+    @just --justfile "{{justfile()}}" --evaluate | sed 's/^/    /'
+    @echo ""
+    @echo "Override variables using 'just key=value ...' (also ALL_UPPERCASE ones)"
+
+# Return system information
+system-info:
+    @echo "os: {{os()}}"
+    @echo "family: {{os_family()}}"
+    @echo "architecture: {{arch()}}"
+    @echo "home directory: {{ home_directory() }}"
+
+# Show the branch and changed files
+status:
+    git status --short --branch
+
+# Check staged and unstaged changes for whitespace errors under a path
+check path=".":
+    git diff --cached --check -- "$1"
+    git diff --check -- "$1"
+
+# Lint and format
+check:
+  npm run lint
+  npm run format:check
+
+# Dev server
+dev:
+  npm run dev
+
+# Build
+build:
+  npm run build
+
+# Test
+test *args:
+  npm test {{args}}
+
+# CI (called from GitHub Actions)
+ci: check build test
+
+# Release
+release version:
+  git tag -a v{{version}} -m "Release v{{version}}"
+  git push origin v{{version}}
+
+# Cleanup
+clean:
+  irm -rf dist node_modules

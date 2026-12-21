@@ -1,0 +1,97 @@
+#!/usr/bin/env just --justfile
+
+set default-list
+set positional-arguments
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
+
+name := '<NAME_GOES_HERE>'
+
+project_root            := justfile_directory()
+
+rootdir := ''
+prefix := '/usr'
+
+cargo-target-dir := env('CARGO_TARGET_DIR', 'target')
+
+bin-src := cargo-target-dir / 'release' / name
+bin-dst := clean(rootdir / prefix) / 'bin' / name
+
+# List the recipes
+[private]
+default:
+    @just --justfile "{{justfile()}}" --list --unsorted
+    @echo ""
+    @echo "Available variables:"
+    @just --justfile "{{justfile()}}" --evaluate | sed 's/^/    /'
+    @echo ""
+    @echo "Override variables using 'just key=value ...' (also ALL_UPPERCASE ones)"
+
+# Return system information
+system-info:
+    @echo "os: {{os()}}"
+    @echo "family: {{os_family()}}"
+    @echo "architecture: {{arch()}}"
+    @echo "home directory: {{ home_directory() }}"
+
+# Show the branch and changed files
+status:
+    git status --short --branch
+
+# Check staged and unstaged changes for whitespace errors under a path
+check path=".":
+    git diff --cached --check -- "$1"
+    git diff --check -- "$1"
+
+install:
+    install -Dm0755 {{bin-src}} {{bin-dst}}
+
+# Check for errors and linter warnings
+check *args:
+    cargo clippy --all-features {{args}} -- -W clippy::pedantic
+
+# Runs a check with JSON message format for IDE integration
+check-json: (check '--message-format=json')
+
+# Run the application for testing purposes
+run *args:
+    env RUST_LOG=debug RUST_BACKTRACE=full cargo run --release {{args}}
+
+# Run `cargo test`
+test:
+    cargo test
+
+# Compile with debug profile
+build-debug *args:
+  cargo build {{args}}
+
+# Basic recipe
+build:
+  cargo build --release
+
+# Compile with a vendored tarball
+build-vendored *args: vendor-extract (build-release '--frozen --offline' args)
+
+# Vendor Cargo dependencies locally
+vendor:
+    mkdir -p .cargo
+    cargo vendor --sync Cargo.toml \
+        | head -n -1 > .cargo/config
+    echo 'directory = "vendor"' >> .cargo/config
+    tar pcf vendor.tar vendor
+    rm -rf vendor
+
+# Extracts vendored dependencies
+[private]
+vendor-extract:
+    rm -rf vendor
+    tar pxf vendor.tar
+
+# Remove Cargo build artifacts
+clean:
+    cargo clean
+
+# Also remove .cargo and vendored dependencies
+clean-dist: clean
+    rm -rf .cargo vendor vendor.tar target

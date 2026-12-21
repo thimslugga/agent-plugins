@@ -19,12 +19,12 @@ project pins a version, use that version when writing or checking its recipes.
 
 | Environment                                                     | Command                                  |
 | --------------------------------------------------------------- | ---------------------------------------- |
+| macOS (Homebrew)                                                | `brew install just`                      |
 | Fedora                                                          | `sudo dnf install just`                  |
-| Debian 13 or Ubuntu 24.04 and later, with the package available | `sudo apt install just`                  |
-| Homebrew                                                        | `brew install just`                      |
+| Debian 13 or Ubuntu 24.04 and later, with the package available | `sudo apt-get install just`              |
 | Windows                                                         | `winget install --id Casey.Just --exact` |
-| Rust toolchain                                                  | `cargo install --locked just`            |
 | uv                                                              | `uv tool install rust-just`              |
+| Rust toolchain                                                  | `cargo install --locked just`            |
 
 On Windows, install a POSIX shell for the bundled templates or write recipes
 for an available shell such as PowerShell. For other package managers and

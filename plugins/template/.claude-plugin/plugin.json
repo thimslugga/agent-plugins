@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "template",
+  "version": "1.0.0",
+  "description": "Template for new agent plugins: copy this folder and edit the manifest, MCP servers, agents and hooks.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/template",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/template",
+  "license": "MIT",
+  "keywords": [
+    "template",
+    "agent-plugins",
+    "scaffold"
+  ]
+}

@@ -4,10 +4,12 @@
   "description": "Reusable agent skills and MCP integrations for architecture, engineering workflows, technical writing, research, and diagrams.",
   "version": "1.0.0",
   "author": {
-    "name": "thimslugga"
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
   },
   "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/builder",
-  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/builder/README.md",
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/builder",
   "license": "MIT",
   "category": "developer-tools",
   "keywords": [

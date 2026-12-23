@@ -9,6 +9,11 @@
   },
   "plugins": [
     {
+      "name": "ai-driven-development",
+      "source": "./plugins/ai-driven-development",
+      "category": "development"
+    },
+    {
       "name": "amazon",
       "source": "./plugins/amazon",
       "category": "development"
@@ -22,6 +27,11 @@
       "name": "aws",
       "source": "./plugins/aws",
       "category": "cloud"
+    },
+    {
+      "name": "bash",
+      "source": "./plugins/bash",
+      "category": "development"
     },
     {
       "name": "bash-lsp",
@@ -59,13 +69,33 @@
       "category": "development"
     },
     {
+      "name": "dilbert",
+      "source": "./plugins/dilbert",
+      "category": "productivity"
+    },
+    {
       "name": "dogwood",
       "source": "./plugins/dogwood",
       "category": "development"
     },
     {
+      "name": "dropbox",
+      "source": "./plugins/dropbox",
+      "category": "productivity"
+    },
+    {
+      "name": "ffmpeg",
+      "source": "./plugins/ffmpeg",
+      "category": "development"
+    },
+    {
       "name": "golang",
       "source": "./plugins/golang",
+      "category": "development"
+    },
+    {
+      "name": "herdr",
+      "source": "./plugins/herdr",
       "category": "development"
     },
     {
@@ -109,9 +139,19 @@
       "category": "development"
     },
     {
+      "name": "node",
+      "source": "./plugins/node",
+      "category": "development"
+    },
+    {
       "name": "obsidian",
       "source": "./plugins/obsidian",
       "category": "productivity"
+    },
+    {
+      "name": "openspec",
+      "source": "./plugins/openspec",
+      "category": "development"
     },
     {
       "name": "oxlint",
@@ -119,13 +159,13 @@
       "category": "development"
     },
     {
-      "name": "productivity",
-      "source": "./plugins/productivity",
-      "category": "productivity"
-    },
-    {
       "name": "python",
       "source": "./plugins/python",
+      "category": "development"
+    },
+    {
+      "name": "react-best-practices",
+      "source": "./plugins/react-best-practices",
       "category": "development"
     },
     {
@@ -154,6 +194,11 @@
       "category": "development"
     },
     {
+      "name": "toyota",
+      "source": "./plugins/toyota",
+      "category": "productivity"
+    },
+    {
       "name": "typescript7-lsp",
       "source": "./plugins/typescript7-lsp",
       "category": "development"
@@ -162,6 +207,11 @@
       "name": "unifi",
       "source": "./plugins/unifi",
       "category": "networking"
+    },
+    {
+      "name": "userscript",
+      "source": "./plugins/userscript",
+      "category": "development"
     },
     {
       "name": "vale-lsp",

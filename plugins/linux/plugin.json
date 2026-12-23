@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "linux",
   "version": "1.0.0",
-  "description": "Linux skills: shell scripting, startup files, mise, bubblewrap, Distrobox, Fedora IoT, Toolbox and Podman Quadlet.",
+  "description": "Linux skills: bubblewrap, Distrobox, Fedora IoT, Toolbox and Podman Quadlet.",
   "author": {
     "name": "Adam Kaminski",
     "email": "adam@adamkaminski.com",
@@ -13,11 +13,12 @@
   "license": "MIT",
   "keywords": [
     "linux",
-    "shell",
-    "bash",
     "fedora",
+    "fedora-iot",
+    "toolbox",
     "podman",
+    "quadlet",
     "distrobox",
-    "mise"
+    "bubblewrap"
   ]
 }

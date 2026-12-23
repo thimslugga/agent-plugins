@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "openspec",
+  "version": "1.0.0",
+  "description": "OpenSpec workflow skills: explore, propose, apply, update, sync, and archive spec-driven changes.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/openspec",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/openspec",
+  "license": "MIT",
+  "keywords": [
+    "openspec",
+    "spec-driven-development",
+    "specs",
+    "workflow"
+  ]
+}

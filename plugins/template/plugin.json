@@ -1,31 +1,24 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "builder",
+  "name": "template",
   "version": "1.0.0",
-  "description": "Agent Plugin for Builders",
+  "description": "Template for new agent plugins: copy this folder and edit the manifest, MCP servers, agents and hooks.",
   "author": {
     "name": "Adam Kaminski",
     "email": "adam@adamkaminski.com",
     "url": "https://github.com/thimslugga"
   },
-  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/builder/README.md",
-  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/builder",
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/template",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/template",
   "license": "MIT",
   "keywords": [
-    "builder",
-    "coding standards",
-    "code conventions",
-    "security review",
-    "mermaid",
-    "project structure",
-    "architecture"
+    "template",
+    "agent-plugins",
+    "scaffold"
   ],
   "extensions": {
-    "dev.kiro": {
-      "hooks": true,
-      "steering": true
-    },
     "com.github.pilot": {
+      "agents": true,
       "hooks": true
     }
   }

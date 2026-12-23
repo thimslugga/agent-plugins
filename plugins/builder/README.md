@@ -2,7 +2,15 @@
 
 ## Installation
 
-Kiro IDE > Powers > Add Custom Power > Import power from GitHub > `https://github.com/thimslugga/agent-plugins/tree/main/plugins/builder`
+Claude Code:
+
+```text
+/plugin install builder@agent-plugins
+```
+
+On Claude Code 2.1.275 or later, in one step: `/plugin install builder --marketplace thimslugga/agent-plugins`
+
+Kiro IDE: Powers > Add Custom Power > Import power from GitHub > `https://github.com/thimslugga/agent-plugins/tree/main/plugins/builder`
 
 Kiro installs the plugin at: `~/.kiro/powers/installed/builder/`
 

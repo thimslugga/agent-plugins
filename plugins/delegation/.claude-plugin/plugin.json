@@ -8,7 +8,7 @@
     "email": "adam@adamkaminski.com",
     "url": "https://github.com/thimslugga"
   },
-  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/delegation/README.md",
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/delegation",
   "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/delegation",
   "license": "MIT",
   "keywords": [

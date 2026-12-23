@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "userscript",
+  "version": "1.0.0",
+  "description": "Create, debug and type userscripts (Tampermonkey, Violentmonkey, Greasemonkey) for browser automation, page modification and web enhancement, with a full GM API reference",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/userscript",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/userscript",
+  "license": "MIT",
+  "keywords": [
+    "userscript",
+    "tampermonkey",
+    "violentmonkey",
+    "greasemonkey",
+    "browser"
+  ]
+}

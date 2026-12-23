@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ffmpeg",
+  "version": "1.0.2",
+  "description": "FFmpeg CLI reference for video and audio processing, format conversion, encoding, filtering, and media automation",
+  "author": {
+    "name": "henkisdabro",
+    "email": "whom-wealthy.2z@icloud.com"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/ffmpeg",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/ffmpeg",
+  "keywords": [
+    "ffmpeg",
+    "ffprobe",
+    "video",
+    "audio",
+    "encoding",
+    "media"
+  ]
+}

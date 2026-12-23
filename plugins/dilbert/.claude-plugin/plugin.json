@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dilbert",
+  "version": "1.0.0",
+  "description": "Dilbert skills: the Wally reflector for deflecting trivial interruptions and work dumping.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/dilbert",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/dilbert",
+  "license": "MIT",
+  "keywords": [
+    "dilbert",
+    "wally-reflector",
+    "focus",
+    "interruptions",
+    "delegation"
+  ]
+}

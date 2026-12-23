@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "toyota",
+  "version": "1.0.0",
+  "description": "Toyota skills: five whys root cause analysis and poka-yoke mistake-proofing.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/toyota",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/toyota",
+  "license": "MIT",
+  "keywords": [
+    "toyota",
+    "lean",
+    "five-whys",
+    "root-cause",
+    "poka-yoke",
+    "mistake-proofing"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bash",
+  "version": "1.0.0",
+  "description": "Bash and POSIX shell skills: shell scripting, Bash/Zsh startup files, and FHS/XDG file placement.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/bash",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/bash",
+  "license": "MIT",
+  "keywords": [
+    "bash",
+    "shell",
+    "posix",
+    "shellcheck",
+    "startup-files",
+    "fhs",
+    "xdg"
+  ]
+}

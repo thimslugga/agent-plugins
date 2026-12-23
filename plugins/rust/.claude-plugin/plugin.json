@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rust",
   "version": "1.0.0",
-  "description": "Rust skills: coding rules, strict Clippy configuration and porting code to Rust.",
+  "description": "Rust skills: coding rules, strict Clippy configuration, porting code to Rust, and building desktop apps with GPUI Kit.",
   "author": {
     "name": "Adam Kaminski",
     "email": "adam@adamkaminski.com",
@@ -15,6 +15,9 @@
     "rust",
     "clippy",
     "cargo",
-    "porting"
+    "porting",
+    "gpui",
+    "gpui-kit",
+    "desktop"
   ]
 }

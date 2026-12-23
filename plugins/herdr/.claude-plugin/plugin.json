@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "herdr",
+  "version": "1.0.0",
+  "description": "Herdr and herdr-core (hc) for coding agents: skills for controlling terminals, panes, sub-agents, and the Herdr window, plus setup script and agent-state hooks.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/herdr/README.md",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/herdr",
+  "license": "MIT",
+  "keywords": [
+    "herdr",
+    "herdr-core",
+    "terminal",
+    "multiplexer",
+    "tmux",
+    "agents",
+    "panes"
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spec Driven Development"
+  short_description: "Create testable SDD specification files"
+  default_prompt: "Use $spec-skill to create a testable SDD specification under docs/spec."

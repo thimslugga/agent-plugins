@@ -20,6 +20,26 @@ To install `bash-language-server` with mise, npm, or bun (in that order), run `s
 from a checkout of this repository. It never uses `sudo` and only checks for
 `shellcheck` and `shfmt`. Restart `claude` afterwards.
 
+Verify installation:
+
+```bash
+npm install -g bash-language-server
+bash-language-server --version
+```
+
+ShellCheck provides the static analysis that powers error detection. Install via your package manager:
+
+```bash
+# macOS
+brew install shellcheck
+
+# Ubuntu/Debian
+sudo apt-get install shellcheck
+
+# Windows
+winget install koalaman.shellcheck
+```
+
 ## Installation
 
 Install from this repository's marketplace:

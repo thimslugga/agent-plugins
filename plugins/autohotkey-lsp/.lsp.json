@@ -1,0 +1,15 @@
+{
+  "autohotkey": {
+    "command": "autohotkey2-language-server",
+    "args": ["--stdio"],
+    "extensionToLanguage": {
+      ".ahk": "ahk2",
+      ".ah2": "ahk2",
+      ".ahk2": "ahk2"
+    },
+    "initializationOptions": {
+      "locale": "en-us",
+      "ActionWhenV1IsDetected": "Continue"
+    }
+  }
+}

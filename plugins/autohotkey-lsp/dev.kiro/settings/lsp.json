@@ -1,0 +1,18 @@
+{
+  "languages": {
+    "ahk2": {
+      "name": "autohotkey2-language-server",
+      "command": "autohotkey2-language-server",
+      "args": ["--stdio"],
+      "file_extensions": ["ahk", "ah2", "ahk2"],
+      "project_patterns": [".git"],
+      "exclude_patterns": [],
+      "multi_workspace": false,
+      "initialization_options": {
+        "locale": "en-us",
+        "ActionWhenV1IsDetected": "Continue"
+      },
+      "request_timeout_secs": 60
+    }
+  }
+}

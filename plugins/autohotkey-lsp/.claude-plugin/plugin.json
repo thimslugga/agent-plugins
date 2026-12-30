@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "autohotkey-lsp",
+  "version": "1.0.0",
+  "description": "AutoHotkey v2 language server (vscode-autohotkey2-lsp) for code navigation and syntax errors.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/autohotkey-lsp/README.md",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/autohotkey-lsp",
+  "license": "MIT",
+  "keywords": ["autohotkey", "ahk", "lsp", "language-server"]
+}

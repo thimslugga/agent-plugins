@@ -39,6 +39,11 @@
       "category": "development"
     },
     {
+      "name": "autohotkey-lsp",
+      "source": "./plugins/autohotkey-lsp",
+      "category": "development"
+    },
+    {
       "name": "aws",
       "source": "./plugins/aws",
       "category": "cloud"

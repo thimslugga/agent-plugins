@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "gauntlet-loop",
+  "version": "1.0.0",
+  "description": "Gauntlet loop skill: turns a goal into a prompt that builds, critiques and repeats against a quality bar.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/gauntlet-loop",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/gauntlet-loop",
+  "license": "MIT",
+  "keywords": [
+    "gauntlet-loop",
+    "prompt",
+    "agent-loop",
+    "critique",
+    "quality"
+  ]
+}

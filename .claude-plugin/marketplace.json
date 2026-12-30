@@ -29,6 +29,11 @@
       "category": "development"
     },
     {
+      "name": "asd-ste100",
+      "source": "./plugins/asd-ste100",
+      "category": "writing"
+    },
+    {
       "name": "aws",
       "source": "./plugins/aws",
       "category": "cloud"
@@ -67,6 +72,11 @@
       "name": "caddy",
       "source": "./plugins/caddy",
       "category": "operations"
+    },
+    {
+      "name": "caveman",
+      "source": "./plugins/caveman",
+      "category": "productivity"
     },
     {
       "name": "cedar-lsp",
@@ -109,6 +119,11 @@
       "category": "productivity"
     },
     {
+      "name": "economist-style",
+      "source": "./plugins/economist-style",
+      "category": "writing"
+    },
+    {
       "name": "fedora-linux",
       "source": "./plugins/fedora-linux",
       "category": "operations"
@@ -116,6 +131,11 @@
     {
       "name": "ffmpeg",
       "source": "./plugins/ffmpeg",
+      "category": "development"
+    },
+    {
+      "name": "gauntlet-loop",
+      "source": "./plugins/gauntlet-loop",
       "category": "development"
     },
     {
@@ -134,9 +154,24 @@
       "category": "home-automation"
     },
     {
+      "name": "humanizer",
+      "source": "./plugins/humanizer",
+      "category": "writing"
+    },
+    {
+      "name": "i-have-adhd",
+      "source": "./plugins/i-have-adhd",
+      "category": "productivity"
+    },
+    {
       "name": "intent",
       "source": "./plugins/intent",
       "category": "design"
+    },
+    {
+      "name": "karpathy",
+      "source": "./plugins/karpathy",
+      "category": "development"
     },
     {
       "name": "knap-lsp",
@@ -179,6 +214,11 @@
       "category": "development"
     },
     {
+      "name": "ponytail",
+      "source": "./plugins/ponytail",
+      "category": "development"
+    },
+    {
       "name": "productivity",
       "source": "./plugins/productivity",
       "category": "productivity"
@@ -212,6 +252,11 @@
       "name": "ryl-lsp",
       "source": "./plugins/ryl-lsp",
       "category": "development"
+    },
+    {
+      "name": "simple-english",
+      "source": "./plugins/simple-english",
+      "category": "writing"
     },
     {
       "name": "strands",

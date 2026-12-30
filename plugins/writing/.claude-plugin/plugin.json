@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "writing",
   "version": "1.0.0",
-  "description": "Writing skills: plain and Simplified Technical English, style guides, humanizing and distilling prose.",
+  "description": "Writing skills: STE80 humanizing, slop removal, rewrite checks, voice profiles, and distilling and synthesizing prose.",
   "author": {
     "name": "Adam Kaminski",
     "email": "adam@adamkaminski.com",

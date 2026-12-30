@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "humanizer",
+  "version": "1.0.0",
+  "description": "Humanizer skill: rewrites AI-sounding text in the writer's voice without changing what it says.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/humanizer",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/humanizer",
+  "license": "MIT",
+  "keywords": [
+    "humanizer",
+    "ai-tells",
+    "writing",
+    "prose",
+    "editing"
+  ]
+}

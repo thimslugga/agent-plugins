@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ponytail",
+  "version": "1.0.0",
+  "description": "Ponytail skill: the smallest change that fully solves a coding task.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/ponytail",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/ponytail",
+  "license": "MIT",
+  "keywords": [
+    "ponytail",
+    "yagni",
+    "simplicity",
+    "minimal-changes",
+    "coding"
+  ]
+}

@@ -1,0 +1,4 @@
+---
+interface:
+  display_name: "ASD-STE100"
+  short_description: "Rewrite dense English into unambiguous Simplified Technical English"

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "asd-ste100",
+  "version": "1.0.0",
+  "description": "Simplified Technical English skill: rewrites and lints text that an agent must not misread.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/asd-ste100",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/asd-ste100",
+  "license": "MIT",
+  "keywords": [
+    "ste100",
+    "simplified-technical-english",
+    "controlled-language",
+    "writing",
+    "linting"
+  ]
+}

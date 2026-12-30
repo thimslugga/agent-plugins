@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "economist-style",
+  "version": "1.0.0",
+  "description": "The Economist style guide skill: edits prose for clarity, precision and brevity.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/economist-style",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/economist-style",
+  "license": "MIT",
+  "keywords": [
+    "economist",
+    "style-guide",
+    "writing",
+    "prose",
+    "editing"
+  ]
+}

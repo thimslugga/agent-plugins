@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "amazon",
   "version": "1.0.0",
-  "description": "Amazon Cloudscape Design System skills.",
+  "description": "Amazon skills: Leadership Principles and the Cloudscape Design System.",
   "author": {
     "name": "Adam Kaminski",
     "email": "adam@adamkaminski.com",
@@ -15,6 +15,7 @@
     "amazon",
     "cloudscape",
     "design-system",
-    "ui"
+    "ui",
+    "leadership-principles"
   ]
 }

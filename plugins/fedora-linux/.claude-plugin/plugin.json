@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fedora-linux",
+  "version": "1.0.0",
+  "description": "Fedora Linux skills: triage, Fedora IoT, Toolbox, Distrobox, Podman Quadlet and bubblewrap.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/fedora-linux",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/fedora-linux",
+  "license": "MIT",
+  "keywords": [
+    "linux",
+    "fedora",
+    "fedora-iot",
+    "toolbox",
+    "podman",
+    "quadlet",
+    "distrobox",
+    "bubblewrap",
+    "triage"
+  ]
+}

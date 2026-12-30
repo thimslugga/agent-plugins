@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "webdev",
+  "version": "1.0.0",
+  "description": "Web development skills: modern web guidance, React and Next.js performance, Node.js CLIs, Chrome extensions and Waypoint CSS.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/webdev",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/webdev",
+  "license": "MIT",
+  "keywords": [
+    "web",
+    "frontend",
+    "css",
+    "chrome-extensions",
+    "react",
+    "nextjs",
+    "performance",
+    "nodejs",
+    "cli"
+  ]
+}

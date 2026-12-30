@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "windows",
+  "version": "1.0.0",
+  "description": "Windows skills: PowerShell patterns and pitfalls.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/windows",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/windows",
+  "license": "MIT",
+  "keywords": [
+    "windows",
+    "powershell"
+  ]
+}

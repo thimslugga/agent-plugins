@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "charmed",
+  "version": "1.0.0",
+  "description": "Charm terminal stack skills: Bubble Tea, Bubbles, Lip Gloss, Huh, Glamour, Log, Gum and VHS.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/charmed",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/charmed",
+  "license": "MIT",
+  "keywords": [
+    "charm",
+    "charmbracelet",
+    "bubbletea",
+    "lipgloss",
+    "gum",
+    "vhs",
+    "tui",
+    "golang"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "database",
+  "version": "1.0.0",
+  "description": "Database skills: schema design, database and ORM selection, indexing, migrations and PostgreSQL table design.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/database",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/database",
+  "license": "MIT",
+  "keywords": [
+    "database",
+    "schema-design",
+    "sql",
+    "nosql",
+    "postgresql",
+    "migrations",
+    "indexing"
+  ]
+}

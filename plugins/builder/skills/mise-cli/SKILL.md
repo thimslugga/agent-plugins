@@ -1,5 +1,5 @@
 ---
-name: mise
+name: mise-cli
 description: "Install, configure and operate mise (mise-en-place, jdx/mise): dev tool versions, env vars, tasks, lockfiles, shims, CI, Docker, MCP and agent shells. Use whenever mise, mise.toml, .tool-versions, mise use/install/exec/run, replacing asdf/nvm/pyenv, or picking a project's tool versions or task runner comes up, even if mise is not named."
 ---
 

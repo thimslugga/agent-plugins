@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "reverse-engineer",
+  "version": "1.0.0",
+  "description": "Reverse engineering skills: targeted decompilation with Ghidra.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/reverse-engineer",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/reverse-engineer",
+  "license": "MIT",
+  "keywords": [
+    "reverse-engineering",
+    "ghidra",
+    "decompile",
+    "binary-analysis"
+  ]
+}

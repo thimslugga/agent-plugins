@@ -1,0 +1,4 @@
+---
+interface:
+  display_name: "Fedora IoT"
+  short_description: "Operate and troubleshoot image-based Fedora IoT hosts"

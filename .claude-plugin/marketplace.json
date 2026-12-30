@@ -24,6 +24,11 @@
       "category": "hobby"
     },
     {
+      "name": "app-dev",
+      "source": "./plugins/app-dev",
+      "category": "development"
+    },
+    {
       "name": "aws",
       "source": "./plugins/aws",
       "category": "cloud"
@@ -59,9 +64,19 @@
       "category": "development"
     },
     {
+      "name": "charmed",
+      "source": "./plugins/charmed",
+      "category": "development"
+    },
+    {
       "name": "cisco-networking",
       "source": "./plugins/cisco-networking",
       "category": "networking"
+    },
+    {
+      "name": "database",
+      "source": "./plugins/database",
+      "category": "development"
     },
     {
       "name": "delegation",
@@ -82,6 +97,11 @@
       "name": "dropbox",
       "source": "./plugins/dropbox",
       "category": "productivity"
+    },
+    {
+      "name": "fedora-linux",
+      "source": "./plugins/fedora-linux",
+      "category": "operations"
     },
     {
       "name": "ffmpeg",
@@ -114,11 +134,6 @@
       "category": "development"
     },
     {
-      "name": "linux",
-      "source": "./plugins/linux",
-      "category": "operations"
-    },
-    {
       "name": "linux-kernel",
       "source": "./plugins/linux-kernel",
       "category": "development"
@@ -139,11 +154,6 @@
       "category": "development"
     },
     {
-      "name": "node",
-      "source": "./plugins/node",
-      "category": "development"
-    },
-    {
       "name": "obsidian",
       "source": "./plugins/obsidian",
       "category": "productivity"
@@ -159,13 +169,18 @@
       "category": "development"
     },
     {
+      "name": "productivity",
+      "source": "./plugins/productivity",
+      "category": "productivity"
+    },
+    {
       "name": "python",
       "source": "./plugins/python",
       "category": "development"
     },
     {
-      "name": "react-best-practices",
-      "source": "./plugins/react-best-practices",
+      "name": "reverse-engineer",
+      "source": "./plugins/reverse-engineer",
       "category": "development"
     },
     {
@@ -189,8 +204,8 @@
       "category": "development"
     },
     {
-      "name": "strands-agents",
-      "source": "./plugins/strands-agents",
+      "name": "strands",
+      "source": "./plugins/strands",
       "category": "development"
     },
     {
@@ -219,14 +234,19 @@
       "category": "development"
     },
     {
-      "name": "web-dev",
-      "source": "./plugins/web-dev",
+      "name": "webdev",
+      "source": "./plugins/webdev",
       "category": "development"
     },
     {
       "name": "weyland-yutani",
       "source": "./plugins/weyland-yutani",
       "category": "fun"
+    },
+    {
+      "name": "windows",
+      "source": "./plugins/windows",
+      "category": "operations"
     },
     {
       "name": "writing",

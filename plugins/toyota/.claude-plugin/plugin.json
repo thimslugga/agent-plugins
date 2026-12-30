@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "toyota",
   "version": "1.0.0",
-  "description": "Toyota skills: five whys root cause analysis and poka-yoke mistake-proofing.",
+  "description": "Toyota skills: five whys root cause analysis, kaizen continuous improvement and poka-yoke mistake-proofing.",
   "author": {
     "name": "Adam Kaminski",
     "email": "adam@adamkaminski.com",
@@ -17,6 +17,8 @@
     "five-whys",
     "root-cause",
     "poka-yoke",
-    "mistake-proofing"
+    "mistake-proofing",
+    "kaizen",
+    "continuous-improvement"
   ]
 }

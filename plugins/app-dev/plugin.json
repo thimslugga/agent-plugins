@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "app-dev",
+  "version": "1.0.0",
+  "description": "Terminal application development skills: command-line interface guidelines and TUI testing.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/app-dev",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/app-dev",
+  "license": "MIT",
+  "keywords": [
+    "cli",
+    "tui",
+    "terminal",
+    "testing",
+    "ux"
+  ]
+}

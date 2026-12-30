@@ -47,7 +47,8 @@ uv tool install pip-audit
 Rust toolchain:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+curl --proto '=https' --tlsv1.2 -sSf -o rustup-init.sh https://sh.rustup.rs
+sh rustup-init.sh
 cargo install prek worktrunk cargo-deny cargo-careful
 ```
 
@@ -56,7 +57,6 @@ Node tools:
 ```bash
 npm install -g oxlint agent-browser
 ```
-
 
 ## Skills
 

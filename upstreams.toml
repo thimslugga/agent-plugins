@@ -1,0 +1,13 @@
+# Third-party skills copied into plugins/, each pinned to a commit.
+# To update one: change its sha, run `python3 scripts/sync-upstream.py <name>`, review the diff.
+#
+#   repo  git URL
+#   sha   full commit SHA
+#   path  directory to copy from the upstream repository
+#   dest  where the copy goes; replaced as a whole, so never edit it by hand
+
+[bevy]
+repo = "https://github.com/chrisgliddon/bevy-skills"
+sha = "475ed421de043b0a8c1d248243f1e937962dfd02"
+path = "skills"
+dest = "plugins/bevy/skills"

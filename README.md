@@ -58,6 +58,20 @@ Node tools:
 npm install -g oxlint agent-browser
 ```
 
+## Third-party skills
+
+`upstreams.toml` pins each third-party skill collection to a commit, and `scripts/sync-upstream.py` copies it into `plugins/`. Copies work in every client and record where they came from. Never edit them by hand, because the next sync replaces the whole directory. Put your own additions in a separate skill.
+
+To update a collection, change its `sha` in `upstreams.toml`, then run:
+
+```bash
+python3 scripts/sync-upstream.py bevy
+```
+
+Review the diff before you commit it. To find copies that no longer match their pin, run `python3 scripts/sync-upstream.py --check`.
+
+To add a collection, add an entry to `upstreams.toml`.
+
 ## Skills
 
 ### Proof Agent

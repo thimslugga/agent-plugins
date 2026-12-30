@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bevy",
+  "version": "1.0.0",
+  "description": "Bevy 0.20 skills: ECS, rendering, physics, input, assets, audio, UI, accessibility, saving, testing, profiling, voxels, porting from other engines, and version migration.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/bevy",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/bevy",
+  "license": "MIT",
+  "keywords": [
+    "bevy",
+    "rust",
+    "gamedev",
+    "ecs",
+    "rendering",
+    "physics"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "caddy",
+  "version": "1.0.0",
+  "description": "Caddy web server skills: Caddyfile, reverse proxy, automatic HTTPS, deployment and xcaddy builds.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/caddy",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/caddy",
+  "license": "MIT",
+  "keywords": [
+    "caddy",
+    "caddyfile",
+    "reverse-proxy",
+    "web-server",
+    "xcaddy"
+  ]
+}

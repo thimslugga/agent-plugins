@@ -59,6 +59,11 @@
       "category": "development"
     },
     {
+      "name": "caddy",
+      "source": "./plugins/caddy",
+      "category": "operations"
+    },
+    {
       "name": "cedar-lsp",
       "source": "./plugins/cedar-lsp",
       "category": "development"

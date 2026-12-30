@@ -16,29 +16,29 @@ become the plan.
 Division colors map to the `color` frontmatter field, so you can see which
 department is speaking in the transcript.
 
-| Agent | Division | Function | Guards against |
-|---|---|---|---|
-| `captain-kirk` | Command (gold) | Orchestrator. Decomposes, delegates, runs the briefing, decides. Writes nothing. | Drift from the objective; premature commitment; accepting a rigged framing |
-| `computer` | — (cyan) | Retrieval only. Locates evidence with provenance, reaches no conclusions. | Judgment agents burning context on grep output |
-| `spock` | Sciences (blue) | Evaluates gathered evidence and audits reasoning. Reports numeric probability. | Unsourced claims; valid-sounding arguments built on sand; silently filtered evidence |
-| `mccoy` | Sciences (blue) | Human cost and scope refusal. The anti-Spock check. | Technically correct, operationally inhumane |
-| `scotty` | Operations (red) | Implementation, estimation, capacity, rollback. | Designs that don't survive production; fantasy timelines |
-| `uhura` | Operations (red) | Intent decoding inbound, legibility outbound. | Solving the wrong problem correctly; unreadable output |
-| `sulu` | Command (gold) | Sequencing and execution. Reports drift. | Plans that quietly wander off course |
-| `chekov` | Command (gold) | Threat assessment, blast radius, reversibility. Holds a veto. | Unconsidered attack and failure paths; hand-rolled security |
-| `rand` | Operations (red) | Sole writer of the ledger. Records outcomes, identifiers, dissent, handovers. | Knowledge dying with the session; secrets reaching durable storage; lost concurrent writes |
+| Agent          | Division         | Function                                                                         | Guards against                                                                             |
+| -------------- | ---------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `captain-kirk` | Command (gold)   | Orchestrator. Decomposes, delegates, runs the briefing, decides. Writes nothing. | Drift from the objective; premature commitment; accepting a rigged framing                 |
+| `computer`     | — (cyan)         | Retrieval only. Locates evidence with provenance, reaches no conclusions.        | Judgment agents burning context on grep output                                             |
+| `spock`        | Sciences (blue)  | Evaluates gathered evidence and audits reasoning. Reports numeric probability.   | Unsourced claims; valid-sounding arguments built on sand; silently filtered evidence       |
+| `mccoy`        | Sciences (blue)  | Human cost and scope refusal. The anti-Spock check.                              | Technically correct, operationally inhumane                                                |
+| `scotty`       | Operations (red) | Implementation, estimation, capacity, rollback.                                  | Designs that don't survive production; fantasy timelines                                   |
+| `uhura`        | Operations (red) | Intent decoding inbound, legibility outbound.                                    | Solving the wrong problem correctly; unreadable output                                     |
+| `sulu`         | Command (gold)   | Sequencing and execution. Reports drift.                                         | Plans that quietly wander off course                                                       |
+| `chekov`       | Command (gold)   | Threat assessment, blast radius, reversibility. Holds a veto.                    | Unconsidered attack and failure paths; hand-rolled security                                |
+| `rand`         | Operations (red) | Sole writer of the ledger. Records outcomes, identifiers, dissent, handovers.    | Knowledge dying with the session; secrets reaching durable storage; lost concurrent writes |
 
 ## Summonable specialists
 
 Not staffed by default. `captain-kirk` calls them, or you @-mention them directly.
 
-| Agent | Summon when |
-|---|---|
-| `khan` | The plan is agreed and about to ship. Attacks the assumption nobody stated. |
-| `mudd` | Evaluating a vendor, dependency, framework, or benchmark claim. Separates pitch from merchandise. |
-| `sarek` | Kickoff, or a sunk-cost moment. Interrogates whether the objective is right at all. |
-| `guardian-of-forever` | Migration, refactor, schema change, deletion. Traces what cannot be put back. |
-| `mirror-spock` | Designing incentives, defaults, pricing, retention. Identical logic, inverted objective. |
+| Agent                 | Summon when                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------- |
+| `khan`                | The plan is agreed and about to ship. Attacks the assumption nobody stated.                       |
+| `mudd`                | Evaluating a vendor, dependency, framework, or benchmark claim. Separates pitch from merchandise. |
+| `sarek`               | Kickoff, or a sunk-cost moment. Interrogates whether the objective is right at all.               |
+| `guardian-of-forever` | Migration, refactor, schema change, deletion. Traces what cannot be put back.                     |
+| `mirror-spock`        | Designing incentives, defaults, pricing, retention. Identical logic, inverted objective.          |
 
 ---
 
@@ -67,11 +67,11 @@ Plugin subagents ignore `hooks` in their frontmatter, so the guards live in
 `hooks/hooks.json`. One `PreToolUse` hook on `Bash|Write|Edit` runs
 `hooks/guard_dispatch.py`, which reads `agent_type` from the hook input:
 
-| `agent_type` | Guard |
-|---|---|
-| `chekov`, `computer`, `guardian-of-forever` | `readonly_bash.py` |
-| `rand` | `ledger_guard.py` |
-| anything else, including the main session | none; the call passes through |
+| `agent_type`                                | Guard                         |
+| ------------------------------------------- | ----------------------------- |
+| `chekov`, `computer`, `guardian-of-forever` | `readonly_bash.py`            |
+| `rand`                                      | `ledger_guard.py`             |
+| anything else, including the main session   | none; the call passes through |
 
 A plugin prefix on `agent_type` (`bridge-crew:rand`) is ignored. Unreadable hook
 input blocks. The dispatcher covers only the four listed agents: if Claude Code
@@ -156,13 +156,13 @@ is rigged — before picking either horn.
 **Rank equals permissions.** Tool permissions separate advisors from writers.
 Bash-holding advisors also carry a command guard.
 
-| Tier | Agents | Tools |
-|---|---|---|
-| Command | `captain-kirk` | `Agent` (crew allowlist), messaging, `AskUserQuestion`, task tools, read — no write, no bash |
-| Advisory | `spock`, `mccoy`, `chekov`, all specialists | Read and audit only |
-| Line officers | `scotty`, `sulu` | Read, write, edit, bash |
-| Communications | `uhura` | Read, write, edit; no bash |
-| Yeoman | `rand` | Read, guarded ledger write/edit; no bash |
+| Tier           | Agents                                      | Tools                                                                                        |
+| -------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Command        | `captain-kirk`                              | `Agent` (crew allowlist), messaging, `AskUserQuestion`, task tools, read — no write, no bash |
+| Advisory       | `spock`, `mccoy`, `chekov`, all specialists | Read and audit only                                                                          |
+| Line officers  | `scotty`, `sulu`                            | Read, write, edit, bash                                                                      |
+| Communications | `uhura`                                     | Read, write, edit; no bash                                                                   |
+| Yeoman         | `rand`                                      | Read, guarded ledger write/edit; no bash                                                     |
 
 `chekov`, `computer` and `guardian-of-forever` carry a `PreToolUse` hook in their
 frontmatter. `hooks/readonly_bash.py` accepts only listed commands and exact
@@ -248,11 +248,11 @@ Token volume is concentrated in retrieval, not judgment. So the tiering follows
 volume rather than importance: the agent that reads the most runs cheapest, and
 the agents that decide run at full cost because they consume very little.
 
-| Tier | Agents | Why |
-|---|---|---|
-| `haiku` | `computer` | Pure retrieval. Highest token volume in the crew by a wide margin — this is where the savings actually are. |
-| `sonnet` | `scotty`, `sulu`, `uhura`, `rand`, `mudd` | Execution against an approved plan, sequencing, writing. Well-specified work with a checkable result. |
-| `opus` | `captain-kirk`, `spock`, `mccoy`, `chekov`, `khan`, `sarek`, `guardian-of-forever`, `mirror-spock` | Judgment, dissent, threat modeling, consequence tracing. Cheap in tokens, expensive to get wrong. |
+| Tier     | Agents                                                                                             | Why                                                                                                         |
+| -------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `haiku`  | `computer`                                                                                         | Pure retrieval. Highest token volume in the crew by a wide margin — this is where the savings actually are. |
+| `sonnet` | `scotty`, `sulu`, `uhura`, `rand`, `mudd`                                                          | Execution against an approved plan, sequencing, writing. Well-specified work with a checkable result.       |
+| `opus`   | `captain-kirk`, `spock`, `mccoy`, `chekov`, `khan`, `sarek`, `guardian-of-forever`, `mirror-spock` | Judgment, dissent, threat modeling, consequence tracing. Cheap in tokens, expensive to get wrong.           |
 
 `scotty` carries `effort: high` on Sonnet — effort is a second dial, independent
 of model, and often the better one to reach for first.
@@ -304,13 +304,13 @@ them every time via the `skills:` frontmatter field; two (`bridge-crew-adr`, `br
 discoverable: installed, but pulled through the Skill tool only when a request
 calls for them.
 
-| Skill | Preloaded into | What it settles |
-|---|---|---|
-| `bridge-crew-evidence-standards` | `computer`, `spock`, `chekov`, `rand` | What counts as a source, the four confidence labels, mandatory negative results, the retrieval/evaluation boundary |
-| `bridge-crew-captains-log` | `rand` | Ledger layout and entry format, verified-identifier rules, the redaction gate |
-| `bridge-crew-watch-handover` | `rand` | Session handover structure, with emphasis on what the successor must *not* redo |
-| `bridge-crew-rfc` | discoverable | Requests for Comments: proposing a change and reaching consensus. Fixed template, a draft → in-review → approved/rejected/withdrawn lifecycle, and a validated index. An approved RFC hands off to one or more ADRs |
-| `bridge-crew-adr` | discoverable | Architecture Decision Records: the decision a team actually made. Fixed template, supersession links that must be reciprocal, and a validated index |
+| Skill                            | Preloaded into                        | What it settles                                                                                                                                                                                                     |
+| -------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bridge-crew-evidence-standards` | `computer`, `spock`, `chekov`, `rand` | What counts as a source, the four confidence labels, mandatory negative results, the retrieval/evaluation boundary                                                                                                  |
+| `bridge-crew-captains-log`       | `rand`                                | Ledger layout and entry format, verified-identifier rules, the redaction gate                                                                                                                                       |
+| `bridge-crew-watch-handover`     | `rand`                                | Session handover structure, with emphasis on what the successor must *not* redo                                                                                                                                     |
+| `bridge-crew-rfc`                | discoverable                          | Requests for Comments: proposing a change and reaching consensus. Fixed template, a draft → in-review → approved/rejected/withdrawn lifecycle, and a validated index. An approved RFC hands off to one or more ADRs |
+| `bridge-crew-adr`                | discoverable                          | Architecture Decision Records: the decision a team actually made. Fixed template, supersession links that must be reciprocal, and a validated index                                                                 |
 
 The skills install with the plugin. They reference `${CLAUDE_PLUGIN_ROOT}`, so
 copying them out of the plugin leaves their scrub commands unresolved.
@@ -456,14 +456,14 @@ protocols and skills are unchanged.
 
 ### Added
 
-| Path | Purpose |
-|---|---|
-| `plugin.json` | Agent Plugins v1 manifest (portable) |
-| `.claude-plugin/plugin.json` | Identical copy that Claude Code reads |
-| `hooks/hooks.json` | Claude Code plugin hooks: `SessionStart` preflight and the `PreToolUse` dispatcher |
-| `hooks/guard_dispatch.py` | Runs the read-only Bash guard or the ledger guard for the matching `agent_type` only |
+| Path                           | Purpose                                                                                  |
+| ------------------------------ | ---------------------------------------------------------------------------------------- |
+| `plugin.json`                  | Agent Plugins v1 manifest (portable)                                                     |
+| `.claude-plugin/plugin.json`   | Identical copy that Claude Code reads                                                    |
+| `hooks/hooks.json`             | Claude Code plugin hooks: `SessionStart` preflight and the `PreToolUse` dispatcher       |
+| `hooks/guard_dispatch.py`      | Runs the read-only Bash guard or the ledger guard for the matching `agent_type` only     |
 | `tests/test_guard_dispatch.py` | Dispatcher tests: guarded agents, pass-through callers, prefixed names, unreadable input |
-| Marketplace entry | `bridge-crew` in the repository's `.claude-plugin/marketplace.json` |
+| Marketplace entry              | `bridge-crew` in the repository's `.claude-plugin/marketplace.json`                      |
 
 ### Changed
 
@@ -493,12 +493,12 @@ in this repository's git history.
 
 ### Portability
 
-| Component | Portable (Agent Plugins) | Claude Code only |
-|---|---|---|
-| `plugin.json` | yes | |
-| `skills/bridge-crew-*` | yes | |
-| `agents/` | | yes |
-| `hooks/hooks.json` and the guards | | yes |
+| Component                         | Portable (Agent Plugins) | Claude Code only |
+| --------------------------------- | ------------------------ | ---------------- |
+| `plugin.json`                     | yes                      |                  |
+| `skills/bridge-crew-*`            | yes                      |                  |
+| `agents/`                         |                          | yes              |
+| `hooks/hooks.json` and the guards |                          | yes              |
 
 The portable 1.1.0 hooks format is not used: its `PreToolUse` input carries no
 agent identity, so it cannot scope a guard to one agent.
@@ -573,13 +573,13 @@ agent phrases its answer.
 
 ### Worth building next
 
-| Skill | For | Load as |
-|---|---|---|
-| `threat-modeling` | `chekov`, `khan`, `mirror-spock` | Discoverable — STRIDE tables and attack-tree templates are bulky and only sometimes needed |
-| `reversibility` | `scotty`, `chekov`, `guardian-of-forever`, `sulu` | Preloaded — rollback taxonomy and the General Order 24 checklist, currently restated in four prompts |
-| `fallacy-reference` | `spock` | Discoverable — named fallacies with detection questions, too long for a prompt |
-| `estimation` | `scotty` | Discoverable — reference-class forecasting and decomposition method |
-| `bridge-briefing` | any session | Discoverable — makes the briefing protocol usable without `--agent captain-kirk`, which is currently the only way to get it |
+| Skill               | For                                               | Load as                                                                                                                     |
+| ------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `threat-modeling`   | `chekov`, `khan`, `mirror-spock`                  | Discoverable — STRIDE tables and attack-tree templates are bulky and only sometimes needed                                  |
+| `reversibility`     | `scotty`, `chekov`, `guardian-of-forever`, `sulu` | Preloaded — rollback taxonomy and the General Order 24 checklist, currently restated in four prompts                        |
+| `fallacy-reference` | `spock`                                           | Discoverable — named fallacies with detection questions, too long for a prompt                                              |
+| `estimation`        | `scotty`                                          | Discoverable — reference-class forecasting and decomposition method                                                         |
+| `bridge-briefing`   | any session                                       | Discoverable — makes the briefing protocol usable without `--agent captain-kirk`, which is currently the only way to get it |
 
 `reversibility` is the highest-value of these: it is the clearest case of the
 same content living in four prompts and drifting apart.

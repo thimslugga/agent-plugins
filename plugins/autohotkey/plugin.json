@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "autohotkey",
+  "version": "1.0.0",
+  "description": "AutoHotkey v2 skills for scripts, windows, native Windows calls, v1 conversion and debugging, with a load check after each edit.",
+  "author": {
+    "name": "Adam Kaminski",
+    "email": "adam@adamkaminski.com",
+    "url": "https://github.com/thimslugga"
+  },
+  "homepage": "https://github.com/thimslugga/agent-plugins/blob/main/plugins/autohotkey/README.md",
+  "repository": "https://github.com/thimslugga/agent-plugins/tree/main/plugins/autohotkey",
+  "license": "MIT",
+  "keywords": ["autohotkey", "ahk", "windows", "automation", "hotkeys", "gui", "hooks"]
+}

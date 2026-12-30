@@ -1,0 +1,18 @@
+{
+  "description": "Load-check AutoHotkey v2 scripts after Claude writes or edits them",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/ahk-post-edit.sh\"",
+            "timeout": 60,
+            "statusMessage": "Checking the AutoHotkey script"
+          }
+        ]
+      }
+    ]
+  }
+}

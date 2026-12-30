@@ -50,6 +50,8 @@ respect-gitignore = true
 "plugins/borris-cherny-archetype/agents/*.md" = ["MD036"]
 "plugins/*/commands/*.md" = ["MD041"]
 "plugins/*/commands/**/*.md" = ["MD041"]
+# Eval prompts and graders: a heading would become part of the prompt.
+"plugins/*/evals/**/*.md" = ["MD041"]
 
 # Set markdown flavor (standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops)
 flavor = "github"
